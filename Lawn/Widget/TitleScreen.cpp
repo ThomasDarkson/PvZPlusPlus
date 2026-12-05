@@ -1,17 +1,17 @@
 #include "TitleScreen.h"
-#include "../../SexyAppFramework/HyperlinkWidget.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/HyperlinkWidget.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 #include "../../LawnApp.h"
 #include "../../Resources.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/SexyMatrix.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../Sexy.TodLib/EffectSystem.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../Sexy.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/SexierMatrix.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/EffectSystem.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../Sexier.TodLib/Reanimator.h"
 #include "../../GameConstants.h"
 #include "../System/Music.h"
-#include "../../SexyAppFramework/DDInterface.h"
+#include "../../SexierAppFramework/DDInterface.h"
 
           
 TitleScreen::TitleScreen(LawnApp* theApp)
@@ -36,9 +36,9 @@ TitleScreen::TitleScreen(LawnApp* theApp)
 	mTitleStateCounter = 0;
 	mLoaderScreenIsLoaded = false;
 
-	mStartButton = new Sexy::HyperlinkWidget(0, this);
-	mStartButton->mColor = Sexy::Color(218, 184, 33);
-	mStartButton->mOverColor = Sexy::Color(250, 90, 15);
+	mStartButton = new Sexier::HyperlinkWidget(0, this);
+	mStartButton->mColor = Sexier::Color(218, 184, 33);
+	mStartButton->mOverColor = Sexier::Color(250, 90, 15);
 	mStartButton->mUnderlineSize = 0;
 	mStartButton->mDisabled = true;
 	mStartButton->mVisible = false;
@@ -211,7 +211,7 @@ void TitleScreen::Draw(Graphics* g)
 			float aRollLen = mCurBarWidth * 0.94f;
 			float aRotation = -aRollLen / 180 * PI * 2;
 			float aScale = TodAnimateCurveFloatTime(0, mTotalBarWidth, mCurBarWidth, 1, 0.5f, TodCurves::CURVE_LINEAR);
-			SexyTransform2D aTransform;
+			SexierTransform2D aTransform;
 			TodScaleRotateTransformMatrix(aTransform, aGrassX + 11.0f + aRollLen + g->mTransX, aGrassY - 3.0f - 35.0f * aScale + 35.0f + g->mTransY, aRotation, aScale, aScale);
 			Rect aSrcRect(0, 0, IMAGE_REANIM_SODROLLCAP->mWidth, IMAGE_REANIM_SODROLLCAP->mHeight);
 			TodBltMatrix(g, IMAGE_REANIM_SODROLLCAP, aTransform, g->mClipRect, Color::White, g->mDrawMode, aSrcRect);
@@ -526,14 +526,14 @@ void TitleScreen::Resize(int theX, int theY, int theWidth, int theHeight)
 }
 
           
-void TitleScreen::AddedToManager(Sexy::WidgetManager* theWidgetManager)
+void TitleScreen::AddedToManager(Sexier::WidgetManager* theWidgetManager)
 {
 	Widget::AddedToManager(theWidgetManager);
 	this->AddWidget(mStartButton);
 }
 
           
-void TitleScreen::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
+void TitleScreen::RemovedFromManager(Sexier::WidgetManager* theWidgetManager)
 {
 	Widget::RemovedFromManager(theWidgetManager);
 	this->RemoveWidget(mStartButton);
@@ -542,7 +542,7 @@ void TitleScreen::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
           
 void TitleScreen::ButtonPress(int theId)
 {
-	mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+	mApp->PlaySample(Sexier::SOUND_BUTTONCLICK);
 }
 
           
@@ -567,7 +567,7 @@ void TitleScreen::MouseDown(int x, int y, int theClickCount)
 
 	if (mLoadingThreadComplete)
 	{
-		mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+		mApp->PlaySample(Sexier::SOUND_BUTTONCLICK);
 		mApp->LoadingCompleted();
 	}
 }
@@ -579,7 +579,7 @@ void TitleScreen::KeyDown(KeyCode theKey)
 
 	if (mLoadingThreadComplete)
 	{
-		mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+		mApp->PlaySample(Sexier::SOUND_BUTTONCLICK);
 		mApp->LoadingCompleted();
 	}
 

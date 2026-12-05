@@ -10,15 +10,19 @@
 #include "../../GameConstants.h"
 #include "../System/PlayerInfo.h"
 #include "../System/ProfileMgr.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../SexyAppFramework/Font.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../Sexy.TodLib/TodParticle.h"
-#include "../../SexyAppFramework/Dialog.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../SexierAppFramework/Font.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/TodParticle.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 #include "../../GameConstants.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#ifdef OPENFL_HOST
+#include <cstring>
+#include "../../openfl/jit/config.hpp"
+#endif
 
 Rect aBackButtonRect = { 120, 35, 130, 80 };
 bool isOnBackButton = false;
@@ -57,6 +61,51 @@ AchievementItem gAchievementList[MAX_ACHIEVEMENTS] = {
 	{ _S("[FACE_TO_FACE_TITLE]"), _S("[FACE_TO_FACE_DESCRIPTION]") }
 #endif
 };
+#ifdef OPENFL_HOST
+namespace
+{
+    bool achievementResetExcluded(const char* id)
+    {
+        static const char* excluded[] = {
+            "book_learner", "enlightened", "future_star", "greenfingers", "i_win",
+            "smashing", "think_hard", "still_standing", "tough_beans", "second_life",
+            "purple_card_1", "purple_card_2", "purple_card_3", "purple_card_4",
+            "purple_card_5", "purple_card_6", "purple_card_7", "purple_card_8",
+            "almanac_explorer"
+        };
+        for (const auto* item : excluded) if (std::strcmp(id, item) == 0) return true;
+        return false;
+    }
+
+    bool originalAchievementResetExcluded(int index)
+    {
+        switch (index)
+        {
+            case AchievementId::HomeSecurity:
+            case AchievementId::NovelPeasPrize:
+            case AchievementId::BeyondTheGrave:
+            case AchievementId::Morticulturalist:
+            case AchievementId::Zombologist:
+            case AchievementId::ToweringWisdom:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    bool achievementResetAllowed(int index)
+    {
+        if (index < MAX_ACHIEVEMENTS) return !originalAchievementResetExcluded(index);
+        return !achievementResetExcluded(pvz_host_achievement_definition(index - MAX_ACHIEVEMENTS).id);
+    }
+
+    void resetScriptableAchievement(LawnApp* app, const char* id)
+    {
+        if (!achievementResetExcluded(id)) pvz_host_reset_achievement(app, id);
+    }
+}
+#endif
+
 
                          
 AchievementsWidget::AchievementsWidget(LawnApp* theApp) {
@@ -88,6 +137,52 @@ void AchievementsWidget::Update() {
         return;
     }
 #endif
+#ifdef OPENFL_HOST
+    if (mAchievementHold && !mAchievementHoldDone)
+    {
+        const int mx = mWidgetManager->mLastMouseX - mX;
+        const int my = mWidgetManager->mLastMouseY - mY;
+        const int viewTopNow = mApp->mDDInterface->mWideScreenOffsetY - mY;
+        int slot = 0, target = -1;
+        const int count = MAX_ACHIEVEMENTS + pvz_host_achievement_count();
+        for (int i = 0; i < count; ++i)
+        {
+            const bool peking = i >= MAX_ACHIEVEMENTS && std::strcmp(pvz_host_achievement_definition(i - MAX_ACHIEVEMENTS).id, "peking_express") == 0;
+            if (peking && !pvz_host_achievement_earned(mApp, "peking_express")) continue;
+            const int x = slot % 2 == 0 ? 120 : 410;
+            const int y = 178 + 72 * (slot / 2);
+            if (mx >= x && mx < x + 56 && my >= y && my < y + 56) target = i;
+            ++slot;
+        }
+        if (target != mAchievementHoldIndex || my < viewTopNow || my >= viewTopNow + 600 || mApp->mGameSelector->mSlideCounter > 0)
+        {
+            mAchievementHold = false;
+            mAchievementHoldIndex = -1;
+        }
+        else if (GetTickCount() - mAchievementHoldStart >= 1000)
+        {
+            const int i = mAchievementHoldIndex;
+            if (i < MAX_ACHIEVEMENTS)
+            {
+                if (mApp->mPlayerInfo && mApp->mPlayerInfo->mEarnedAchievements[i] && !originalAchievementResetExcluded(i))
+                {
+                    mApp->mPlayerInfo->mEarnedAchievements[i] = false;
+                    mApp->mPlayerInfo->SaveDetails();
+                }
+            }
+            else
+            {
+                const auto& entry = pvz_host_achievement_definition(i - MAX_ACHIEVEMENTS);
+                if (pvz_host_achievement_earned(mApp, entry.id) && achievementResetAllowed(i))
+                    resetScriptableAchievement(mApp, entry.id);
+            }
+            mAchievementHoldDone = true;
+            mAchievementHold = false;
+            mApp->PlaySample(SOUND_GRAVEBUTTON);
+        }
+    }
+#endif
+
 	if ((aBackButtonRect.Contains(mWidgetManager->mLastMouseX - mX, mWidgetManager->mLastMouseY - mY) || 
 		mMoreRockRect.Contains(mWidgetManager->mLastMouseX - mX, mWidgetManager->mLastMouseY - mY)) && mApp->mGameSelector->mSlideCounter <= 0)
 	{
@@ -176,10 +271,21 @@ void AchievementsWidget::Draw(Graphics* g) {
 #ifdef OPENFL_HOST
     g->ClipRect(0, mApp->mDDInterface->mWideScreenOffsetY - mY, 800, 600);
 #endif
-	if (mApp->GetDialog(Dialogs::DIALOG_STORE) || mApp->GetDialog(Dialogs::DIALOG_ALMANAC))
-		return;
+    if (mApp->GetDialog(Dialogs::DIALOG_STORE) || mApp->GetDialog(Dialogs::DIALOG_ALMANAC))
+        return;
 
 	g->DrawImage(IMAGE_SELECTORSCREEN_ACHIEVEMENTS_BG, 0, 0);
+#ifdef OPENFL_HOST
+    int earnedCount = 0;
+    const int achievementTotal = MAX_ACHIEVEMENTS + pvz_host_achievement_count();
+    for (int i = 0; i < MAX_ACHIEVEMENTS; ++i) if (mApp->mPlayerInfo && mApp->mPlayerInfo->mEarnedAchievements[i]) ++earnedCount;
+    for (int i = 0; i < pvz_host_achievement_count(); ++i) if (pvz_host_achievement_earned(mApp, pvz_host_achievement_definition(i).id)) ++earnedCount;
+    g->SetFont(FONT_DWARVENTODCRAFT12);
+    g->SetColor(Color(255, 255, 255));
+    g->DrawString(StrFormat(_S("%d/%d"), earnedCount, achievementTotal), 750, mApp->mDDInterface->mWideScreenOffsetY - mY + 12);
+    g->DrawString(_S("Press and hold an achievement to reset it"), 10, mApp->mDDInterface->mWideScreenOffsetY - mY + 12);
+#endif
+
 
     const int dirtStart = IMAGE_SELECTORSCREEN_ACHIEVEMENTS_BG->mHeight;
 #ifdef OPENFL_HOST
@@ -232,8 +338,8 @@ void AchievementsWidget::Draw(Graphics* g) {
         const int y = 178 + 72 * (slot / 2);
         if (y + 72 <= viewTop || y >= viewTop + 600) continue;
 
-        SexyString title;
-        SexyString description;
+        SexierString title;
+        SexierString description;
         bool unlocked = false;
         if (i < MAX_ACHIEVEMENTS)
         {
@@ -244,8 +350,8 @@ void AchievementsWidget::Draw(Graphics* g) {
         else
         {
             const auto& entry = pvz_host_achievement_definition(i - MAX_ACHIEVEMENTS);
-            title = StringToSexyString(entry.title);
-            description = StringToSexyString(entry.description);
+            title = StringToSexierString(entry.title);
+            description = StringToSexierString(entry.description);
             unlocked = pvz_host_achievement_earned(mApp, entry.id);
             if (peking)
             {
@@ -355,17 +461,44 @@ void AchievementsWidget::MouseDown(int x, int y, int theClickCount) {
 	if (aBackButtonRect.Contains(x, y))
 		mApp->PlaySample(SOUND_GRAVEBUTTON);
 
-	if (mMoreRockRect.Contains(x, y))
-		mApp->PlaySample(SOUND_GRAVEBUTTON);
+    if (mMoreRockRect.Contains(x, y))
+        mApp->PlaySample(SOUND_GRAVEBUTTON);
+#ifdef OPENFL_HOST
+    mAchievementHold = false;
+    mAchievementHoldDone = false;
+    mAchievementHoldIndex = -1;
+    int slot = 0;
+    const int count = MAX_ACHIEVEMENTS + pvz_host_achievement_count();
+    for (int i = 0; i < count; ++i)
+    {
+        const bool peking = i >= MAX_ACHIEVEMENTS && std::strcmp(pvz_host_achievement_definition(i - MAX_ACHIEVEMENTS).id, "peking_express") == 0;
+        if (peking && !pvz_host_achievement_earned(mApp, "peking_express")) continue;
+        const int ax = slot % 2 == 0 ? 120 : 410;
+        const int ay = 178 + 72 * (slot / 2);
+        bool unlocked = i < MAX_ACHIEVEMENTS ? (mApp->mPlayerInfo && mApp->mPlayerInfo->mEarnedAchievements[i]) : pvz_host_achievement_earned(mApp, pvz_host_achievement_definition(i - MAX_ACHIEVEMENTS).id);
+        if (unlocked && achievementResetAllowed(i) && x >= ax && x < ax + 56 && y >= ay && y < ay + 56)
+        {
+            mAchievementHold = true;
+            mAchievementHoldStart = GetTickCount();
+            mAchievementHoldIndex = i;
+            break;
+        }
+        ++slot;
+    }
+#endif
 }
 
                          
 void AchievementsWidget::MouseUp(int x, int y, int theClickCount) {
-	(void)theClickCount;
-	if (mApp->mGameSelector->mSlideCounter > 0)
-		return;
+    (void)theClickCount;
+#ifdef OPENFL_HOST
+    mAchievementHold = false;
+    mAchievementHoldIndex = -1;
+#endif
+    if (mApp->mGameSelector->mSlideCounter > 0)
+        return;
 
-	Point aPos = Point(x, y);
+    Point aPos = Point(x, y);
 	if (aBackButtonRect.Contains(aPos)) {
 		mApp->mGameSelector->SlideTo(0, 0);
 		mApp->mGameSelector->mWidgetManager->SetFocus(mApp->mGameSelector);
@@ -408,12 +541,12 @@ void ReportAchievement::GiveAchievement(LawnApp* theApp, int theAchievement, boo
 	if (!theForceGive)
 		return;
 
-	SexyString aAchievementName = TodStringTranslate(gAchievementList[theAchievement].name);
+	SexierString aAchievementName = TodStringTranslate(gAchievementList[theAchievement].name);
 	aAchievementName.append(_S(" Achievement!"));
 
 
 #ifdef OPENFL_HOST
-    pvz_host_queue_achievement(theApp, SexyStringToString(aAchievementName));
+    pvz_host_queue_achievement(theApp, SexierStringToString(aAchievementName));
 #else
     if (theApp->mBoard)
         theApp->mBoard->DisplayAdvice(aAchievementName, MESSAGE_STYLE_ACHIEVEMENT, AdviceType::ADVICE_NONE);

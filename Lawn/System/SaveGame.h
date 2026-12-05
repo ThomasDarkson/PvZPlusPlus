@@ -2,8 +2,8 @@
 #define __SAVEGAMECONTEXT_H__
 
 #include <string>
-#include "../../Sexy.TodLib/TodList.h"
-#include "../../SexyAppFramework/Buffer.h"
+#include "../../Sexier.TodLib/TodList.h"
+#include "../../SexierAppFramework/Buffer.h"
 
 class Board;
 class Trail;
@@ -14,11 +14,11 @@ class TodParticleEmitter;
 class ReanimatorDefinition;
 class TodParticleDefinition;
 class TrailDefinition;
-namespace Sexy
+namespace Sexier
 {
     class Image;
 }
-using namespace Sexy;
+using namespace Sexier;
 
 struct SaveFileHeader
 {
@@ -52,7 +52,7 @@ void                SyncReanimation(Board* theBoard, Reanimation* theReanimation
 void                SyncTrail(Board* theBoard, Trail* theTrail, SaveGameContext& theContext);
 void                SyncBoard(SaveGameContext& theContext, Board* theBoard);
 void				FixBoardAfterLoad(Board* theBoard);
-bool				LawnLoadGame(Board* theBoard, const SexyString& theFilePath);
-bool				LawnSaveGame(Board* theBoard, const SexyString& theFilePath);
+bool				LawnLoadGame(Board* theBoard, const SexierString& theFilePath);
+bool				LawnSaveGame(Board* theBoard, const SexierString& theFilePath);
 
 #endif

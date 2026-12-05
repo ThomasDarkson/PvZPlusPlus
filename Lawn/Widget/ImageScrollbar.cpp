@@ -1,5 +1,5 @@
 #include "ImageScrollbar.h"
-#include "../../Sexy.TodLib/TodCommon.h"
+#include "../../Sexier.TodLib/TodCommon.h"
 
 ImageScrollbar::ImageScrollbar(LawnApp* theApp, ScrollMode theScrollMode)
 	: Scrollbar(theApp, theScrollMode)

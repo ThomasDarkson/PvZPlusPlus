@@ -1,6 +1,8 @@
 #pragma once
 
+#ifdef _WIN32
 #include <wtypes.h>
+#endif
 constexpr const double PI = 3.141592653589793;
 
                                                                

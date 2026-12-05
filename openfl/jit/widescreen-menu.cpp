@@ -49,7 +49,7 @@ namespace OpenPVZMenu
     }
     Image* zombatarImage(GameSelector* selector, bool hover)
     {
-        if (hover) return Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS;
+        if (hover) return Sexier::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS;
         Reanimation* sign = selector->mApp->ReanimationGet(selector->mWoodSignID);
         ReanimatorTransform transform;
         sign->GetCurrentTransform(sign->FindTrackIndex("woodsign3"), &transform);
@@ -59,7 +59,7 @@ namespace OpenPVZMenu
             auto* entry = sign->mDefinition->mReanimAtlas->GetEncodedReanimAtlas(image);
             if (entry) image = entry->mOriginalImage;
         }
-        return image ? image : Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS;
+        return image ? image : Sexier::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS;
     }
     struct FlowerSpot { float nativeX, nativeY; };
     const FlowerSpot FlowerSpots[3] = {{765, 483}, {663, 455}, {701, 439}};
@@ -77,14 +77,14 @@ namespace OpenPVZMenu
         {
             g->DrawImage(image, dest, Rect(0, 0, image->GetWidth(), image->GetHeight()));
         };
-        tile(Sexy::IMAGE_DIALOG_TOPLEFT, Rect(x-e, y-e, e, e));
-        tile(Sexy::IMAGE_DIALOG_TOPMIDDLE, Rect(x, y-e, w, e));
-        tile(Sexy::IMAGE_DIALOG_TOPRIGHT, Rect(x+w, y-e, e, e));
-        tile(Sexy::IMAGE_DIALOG_CENTERLEFT, Rect(x-e, y, e, h));
-        tile(Sexy::IMAGE_DIALOG_CENTERRIGHT, Rect(x+w, y, e, h));
-        tile(Sexy::IMAGE_DIALOG_BOTTOMLEFT, Rect(x-e, y+h, e, e));
-        tile(Sexy::IMAGE_DIALOG_BOTTOMMIDDLE, Rect(x, y+h, w, e));
-        tile(Sexy::IMAGE_DIALOG_BOTTOMRIGHT, Rect(x+w, y+h, e, e));
+        tile(Sexier::IMAGE_DIALOG_TOPLEFT, Rect(x-e, y-e, e, e));
+        tile(Sexier::IMAGE_DIALOG_TOPMIDDLE, Rect(x, y-e, w, e));
+        tile(Sexier::IMAGE_DIALOG_TOPRIGHT, Rect(x+w, y-e, e, e));
+        tile(Sexier::IMAGE_DIALOG_CENTERLEFT, Rect(x-e, y, e, h));
+        tile(Sexier::IMAGE_DIALOG_CENTERRIGHT, Rect(x+w, y, e, h));
+        tile(Sexier::IMAGE_DIALOG_BOTTOMLEFT, Rect(x-e, y+h, e, e));
+        tile(Sexier::IMAGE_DIALOG_BOTTOMMIDDLE, Rect(x, y+h, w, e));
+        tile(Sexier::IMAGE_DIALOG_BOTTOMRIGHT, Rect(x+w, y+h, e, e));
     }
     Image* levelSign(GameSelector* selector, Image* wood, bool hover)
     {
@@ -95,13 +95,32 @@ namespace OpenPVZMenu
         Graphics label(image.get());
         label.DrawImage(wood, 0, 0);
         label.DrawImage(wood, Rect(22, 13, 247, 22), Rect(22, 33, 247, 5));
-        const SexyString text = _S("Want to replay a level? Click here.");
-        Font* font = Sexy::FONT_DWARVENTODCRAFT12;
+        const SexierString text = _S("Want to replay a level? Click here.");
+        Font* font = Sexier::FONT_DWARVENTODCRAFT12;
+#ifdef __linux__
+        const int textWidth = font->StringWidth(text);
+        const int textHeight = font->GetHeight();
+        if (textWidth > 0 && textHeight > 0)
+        {
+            MemoryImage glyphs(selector->mApp);
+            glyphs.Create(textWidth + 8, textHeight + 8);
+            Graphics glyphGraphics(&glyphs);
+            glyphGraphics.SetFont(font);
+            glyphGraphics.SetColor(hover ? Color(132, 255, 0) : Color::White);
+            glyphGraphics.DrawString(text, 4, font->GetAscent() + 4);
+            const float scale = pvz_min(1.04f, 244.0f / textWidth);
+            const int w = FloatRoundToInt(glyphs.GetWidth() * scale);
+            const int h = FloatRoundToInt(glyphs.GetHeight() * scale);
+            label.DrawImage(&glyphs, Rect((wood->GetWidth() - w) / 2,
+                27 - FloatRoundToInt((font->GetAscent() + 4) * scale), w, h),
+                Rect(0, 0, glyphs.GetWidth(), glyphs.GetHeight()));
+        }
+#else
         const float angle = -0.018f;
         const float textWidth = font->StringWidth(text);
         const float scale = pvz_min(1.04f, 244.0f / textWidth);
         const float halfWidth = textWidth / 2.0f;
-        SexyMatrix3 matrix;
+        SexierMatrix3 matrix;
         matrix.LoadIdentity();
         matrix.m00 = matrix.m11 = std::cos(angle) * scale;
         matrix.m01 = -std::sin(angle) * scale;
@@ -109,6 +128,7 @@ namespace OpenPVZMenu
         matrix.m02 = wood->GetWidth() / 2.0f - halfWidth * matrix.m00;
         matrix.m12 = 27.0f - halfWidth * matrix.m10;
         TodDrawStringMatrix(&label, font, matrix, text, hover ? Color(132, 255, 0) : Color::White);
+#endif
         return image.release();
     }
     float entranceOffset(GameSelector* selector, const char* track, bool wood = false)
@@ -117,7 +137,7 @@ namespace OpenPVZMenu
         Reanimation* entrance = selector->mApp->ReanimationGet(wood ? selector->mWoodSignID : selector->mSelectorReanimID);
         const int index = entrance->FindTrackIndex(track);
         ReanimatorTransform transform;
-        SexyTransform2D settled;
+        SexierTransform2D settled;
         entrance->GetCurrentTransform(index, &transform);
         entrance->GetTrackBasePoseMatrix(index, settled);
         return (transform.mTransY - settled.m12) * selector->mApp->mDDInterface->mHeight / 600.0f;
@@ -188,10 +208,10 @@ void GameSelector::LayoutHostedMenu()
     {
         button->mUsePolygonShape = true;
         const float w = button->mWidth, h = button->mHeight;
-        button->mPolygonShape[0] = SexyVector2(w * .02f, h * .02f);
-        button->mPolygonShape[1] = SexyVector2(w * .99f, h * .25f);
-        button->mPolygonShape[2] = SexyVector2(w * .94f, h * .99f);
-        button->mPolygonShape[3] = SexyVector2(w * .01f, h * .65f);
+        button->mPolygonShape[0] = SexierVector2(w * .02f, h * .02f);
+        button->mPolygonShape[1] = SexierVector2(w * .99f, h * .25f);
+        button->mPolygonShape[2] = SexierVector2(w * .94f, h * .99f);
+        button->mPolygonShape[3] = SexierVector2(w * .01f, h * .65f);
     }
     place(mZenGardenButton, 304, 401, 191, 163, mApp->CanShowZenGarden() || mUnlockSelectorCheat);
     place(mAlmanacButton, 460, 428, 99, 99, mApp->CanShowAlmanac() || mUnlockSelectorCheat);
@@ -226,7 +246,7 @@ void GameSelector::LayoutHostedMenu()
     signHit(mLevelSelectButton, HostedMenuImage("level_sign"));
 #endif
 #ifdef _HAS_ACHIEVEMENTS
-    Image* pedestal = Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL;
+    Image* pedestal = Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL;
     commit(mAchievementsButton, OpenPVZMenu::gotyBounds(this, 20, 408, pedestal->GetWidth(), pedestal->GetHeight()));
     mAchievementsButton->mHostedHitImage = pedestal;
     changed = changed || mTrophyButton->mVisible || mTrophyButton->mMouseVisible;
@@ -281,6 +301,18 @@ void GameSelector::DrawHostedMenu(Graphics* g)
     draw(mPuzzleButton, "puzzle", "puzzle_hover");
     draw(mSurvivalButton, "survival", "survival_hover");
     draw(mZenGardenButton, "zen", "zen_hover");
+    if (mZenGardenButton->mVisible && mApp->mPlayerInfo && mApp->mZenGarden && mApp->mZenGarden->PlantsNeedAttention())
+    {
+        constexpr int kBubbleRightInset = 12;
+        constexpr int kBubbleTopInset = 6;
+        Graphics bubbleArt(art);
+        const int bubbleX = mZenGardenButton->mX + mZenGardenButton->mWidth - Sexier::IMAGE_PLANTSPEECHBUBBLE->GetWidth() - kBubbleRightInset;
+        const int bubbleY = mZenGardenButton->mY + kBubbleTopInset;
+        bubbleArt.DrawImage(Sexier::IMAGE_PLANTSPEECHBUBBLE, bubbleX, bubbleY);
+        bubbleArt.DrawImage(Sexier::IMAGE_WATERDROP,
+            bubbleX + (Sexier::IMAGE_PLANTSPEECHBUBBLE->GetWidth() - Sexier::IMAGE_WATERDROP->GetWidth()) / 2,
+            bubbleY + 9);
+    }
     draw(mAlmanacButton, "almanac", "almanac_hover");
     draw(mStoreButton, "shop", "shop_hover");
     draw(mOptionsButton, "options", "options_hover");
@@ -313,13 +345,13 @@ void GameSelector::DrawHostedMenu(Graphics* g)
         for (int j = 0; j < 3; ++j)
             flower->SetImageOverride(flowerTracks[j], savedImages[j]);
     }
-    auto label = [&](const SexyString& text, float x, float y, Font* font, Color color)
+    auto label = [&](const SexierString& text, float x, float y, Font* font, Color color)
     {
         Rect point = OpenPVZMenu::bounds(this, x, y, 0, 0);
         TodDrawString(&art, text, point.mX, point.mY, font, color, DS_ALIGN_CENTER);
     };
     art.mTransY = sign1Offset;
-    label(mApp->mPlayerInfo ? mApp->mPlayerInfo->mName : _S("Player"), 301, 105, Sexy::FONT_HOUSEOFTERROR20, Color::White);
+    label(mApp->mPlayerInfo ? mApp->mPlayerInfo->mName : _S("Player"), 301, 105, Sexier::FONT_HOUSEOFTERROR20, Color::White);
     art.mTransY = rightOffset;
     if (!mShowStartButton && !mApp->IsIceDemo() && mApp->mPlayerInfo)
     {
@@ -371,12 +403,12 @@ void GameSelector::DrawHostedMenu(Graphics* g)
 #ifdef _HAS_ACHIEVEMENTS
     if (mAchievementsButton->mVisible)
     {
-        Image* pedestal = mAchievementsButton->mIsOver ? Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL_PRESS : Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL;
+        Image* pedestal = mAchievementsButton->mIsOver ? Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL_PRESS : Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL;
         art.DrawImage(pedestal, Rect(mAchievementsButton->mX, mAchievementsButton->mY, mAchievementsButton->mWidth, mAchievementsButton->mHeight),
             Rect(0, 0, pedestal->GetWidth(), pedestal->GetHeight()));
         if (mHasTrophy)
         {
-            Image* trophy = Sexy::IMAGE_SUNFLOWER_TROPHY;
+            Image* trophy = Sexier::IMAGE_SUNFLOWER_TROPHY;
             Rect dest = OpenPVZMenu::gotyBounds(this, 10.5f, 275.5f, trophy->GetCelWidth(), trophy->GetCelHeight());
             const int cell = trophy->GetCelWidth();
             art.DrawImage(trophy, dest, Rect(mApp->EarnedGoldTrophy() ? cell : 0, 0, cell, trophy->GetCelHeight()));
@@ -430,12 +462,12 @@ void pvz_host_update_trophy_tooltip(GameSelector* selector)
     if (selector->mSelectorState != SELECTOR_IDLE || !selector->mHasTrophy || !app->mPlayerInfo || !app->HasFinishedAdventure() ||
         app->GetDialogCount() || selector->mWidgetManager->mFocusWidget != selector ||
         selector->mDestX || selector->mDestY || selector->mStartingGame) return;
-    Image* trophy = Sexy::IMAGE_SUNFLOWER_TROPHY;
+    Image* trophy = Sexier::IMAGE_SUNFLOWER_TROPHY;
     Rect hit = OpenPVZMenu::gotyBounds(selector, 10.5f, 275.5f, trophy->GetCelWidth(), trophy->GetCelHeight());
     const int cell = app->EarnedGoldTrophy() ? 1 : 0;
     if (!pvz_host_image_point(trophy, selector->mWidgetManager->mLastMouseX - hit.mX,
         selector->mWidgetManager->mLastMouseY - hit.mY, hit.mWidth, hit.mHeight, cell)) return;
-    SexyString count = LawnApp::Pluralize(app->mPlayerInfo->mFinishedAdventure,
+    SexierString count = LawnApp::Pluralize(app->mPlayerInfo->mFinishedAdventure,
         _S("[GOLD_SUNFLOWER_TOOLTIP]"), _S("[GOLD_SUNFLOWER_TOOLTIP_PLURAL]"));
     if (!app->EarnedGoldTrophy())
         count += _S("\n") + TodStringTranslate(_S("[SILVER_SUNFLOWER_TOOLTIP]"));

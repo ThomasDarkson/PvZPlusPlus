@@ -5,7 +5,7 @@
 class Board;
 class Zombie;
 class SaveGameContext;
-namespace Sexy { class Graphics; }
+namespace Sexier { class Graphics; }
 class ZombieTrap
 {
 public:
@@ -13,8 +13,8 @@ public:
     void Attach(Board* board) { mBoard = board; }
     void Start();
     void Update();
-    void Draw(Sexy::Graphics* g);
-    void DrawGround(Sexy::Graphics* g);
+    void Draw(Sexier::Graphics* g);
+    void DrawGround(Sexier::Graphics* g);
     void MouseDown(int x, int y);
     void MouseMove(int x, int y);
     void MouseUp() { mDragging = false; }

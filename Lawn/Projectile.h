@@ -3,15 +3,15 @@
 
 #include "../ConstEnums.h"
 #include "GameObject.h"
-#include "../Sexy.TodLib/FilterEffect.h"
+#include "../Sexier.TodLib/FilterEffect.h"
 
 class Plant;
 class Zombie;
-namespace Sexy
+namespace Sexier
 {
     class Graphics;
 };
-using namespace Sexy;
+using namespace Sexier;
 
 class ProjectileDefinition
 {
@@ -55,8 +55,8 @@ public:
     bool                    mHasImpactAnimation;
     bool                    mIsPlayingImpactAnimation;
     int                     mAnimOffset;
-    Sexy::Color             mOverrideColor;
-    Sexy::Color             mExtraAdditiveColor;
+    Sexier::Color             mOverrideColor;
+    Sexier::Color             mExtraAdditiveColor;
     bool                    mEnableExtraAdditiveDraw;
     FilterEffect            mFilterEffect;
     float                   mRad;

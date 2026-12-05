@@ -13,14 +13,14 @@
 #include "../System/PlayerInfo.h"
 #include "../System/ProfileMgr.h"
 #include "../System/TypingCheck.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../SexyAppFramework/Font.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../Sexy.TodLib/TodParticle.h"
-#include "../../SexyAppFramework/Dialog.h"
-#include "../../SexyAppFramework/WidgetManager.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../SexierAppFramework/Font.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/TodParticle.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../../SexierAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
 #include "../../GameConstants.h"
 
 static float gFlowerCenter[3][2] = { { 765.0f, 483.0f }, { 663.0f, 455.0f }, { 701.0f, 439.0f } };            
@@ -56,18 +56,18 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""), 
 		nullptr, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_BUTTON, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_BUTTON, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT
 	);
-	mAdventureButton->Resize(0, 0, Sexy::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_BUTTON->mWidth, 125);
+	mAdventureButton->Resize(0, 0, Sexier::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_BUTTON->mWidth, 125);
 	mAdventureButton->mClip = false;
 	mAdventureButton->mBtnNoDraw = true;
 	mAdventureButton->mMouseVisible = false;
-	mAdventureButton->mPolygonShape[0] = SexyVector2(7.0f, 1.0f);
-	mAdventureButton->mPolygonShape[1] = SexyVector2(328.0f, 30.0f);
-	mAdventureButton->mPolygonShape[2] = SexyVector2(314.0f, 125.0f);
-	mAdventureButton->mPolygonShape[3] = SexyVector2(1.0f, 78.0f);
+	mAdventureButton->mPolygonShape[0] = SexierVector2(7.0f, 1.0f);
+	mAdventureButton->mPolygonShape[1] = SexierVector2(328.0f, 30.0f);
+	mAdventureButton->mPolygonShape[2] = SexierVector2(314.0f, 125.0f);
+	mAdventureButton->mPolygonShape[3] = SexierVector2(1.0f, 78.0f);
 	mAdventureButton->mUsePolygonShape = true;
 
 	mMinigameButton = MakeNewButton(
@@ -75,18 +75,18 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_BUTTON, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_HIGHLIGHT, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_HIGHLIGHT
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_BUTTON, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_HIGHLIGHT, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_HIGHLIGHT
 	);
-	mMinigameButton->Resize(0, 0, Sexy::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_BUTTON->mWidth, 130);
+	mMinigameButton->Resize(0, 0, Sexier::IMAGE_REANIM_SELECTORSCREEN_SURVIVAL_BUTTON->mWidth, 130);
 	mMinigameButton->mClip = false;
 	mMinigameButton->mBtnNoDraw = true;
 	mMinigameButton->mMouseVisible = false;
-	mMinigameButton->mPolygonShape[0] = SexyVector2(4.0f, 2.0f);
-	mMinigameButton->mPolygonShape[1] = SexyVector2(312.0f, 51.0f);
-	mMinigameButton->mPolygonShape[2] = SexyVector2(296.0f, 130.0f);
-	mMinigameButton->mPolygonShape[3] = SexyVector2(7.0f, 77.0f);
+	mMinigameButton->mPolygonShape[0] = SexierVector2(4.0f, 2.0f);
+	mMinigameButton->mPolygonShape[1] = SexierVector2(312.0f, 51.0f);
+	mMinigameButton->mPolygonShape[2] = SexierVector2(296.0f, 130.0f);
+	mMinigameButton->mPolygonShape[3] = SexierVector2(7.0f, 77.0f);
 	mMinigameButton->mUsePolygonShape = true;
 
 	mPuzzleButton = MakeNewButton(
@@ -94,18 +94,18 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_BUTTON, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_HIGHLIGHT, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_HIGHLIGHT
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_BUTTON, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_HIGHLIGHT, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_HIGHLIGHT
 	);
-	mPuzzleButton->Resize(0, 0, Sexy::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_BUTTON->mWidth, 121);
+	mPuzzleButton->Resize(0, 0, Sexier::IMAGE_REANIM_SELECTORSCREEN_CHALLENGES_BUTTON->mWidth, 121);
 	mPuzzleButton->mClip = false;
 	mPuzzleButton->mBtnNoDraw = true;
 	mPuzzleButton->mMouseVisible = false;
-	mPuzzleButton->mPolygonShape[0] = SexyVector2(2.0f, 0.0f);
-	mPuzzleButton->mPolygonShape[1] = SexyVector2(281.0f, 55.0f);
-	mPuzzleButton->mPolygonShape[2] = SexyVector2(268.0f, 121.0f);
-	mPuzzleButton->mPolygonShape[3] = SexyVector2(3.0f, 60.0f);
+	mPuzzleButton->mPolygonShape[0] = SexierVector2(2.0f, 0.0f);
+	mPuzzleButton->mPolygonShape[1] = SexierVector2(281.0f, 55.0f);
+	mPuzzleButton->mPolygonShape[2] = SexierVector2(268.0f, 121.0f);
+	mPuzzleButton->mPolygonShape[3] = SexierVector2(3.0f, 60.0f);
 	mPuzzleButton->mUsePolygonShape = true;
 
 	mSurvivalButton = MakeNewButton(
@@ -113,18 +113,18 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_BUTTON, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_HIGHLIGHT, 
-		Sexy::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_HIGHLIGHT
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_BUTTON, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_HIGHLIGHT, 
+		Sexier::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_HIGHLIGHT
 	);
-	mSurvivalButton->Resize(0, 0, Sexy::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_BUTTON->mWidth, 124);
+	mSurvivalButton->Resize(0, 0, Sexier::IMAGE_REANIM_SELECTORSCREEN_VASEBREAKER_BUTTON->mWidth, 124);
 	mSurvivalButton->mClip = false;
 	mSurvivalButton->mBtnNoDraw = true;
 	mSurvivalButton->mMouseVisible = false;
-	mSurvivalButton->mPolygonShape[0] = SexyVector2(7.0f, 1.0f);
-	mSurvivalButton->mPolygonShape[1] = SexyVector2(267.0f, 62.0f);
-	mSurvivalButton->mPolygonShape[2] = SexyVector2(257.0f, 124.0f);
-	mSurvivalButton->mPolygonShape[3] = SexyVector2(7.0f, 57.0f);
+	mSurvivalButton->mPolygonShape[0] = SexierVector2(7.0f, 1.0f);
+	mSurvivalButton->mPolygonShape[1] = SexierVector2(267.0f, 62.0f);
+	mSurvivalButton->mPolygonShape[2] = SexierVector2(257.0f, 124.0f);
+	mSurvivalButton->mPolygonShape[3] = SexierVector2(7.0f, 57.0f);
 	mSurvivalButton->mUsePolygonShape = true;
 
 #ifdef _HAS_ZOMBATAR
@@ -134,11 +134,11 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_BLANK
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK
 	);
-	mZombatarButton->Resize(0, 0, Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS->mWidth, Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS->mHeight);
+	mZombatarButton->Resize(0, 0, Sexier::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS->mWidth, Sexier::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS->mHeight);
 	mZombatarButton->mClip = false;
 	mZombatarButton->mBtnNoDraw = true;
 	mZombatarButton->mMouseVisible = false;
@@ -149,11 +149,11 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL,
-		Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL_PRESS,
-		Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL_PRESS
+		Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL,
+		Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL_PRESS,
+		Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL_PRESS
 	);
-	mAchievementsButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mWidth, Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mHeight);
+	mAchievementsButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mWidth, Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mHeight);
 	mAchievementsButton->mClip = false;
 	mAchievementsButton->mBtnNoDraw = true;
 	mAchievementsButton->mMouseVisible = false;
@@ -165,11 +165,11 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_BLANK
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK
 	);
-	mTrophyButton->Resize(0, 0, Sexy::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mWidth, 200);
+	mTrophyButton->Resize(0, 0, Sexier::IMAGE_SELECTORSCREEN_ACHIEVEMENTS_PEDESTAL->mWidth, 200);
 	mTrophyButton->mClip = false;
 	mTrophyButton->mBtnNoDraw = false;
 	mTrophyButton->mMouseVisible = true;
@@ -183,11 +183,11 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_SELECTOR_MORE_BUTTON,
-		Sexy::IMAGE_SELECTOR_MORE_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_SELECTOR_MORE_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_SELECTOR_MORE_BUTTON,
+		Sexier::IMAGE_SELECTOR_MORE_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_SELECTOR_MORE_BUTTON_HIGHLIGHT
 	);
-	mQuickPlayButton->Resize(0, 0, Sexy::IMAGE_QUICKPLAY_BACK_BUTTON->mWidth, Sexy::IMAGE_QUICKPLAY_BACK_BUTTON->mHeight);
+	mQuickPlayButton->Resize(0, 0, Sexier::IMAGE_QUICKPLAY_BACK_BUTTON->mWidth, Sexier::IMAGE_QUICKPLAY_BACK_BUTTON->mHeight);
 	mQuickPlayButton->mClip = false;
 	mQuickPlayButton->mMouseVisible = false;
 	mQuickPlayButton->mTranslateX = 0;
@@ -199,9 +199,9 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_SELECTORSCREEN_ZENGARDEN, 
-		Sexy::IMAGE_SELECTORSCREEN_ZENGARDENHIGHLIGHT, 
-		Sexy::IMAGE_SELECTORSCREEN_ZENGARDENHIGHLIGHT
+		Sexier::IMAGE_SELECTORSCREEN_ZENGARDEN, 
+		Sexier::IMAGE_SELECTORSCREEN_ZENGARDENHIGHLIGHT, 
+		Sexier::IMAGE_SELECTORSCREEN_ZENGARDENHIGHLIGHT
 	);
 	mZenGardenButton->Resize(0, 0, 130, 130);
 	mZenGardenButton->mMouseVisible = false;
@@ -215,11 +215,11 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_SELECTORSCREEN_OPTIONS1, 
-		Sexy::IMAGE_SELECTORSCREEN_OPTIONS2, 
-		Sexy::IMAGE_SELECTORSCREEN_OPTIONS2
+		Sexier::IMAGE_SELECTORSCREEN_OPTIONS1, 
+		Sexier::IMAGE_SELECTORSCREEN_OPTIONS2, 
+		Sexier::IMAGE_SELECTORSCREEN_OPTIONS2
 	);
-	mOptionsButton->Resize(0, 0, Sexy::IMAGE_SELECTORSCREEN_OPTIONS1->mWidth, Sexy::IMAGE_SELECTORSCREEN_OPTIONS1->mHeight + 23);
+	mOptionsButton->Resize(0, 0, Sexier::IMAGE_SELECTORSCREEN_OPTIONS1->mWidth, Sexier::IMAGE_SELECTORSCREEN_OPTIONS1->mHeight + 23);
 	mOptionsButton->mClip = false;
 	mOptionsButton->mBtnNoDraw = true;
 	mOptionsButton->mMouseVisible = false;
@@ -232,11 +232,11 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_SELECTORSCREEN_HELP1, 
-		Sexy::IMAGE_SELECTORSCREEN_HELP2, 
-		Sexy::IMAGE_SELECTORSCREEN_HELP2
+		Sexier::IMAGE_SELECTORSCREEN_HELP1, 
+		Sexier::IMAGE_SELECTORSCREEN_HELP2, 
+		Sexier::IMAGE_SELECTORSCREEN_HELP2
 	);
-	mHelpButton->Resize(0, 0, Sexy::IMAGE_SELECTORSCREEN_HELP1->mWidth, Sexy::IMAGE_SELECTORSCREEN_HELP1->mHeight + 33);
+	mHelpButton->Resize(0, 0, Sexier::IMAGE_SELECTORSCREEN_HELP1->mWidth, Sexier::IMAGE_SELECTORSCREEN_HELP1->mHeight + 33);
 	mHelpButton->mClip = false;
 	mHelpButton->mBtnNoDraw = true;
 	mHelpButton->mMouseVisible = false;
@@ -249,11 +249,11 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_SELECTORSCREEN_QUIT1, 
-		Sexy::IMAGE_SELECTORSCREEN_QUIT2, 
-		Sexy::IMAGE_SELECTORSCREEN_QUIT2
+		Sexier::IMAGE_SELECTORSCREEN_QUIT1, 
+		Sexier::IMAGE_SELECTORSCREEN_QUIT2, 
+		Sexier::IMAGE_SELECTORSCREEN_QUIT2
 	);
-	mQuitButton->Resize(0, 0, Sexy::IMAGE_SELECTORSCREEN_QUIT1->mWidth + 10, Sexy::IMAGE_SELECTORSCREEN_QUIT1->mHeight + 10);
+	mQuitButton->Resize(0, 0, Sexier::IMAGE_SELECTORSCREEN_QUIT1->mWidth + 10, Sexier::IMAGE_SELECTORSCREEN_QUIT1->mHeight + 10);
 	mQuitButton->mClip = false;
 	mQuitButton->mBtnNoDraw = true;
 	mQuitButton->mMouseVisible = false;
@@ -267,9 +267,9 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_BLANK, 
-		Sexy::IMAGE_BLANK, 
-		Sexy::IMAGE_BLANK
+		Sexier::IMAGE_BLANK, 
+		Sexier::IMAGE_BLANK, 
+		Sexier::IMAGE_BLANK
 	);
 	mChangeUserButton->Resize(0, 0, 250, 30);
 	mChangeUserButton->mBtnNoDraw = true;
@@ -283,12 +283,12 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_SELECTORSCREEN_STORE, 
-		Sexy::IMAGE_SELECTORSCREEN_STOREHIGHLIGHT, 
-		Sexy::IMAGE_SELECTORSCREEN_STOREHIGHLIGHT
+		Sexier::IMAGE_SELECTORSCREEN_STORE, 
+		Sexier::IMAGE_SELECTORSCREEN_STOREHIGHLIGHT, 
+		Sexier::IMAGE_SELECTORSCREEN_STOREHIGHLIGHT
 	);
 	mStoreButton->mClip = false;
-	mStoreButton->Resize(405, 484, Sexy::IMAGE_SELECTORSCREEN_STORE->mWidth, Sexy::IMAGE_SELECTORSCREEN_STORE->mHeight);
+	mStoreButton->Resize(405, 484, Sexier::IMAGE_SELECTORSCREEN_STORE->mWidth, Sexier::IMAGE_SELECTORSCREEN_STORE->mHeight);
 	mStoreButton->mMouseVisible = false;
 	mStoreButton->mTranslateX = 0;
 	mStoreButton->mTranslateY = 0;
@@ -299,12 +299,12 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this, 
 		_S(""),
 		nullptr, 
-		Sexy::IMAGE_SELECTORSCREEN_ALMANAC, 
-		Sexy::IMAGE_SELECTORSCREEN_ALMANACHIGHLIGHT, 
-		Sexy::IMAGE_SELECTORSCREEN_ALMANACHIGHLIGHT
+		Sexier::IMAGE_SELECTORSCREEN_ALMANAC, 
+		Sexier::IMAGE_SELECTORSCREEN_ALMANACHIGHLIGHT, 
+		Sexier::IMAGE_SELECTORSCREEN_ALMANACHIGHLIGHT
 	);
 	mAlmanacButton->mClip = false;
-	mAlmanacButton->Resize(327, 428, Sexy::IMAGE_SELECTORSCREEN_ALMANAC->mWidth, Sexy::IMAGE_SELECTORSCREEN_ALMANAC->mHeight);
+	mAlmanacButton->Resize(327, 428, Sexier::IMAGE_SELECTORSCREEN_ALMANAC->mWidth, Sexier::IMAGE_SELECTORSCREEN_ALMANAC->mHeight);
 	mAlmanacButton->mMouseVisible = false;
 	mAlmanacButton->mTranslateX = 0;
 	mAlmanacButton->mTranslateY = 0;
@@ -316,9 +316,9 @@ GameSelector::GameSelector(LawnApp* theApp)
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_BLANK
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK
 	);
 	mUnlockButton->mClip = false;
 	mUnlockButton->Resize(700, 342, 60, 65);
@@ -355,7 +355,7 @@ GameSelector::GameSelector(LawnApp* theApp)
 	for (int i = 0; i < 6; i++)
 	{
 		Reanimation* aCloudReanim = mApp->AddReanimation(0.5f, 0.5f, 0, ReanimationType::REANIM_SELECTOR_SCREEN);
-		std::string aAnimName = Sexy::StrFormat("anim_cloud%d", (i > 1 ? i + 2 : i + 1));
+		std::string aAnimName = Sexier::StrFormat("anim_cloud%d", (i > 1 ? i + 2 : i + 1));
 		aCloudReanim->PlayReanim(aAnimName.c_str(), ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 0, 0.0f);
 		mCloudReanimID[i] = mApp->ReanimationGetID(aCloudReanim);
 		mCloudCounter[i] = RandRangeInt(-6000, 2000);
@@ -372,7 +372,7 @@ GameSelector::GameSelector(LawnApp* theApp)
 	for (int i = 0; i < 3; i++)
 	{
 		Reanimation* aFlowerReanim = mApp->AddReanimation(0.5f, 0.5f, 0, ReanimationType::REANIM_SELECTOR_SCREEN);
-		std::string aAnimName = Sexy::StrFormat("anim_flower%d", i + 1);
+		std::string aAnimName = Sexier::StrFormat("anim_flower%d", i + 1);
 		aFlowerReanim->PlayReanim(aAnimName.c_str(), ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 0, 0.0f);
 		aFlowerReanim->mAnimRate = 0.0f;
 #ifndef OPENFL_HOST
@@ -432,7 +432,7 @@ GameSelector::GameSelector(LawnApp* theApp)
 	TrackButton(mUnlockButton, "SelectorScreen_BG_Right", 629, 301);
 #endif
 
-	mApp->PlaySample(Sexy::SOUND_ROLL_IN);
+	mApp->PlaySample(Sexier::SOUND_ROLL_IN);
 
 	mSlideCounter = 0;
 	mStartX = 0;
@@ -452,7 +452,7 @@ GameSelector::GameSelector(LawnApp* theApp)
 	mMoreWidget->Move(-800 + mApp->mDDInterface->mWideScreenOffsetX + 0.5f, mApp->mDDInterface->mWideScreenOffsetY + 0.5f);
 #endif
 #ifdef _HAS_LEVELSELECTOR
-	mLevelSelectButton = MakeNewButton(GameSelector_LevelSelect, this, _S("Want to replay a level? Click here."), Sexy::FONT_HOUSEOFTERROR16, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK);
+	mLevelSelectButton = MakeNewButton(GameSelector_LevelSelect, this, _S("Want to replay a level? Click here."), Sexier::FONT_HOUSEOFTERROR16, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK);
     mLevelSelectButton->mBtnNoDraw = true;
     mLevelSelectorWidget = new QuickplayWidget(this->mApp);
 	mLevelSelectorWidget->Move(800 + mApp->mDDInterface->mWideScreenOffsetX + 0.5f, mApp->mDDInterface->mWideScreenOffsetY + 0.5f);
@@ -547,12 +547,12 @@ void GameSelector::SyncButtons()
 		if (aStoreOpen)
 			aSelectorReanim->SetImageOverride("almanac_key_shadow", nullptr);
 		else
-			aSelectorReanim->SetImageOverride("almanac_key_shadow", Sexy::IMAGE_REANIM_SELECTORSCREEN_ALMANAC_SHADOW);
+			aSelectorReanim->SetImageOverride("almanac_key_shadow", Sexier::IMAGE_REANIM_SELECTORSCREEN_ALMANAC_SHADOW);
 	}
 	else if (aStoreOpen)
 	{
 		aSelectorReanim->AssignRenderGroupToPrefix("almanac_key_shadow", RENDER_GROUP_NORMAL);
-		aSelectorReanim->SetImageOverride("almanac_key_shadow", Sexy::IMAGE_REANIM_SELECTORSCREEN_KEY_SHADOW);
+		aSelectorReanim->SetImageOverride("almanac_key_shadow", Sexier::IMAGE_REANIM_SELECTORSCREEN_KEY_SHADOW);
 	}
 	else
 		aSelectorReanim->AssignRenderGroupToPrefix("almanac_key_shadow", RENDER_GROUP_HIDDEN);
@@ -610,9 +610,9 @@ void GameSelector::SyncButtons()
 #ifdef DO_FIX_BUGS
 		aSelectorReanim->AssignRenderGroupToTrack("SelectorScreen_StartAdventure_shadow", RENDER_GROUP_NORMAL);
 #endif
-		mAdventureButton->mButtonImage = Sexy::IMAGE_REANIM_SELECTORSCREEN_STARTADVENTURE_BUTTON;
-		mAdventureButton->mOverImage = Sexy::IMAGE_REANIM_SELECTORSCREEN_STARTADVENTURE_HIGHLIGHT;
-		mAdventureButton->mDownImage = Sexy::IMAGE_REANIM_SELECTORSCREEN_STARTADVENTURE_HIGHLIGHT;
+		mAdventureButton->mButtonImage = Sexier::IMAGE_REANIM_SELECTORSCREEN_STARTADVENTURE_BUTTON;
+		mAdventureButton->mOverImage = Sexier::IMAGE_REANIM_SELECTORSCREEN_STARTADVENTURE_HIGHLIGHT;
+		mAdventureButton->mDownImage = Sexier::IMAGE_REANIM_SELECTORSCREEN_STARTADVENTURE_HIGHLIGHT;
 	}
 	else
 	{
@@ -620,9 +620,9 @@ void GameSelector::SyncButtons()
 #ifdef DO_FIX_BUGS
 		aSelectorReanim->AssignRenderGroupToTrack("SelectorScreen_Adventure_shadow", RENDER_GROUP_NORMAL);
 #endif
-		mAdventureButton->mButtonImage = Sexy::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_BUTTON;
-		mAdventureButton->mOverImage = Sexy::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT;
-		mAdventureButton->mDownImage = Sexy::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT;
+		mAdventureButton->mButtonImage = Sexier::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_BUTTON;
+		mAdventureButton->mOverImage = Sexier::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT;
+		mAdventureButton->mDownImage = Sexier::IMAGE_REANIM_SELECTORSCREEN_ADVENTURE_HIGHLIGHT;
 	}
 }
 
@@ -820,16 +820,16 @@ void GameSelector::Draw(Graphics* g)
 	if (mApp->mPlayerInfo && mApp->mPlayerInfo->mName.size() &&
 		mSelectorState != SelectorAnimState::SELECTOR_OPEN && mSelectorState != SelectorAnimState::SELECTOR_NEW_USER)
 	{
-		SexyString aWelcomeStr = mApp->mPlayerInfo->mName + _S('!');
+		SexierString aWelcomeStr = mApp->mPlayerInfo->mName + _S('!');
 
 		int aSignIdx = aWoodSignReanim->FindTrackIndex("woodsign1");
-		SexyTransform2D aOverlayMatrix;
+		SexierTransform2D aOverlayMatrix;
 		aWoodSignReanim->GetAttachmentOverlayMatrix(aSignIdx, aOverlayMatrix);
-		float aStringWidth = Sexy::FONT_BRIANNETOD16->StringWidth(aWelcomeStr);
-		SexyTransform2D aOffsetMatrix;
+		float aStringWidth = Sexier::FONT_BRIANNETOD16->StringWidth(aWelcomeStr);
+		SexierTransform2D aOffsetMatrix;
 		                                                             
 		aOffsetMatrix.Translate(170.5f - (int)(aStringWidth * 0.5f) + mX + mApp->mDDInterface->mWideScreenOffsetX, 102.5f + mY + mApp->mDDInterface->mWideScreenOffsetY);
-		TodDrawStringMatrix(g, Sexy::FONT_BRIANNETOD16, aOverlayMatrix * aOffsetMatrix, aWelcomeStr, Color(255, 245, 200));
+		TodDrawStringMatrix(g, Sexier::FONT_BRIANNETOD16, aOverlayMatrix * aOffsetMatrix, aWelcomeStr, Color(255, 245, 200));
 	}
 
 	Graphics gAchievementButton(*g);
@@ -936,7 +936,7 @@ void GameSelector::DrawOverlay(Graphics* g)
 		aSelectorReanim->GetCurrentTransform(aTrackIndex, &aTransform);
 		g->TranslateF(691.5f, aTransform.mTransY - 41.0f + 329);
 		bool alreadyPressed = mApp->mPlayerInfo && mApp->mPlayerInfo->mHasUsedCheatKeys;
-		Sexy::Image* buttonImg = alreadyPressed ? IMAGE_UNLOCK_BUTTON_PRESSED : mUnlockButton->mIsOver ? Sexy::IMAGE_UNLOCK_BUTTON_HIGHLIGHT : Sexy::IMAGE_UNLOCK_BUTTON;
+		Sexier::Image* buttonImg = alreadyPressed ? IMAGE_UNLOCK_BUTTON_PRESSED : mUnlockButton->mIsOver ? Sexier::IMAGE_UNLOCK_BUTTON_HIGHLIGHT : Sexier::IMAGE_UNLOCK_BUTTON;
 		if (!alreadyPressed && mUnlockButton->mIsDown)
 		{
 			g->DrawImageF(buttonImg, 0, 0);
@@ -1023,10 +1023,10 @@ void GameSelector::DrawOverlay(Graphics* g)
 			g->SetColor(mAdventureButton->mColors[ButtonWidget::COLOR_BKG]);
 #ifdef _GOTY
 			                                                     
-			TodDrawImageCelF(g, Sexy::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransAreaX + 486.0f, aTransAreaY + 47.f, abs(aStage), 0);                    
+			TodDrawImageCelF(g, Sexier::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransAreaX + 486.0f, aTransAreaY + 47.f, abs(aStage), 0);                    
 			if (aSub < 10)
 			{
-				TodDrawImageCelF(g, Sexy::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 509.f, aTransSubY + 50.f, abs(aSub), 0);
+				TodDrawImageCelF(g, Sexier::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 509.f, aTransSubY + 50.f, abs(aSub), 0);
 			}
 			                      
     
@@ -1050,14 +1050,14 @@ void GameSelector::DrawOverlay(Graphics* g)
 				for (int _i = 0; _i < count; _i++) {
 					int digit = (aSub / (int)pow(10, count - _i - 1)) % 10;
 
-					TodDrawImageCelF(g, Sexy::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 509.f + 9 * _i, aTransSubY + 50.f + _i, digit, 0);
+					TodDrawImageCelF(g, Sexier::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 509.f + 9 * _i, aTransSubY + 50.f + _i, digit, 0);
 				}
 			}
 #else
-			TodDrawImageCelF(g, Sexy::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransAreaX + 486.0f, aTransAreaY + 125.0f, aStage, 0);                            
+			TodDrawImageCelF(g, Sexier::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransAreaX + 486.0f, aTransAreaY + 125.0f, aStage, 0);                            
 			if (aSub < 10)
 			{
-				TodDrawImageCelF(g, Sexy::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 504.0f, aTransSubY + 128.0f, aSub, 0);
+				TodDrawImageCelF(g, Sexier::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 504.0f, aTransSubY + 128.0f, aSub, 0);
 			}
 			                      
     
@@ -1081,7 +1081,7 @@ void GameSelector::DrawOverlay(Graphics* g)
 				for (int _i = 0; _i < count; _i++) {
 					int digit = (aSub / (int)pow(10, count - _i - 1)) % 10;
 
-					TodDrawImageCelF(g, Sexy::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 504.0f + 9 * _i, aTransSubY + 128.0f + _i, digit, 0);
+					TodDrawImageCelF(g, Sexier::IMAGE_SELECTORSCREEN_LEVELNUMBERS, aTransSubX + 504.0f + 9 * _i, aTransSubY + 128.0f + _i, digit, 0);
 				}
 			}
 #endif
@@ -1089,10 +1089,10 @@ void GameSelector::DrawOverlay(Graphics* g)
 		}
 
 
-		if (mZenGardenButton->mVisible && mApp->mZenGarden->PlantsNeedWater())
+		if (mZenGardenButton->mVisible && mApp->mZenGarden->PlantsNeedAttention())
 		{
-			g->DrawImage(Sexy::IMAGE_PLANTSPEECHBUBBLE, mZenGardenButton->mX + 106 - mApp->mDDInterface->mWideScreenOffsetX, mZenGardenButton->mY + 36 - mApp->mDDInterface->mWideScreenOffsetY);
-			g->DrawImage(Sexy::IMAGE_WATERDROP, mZenGardenButton->mX + 123 - mApp->mDDInterface->mWideScreenOffsetX, mZenGardenButton->mY + 45 - mApp->mDDInterface->mWideScreenOffsetY);
+			g->DrawImage(Sexier::IMAGE_PLANTSPEECHBUBBLE, mZenGardenButton->mX + 106 - mApp->mDDInterface->mWideScreenOffsetX, mZenGardenButton->mY + 36 - mApp->mDDInterface->mWideScreenOffsetY);
+			g->DrawImage(Sexier::IMAGE_WATERDROP, mZenGardenButton->mX + 123 - mApp->mDDInterface->mWideScreenOffsetX, mZenGardenButton->mY + 45 - mApp->mDDInterface->mWideScreenOffsetY);
 		}
 	}
 
@@ -1112,9 +1112,9 @@ void GameSelector::DrawOverlay(Graphics* g)
 		theY -= 42.5f;
 #endif
 		if (mApp->EarnedGoldTrophy())
-			TodDrawImageCelF(g, Sexy::IMAGE_SUNFLOWER_TROPHY, theX, theY, 1, 0);
+			TodDrawImageCelF(g, Sexier::IMAGE_SUNFLOWER_TROPHY, theX, theY, 1, 0);
 		else
-			TodDrawImageCelF(g, Sexy::IMAGE_SUNFLOWER_TROPHY, theX, theY, 0, 0);
+			TodDrawImageCelF(g, Sexier::IMAGE_SUNFLOWER_TROPHY, theX, theY, 0, 0);
 
 		TodParticleSystem* aTrophyParticle = mApp->ParticleTryToGet(mTrophyParticleID);
 		if (aTrophyParticle)
@@ -1145,7 +1145,7 @@ void GameSelector::DrawOverlay(Graphics* g)
 	if (mApp->mBetaValidate)
 #endif
 	{
-		g->SetFont(Sexy::FONT_BRIANNETOD16);
+		g->SetFont(Sexier::FONT_BRIANNETOD16);
 		g->SetColor(Color(200, 200, 200, 255));
 
 		Reanimation* aSelectorReanim = mApp->ReanimationGet(mSelectorReanimID);
@@ -1361,7 +1361,7 @@ void GameSelector::Update()
 		}
 		mAdventureButton->SetColor(ButtonWidget::COLOR_BKG, mStartingGameCounter % 20 < 10 ? Color(80, 80, 80) : Color::White);
 		if (mStartingGameCounter == 125)
-			mApp->PlaySample(Sexy::SOUND_EVILLAUGH);
+			mApp->PlaySample(Sexier::SOUND_EVILLAUGH);
 	}
 
 	Reanimation* aSelectorReanim = mApp->ReanimationTryToGet(mSelectorReanimID);
@@ -1618,9 +1618,9 @@ void GameSelector::Update()
 #ifdef _HAS_MORESCREEN
 	TrackButton(mQuickPlayButton, "SelectorScreen_BG_Right", 204, 329);
 #endif
-	aWoodSignReanim->SetImageOverride("woodsign2", (mChangeUserButton->mIsOver || mChangeUserButton->mIsDown) ? Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN2_PRESS : nullptr);
+	aWoodSignReanim->SetImageOverride("woodsign2", (mChangeUserButton->mIsOver || mChangeUserButton->mIsDown) ? Sexier::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN2_PRESS : nullptr);
 #ifdef _HAS_ZOMBATAR
-	aWoodSignReanim->SetImageOverride("woodsign3", (mZombatarButton->mIsOver || mZombatarButton->mIsDown) ? Sexy::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS : nullptr);
+	aWoodSignReanim->SetImageOverride("woodsign3", (mZombatarButton->mIsOver || mZombatarButton->mIsDown) ? Sexier::IMAGE_REANIM_SELECTORSCREEN_WOODSIGN3_PRESS : nullptr);
 #endif
 
 #ifdef _HAS_ACHIEVEMENTS
@@ -1794,7 +1794,7 @@ void GameSelector::KeyDown(KeyCode theKey)
 	}
 	if (mApp->mFutureCheck->Check(theKey))
 	{
-		mApp->PlaySample(Sexy::SOUND_BOING);
+		mApp->PlaySample(Sexier::SOUND_BOING);
 		mApp->mFutureMode = !mApp->mFutureMode;
 		return;
 	}
@@ -1808,7 +1808,7 @@ void GameSelector::KeyDown(KeyCode theKey)
 		}
 		else
 		{
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 			return;
 		}
 	}
@@ -1822,7 +1822,7 @@ void GameSelector::KeyDown(KeyCode theKey)
 		}
 		else
 		{
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 			return;
 		}
 	}
@@ -1830,19 +1830,19 @@ void GameSelector::KeyDown(KeyCode theKey)
 	{
 		if (mApp->CanDoDaisyMode())
 		{
-			mApp->PlaySample(Sexy::SOUND_LOADINGBAR_FLOWER);
+			mApp->PlaySample(Sexier::SOUND_LOADINGBAR_FLOWER);
 			mApp->mDaisyMode = !mApp->mDaisyMode;
 			return;
 		}
 		else
 		{
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 			return;
 		}
 	}
 	if (mApp->mSukhbirCheck->Check(theKey))
 	{
-		mApp->PlaySample(Sexy::SOUND_SUKHBIR);
+		mApp->PlaySample(Sexier::SOUND_SUKHBIR);
 		mApp->mSukhbirMode = !mApp->mSukhbirMode;
 		return;
 	}
@@ -1973,9 +1973,9 @@ void GameSelector::ButtonPress(int theId, int theClickCount)
 		|| theId == GameSelector::GameSelector_Unlock
 #endif
 		)
-		mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+		mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
 	else
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 }
 
           
@@ -2004,7 +2004,7 @@ void GameSelector::ClickedAdventure()
     
 
 	mApp->mMusic->StopAllMusic();
-	mApp->PlaySample(Sexy::SOUND_LOSEMUSIC);
+	mApp->PlaySample(Sexier::SOUND_LOSEMUSIC);
 	mStartingGame = true;
 	
 	DisableButtons(true);
@@ -2319,9 +2319,9 @@ void GameSelector::ShowZombatarScreen() {
 	mWidgetManager->PutBehind(mLevelSelectorWidget, mZombatarWidget);
 #endif
 	mZombatarWidget->mBackButton->SetDisabled(false);
-	mZombatarWidget->mBackButton->mButtonImage = Sexy::IMAGE_BLANK;
-	mZombatarWidget->mBackButton->mDownImage = Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT;
-	mZombatarWidget->mBackButton->mOverImage = Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT;
+	mZombatarWidget->mBackButton->mButtonImage = Sexier::IMAGE_BLANK;
+	mZombatarWidget->mBackButton->mDownImage = Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT;
+	mZombatarWidget->mBackButton->mOverImage = Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT;
 	mZombatarWidget->ResetZombatar();
 #ifdef _HAS_MORESCREEN
 	mMoreWidget->DisableButtons(true);

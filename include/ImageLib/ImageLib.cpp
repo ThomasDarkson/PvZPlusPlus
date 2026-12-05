@@ -1,10 +1,13 @@
 #define XMD_H
 
+#ifdef _WIN32
 #include <windows.h>
+#include <tchar.h>
+#endif
 #include "ImageLib.h"
 #include "png/png.h"
 #include <math.h>
-#include <tchar.h>
+#include <climits>
 #include "../../PakLib/PakInterface.h"
 
 extern "C"
@@ -29,6 +32,29 @@ ImageLib::Image::~Image()
 	delete[] mBits;
 }
 
+#ifdef __linux__
+void ImageLib::Image::SetPaddedDecodedBits(Pixel32* bits, size_t count)
+{
+    mBits = bits;
+    mDecodedAllocation = bits;
+    mDecodedPixelCount = count;
+}
+
+Pixel32* ImageLib::Image::ReleasePaddedDecodedBits(Pixel32 guard)
+{
+    if (!mBits || mBits != mDecodedAllocation || mWidth <= 0 || mHeight <= 0 ||
+        mDecodedPixelCount > INT_MAX ||
+        size_t(mWidth) * size_t(mHeight) != mDecodedPixelCount)
+        return nullptr;
+    Pixel32* bits = mBits;
+    bits[mDecodedPixelCount] = guard;
+    mBits = nullptr;
+    mDecodedAllocation = nullptr;
+    mDecodedPixelCount = 0;
+    return bits;
+}
+#endif
+
 int	ImageLib::Image::GetWidth()
 {
 	return mWidth;
@@ -39,7 +65,7 @@ int	ImageLib::Image::GetHeight()
 	return mHeight;
 }
 
-unsigned long* ImageLib::Image::GetBits()
+Pixel32* ImageLib::Image::GetBits()
 {
 	return mBits;
 }
@@ -63,7 +89,7 @@ static void png_pak_read_data(png_structp png_ptr, png_bytep data, png_size_t le
 	}
 }
 
-ImageLib::Image* GetPNGImage(const SexyString& theFileName)
+ImageLib::Image* GetPNGImage(const SexierString& theFileName)
 {
 	png_structp png_ptr;
 	png_infop info_ptr;
@@ -124,8 +150,13 @@ ImageLib::Image* GetPNGImage(const SexyString& theFileName)
 	png_set_bgr(png_ptr);
 
                                                                     
-	unsigned long* aBits = new unsigned long[width*height];
-	unsigned long* anAddr = aBits;
+#ifdef __linux__
+    const size_t decodedCount = size_t(width) * size_t(height);
+    Pixel32* aBits = new Pixel32[decodedCount + 1];
+#else
+    Pixel32* aBits = new Pixel32[width*height];
+#endif
+	Pixel32* anAddr = aBits;
 	for (int i = 0; i < height; i++)
 	{
 		png_read_rows(png_ptr, (png_bytepp) &anAddr, NULL, 1);
@@ -144,12 +175,16 @@ ImageLib::Image* GetPNGImage(const SexyString& theFileName)
 	ImageLib::Image* anImage = new ImageLib::Image();
 	anImage->mWidth = width;
 	anImage->mHeight = height;
-	anImage->mBits = aBits;
+#ifdef __linux__
+    anImage->SetPaddedDecodedBits(aBits, decodedCount);
+#else
+    anImage->mBits = aBits;
+#endif
 
 	return anImage;
 }
 
-ImageLib::Image* GetTGAImage(const SexyString& theFileName)
+ImageLib::Image* GetTGAImage(const SexierString& theFileName)
 {
 	PFILE* aTGAFile = p_fopen(theFileName.c_str(), _S("rb"));
 	if (aTGAFile == NULL)
@@ -202,7 +237,12 @@ ImageLib::Image* GetTGAImage(const SexyString& theFileName)
 
 	anImage->mWidth = anImageWidth;
 	anImage->mHeight = anImageHeight;
-	anImage->mBits = new unsigned long[anImageWidth*anImageHeight];
+#ifdef __linux__
+    const size_t decodedCount = size_t(anImageWidth) * size_t(anImageHeight);
+    anImage->SetPaddedDecodedBits(new Pixel32[decodedCount + 1], decodedCount);
+#else
+    anImage->mBits = new Pixel32[anImageWidth*anImageHeight];
+#endif
 
 	p_fread(anImage->mBits, 4, anImage->mWidth*anImage->mHeight, aTGAFile);
 
@@ -219,7 +259,7 @@ int ReadBlobBlock(PFILE* fp, char* data)
 	return aCount;
 }
 
-ImageLib::Image* GetGIFImage(const SexyString& theFileName)
+ImageLib::Image* GetGIFImage(const SexierString& theFileName)
 {
 	#define BitSet(byte,bit)  (((byte) & (bit)) == (bit))
 	#define LSBFirstOrder(x,y)  (((y) << 8) | (x))
@@ -228,9 +268,9 @@ ImageLib::Image* GetGIFImage(const SexyString& theFileName)
 		opacity,
 		status;
 
-	register int i;
+	int i;
 
-	register unsigned char *p;
+	unsigned char *p;
 
 	unsigned char
 		background,			                                                                                                                                                                   
@@ -261,7 +301,7 @@ ImageLib::Image* GetGIFImage(const SexyString& theFileName)
 	status = p_fread(magick, sizeof(char), 6, fp);                                                                                            
 
 	                                                                                                                                                               
-	if (((sexystrncmp((SexyChar*)magick, _S("GIF87"), 5) != 0) && (sexystrncmp((SexyChar*)magick, _S("GIF89"), 5) != 0)))
+	if (((sexierstrncmp((SexierChar*)magick, _S("GIF87"), 5) != 0) && (sexierstrncmp((SexierChar*)magick, _S("GIF89"), 5) != 0)))
 		return NULL;
 
 	global_colors = 0;
@@ -413,7 +453,7 @@ ImageLib::Image* GetGIFImage(const SexyString& theFileName)
 		p_fread(&flag, sizeof(char), 1, fp);                                             
 
 		colors = !BitSet(flag, 0x80) ? global_colors : 1 << ((flag & 0x07) + 1);                                                                                                                 
-		unsigned long* colortable = new unsigned long[colors];                             
+		Pixel32* colortable = new Pixel32[colors];                             
 
 		interlaced = BitSet(flag, 0x40);                                                                                                                          
 
@@ -523,10 +563,10 @@ ImageLib::Image* GetGIFImage(const SexyString& theFileName)
 			pass,
 			y;
 
-		register int
+		int
 			x;
 
-		register unsigned int
+		unsigned int
 			datum;
 
 		short
@@ -576,9 +616,9 @@ ImageLib::Image* GetGIFImage(const SexyString& theFileName)
 		pass = 0;
 		top_stack = pixel_stack;
 
-		unsigned long* aBits = new unsigned long[width * height];
+		Pixel32* aBits = new Pixel32[width * height];
 
-		register unsigned char* c = NULL;
+		unsigned char* c = NULL;
 
 		for (y = 0; y < (int)height; y++)
 		{
@@ -587,7 +627,7 @@ ImageLib::Image* GetGIFImage(const SexyString& theFileName)
 			        
 			                            
 
-			unsigned long* q = aBits + offset * width;
+			Pixel32* q = aBits + offset * width;
 
 
 
@@ -748,7 +788,7 @@ ImageLib::Image* GetGIFImage(const SexyString& theFileName)
 		delete prefix;
 		delete packet;
 
-		delete colortable;
+		delete[] colortable;
 
 		                      
 		                
@@ -793,11 +833,11 @@ my_error_exit (j_common_ptr cinfo)
 
 }
 
-bool ImageLib::WriteJPEGImage(const SexyString& theFileName, ImageLib::Image* theImage)
+bool ImageLib::WriteJPEGImage(const SexierString& theFileName, ImageLib::Image* theImage)
 {
 	FILE *fp;
 
-	if ((fp = sexyfopen(theFileName.c_str(), _S("wb"))) == NULL)
+	if ((fp = sexierfopen(theFileName.c_str(), _S("wb"))) == NULL)
 		return false;
 
 	struct jpeg_compress_struct cinfo;
@@ -834,7 +874,7 @@ bool ImageLib::WriteJPEGImage(const SexyString& theFileName, ImageLib::Image* th
 
 	unsigned char* aTempBuffer = new unsigned char[row_stride];
 
-	unsigned long* aSrcPtr = theImage->mBits;
+	Pixel32* aSrcPtr = theImage->mBits;
 
 	for (int aRow = 0; aRow < theImage->mHeight; aRow++)
 	{
@@ -862,14 +902,14 @@ bool ImageLib::WriteJPEGImage(const SexyString& theFileName, ImageLib::Image* th
 	return true;
 }
 
-bool ImageLib::WritePNGImage(const SexyString& theFileName, ImageLib::Image* theImage)
+bool ImageLib::WritePNGImage(const SexierString& theFileName, ImageLib::Image* theImage)
 {
 	png_structp png_ptr;
 	png_infop info_ptr;
 
 	FILE *fp;
 
-	if ((fp = sexyfopen(theFileName.c_str(), _S("wb"))) == NULL)
+	if ((fp = sexierfopen(theFileName.c_str(), _S("wb"))) == NULL)
 		return false;
 
 	png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING,
@@ -900,7 +940,7 @@ bool ImageLib::WritePNGImage(const SexyString& theFileName, ImageLib::Image* the
 		png_destroy_write_struct(&png_ptr, &info_ptr);
 		fclose(fp);
 		                                                     
-		return NULL;
+		return false;
 	}
 
 	png_init_io(png_ptr, fp);
@@ -944,9 +984,9 @@ bool ImageLib::WritePNGImage(const SexyString& theFileName, ImageLib::Image* the
 	return true;
 }
 
-bool ImageLib::WriteTGAImage(const SexyString& theFileName, ImageLib::Image* theImage)
+bool ImageLib::WriteTGAImage(const SexierString& theFileName, ImageLib::Image* theImage)
 {
-	FILE* aTGAFile = sexyfopen(theFileName.c_str(), _S("wb"));
+	FILE* aTGAFile = sexierfopen(theFileName.c_str(), _S("wb"));
 	if (aTGAFile == NULL)
 		return false;
 
@@ -993,13 +1033,21 @@ bool ImageLib::WriteTGAImage(const SexyString& theFileName, ImageLib::Image* the
 	return true;
 }
 
-bool ImageLib::WriteBMPImage(const SexyString& theFileName, ImageLib::Image* theImage)
+bool ImageLib::WriteBMPImage(const SexierString& theFileName, ImageLib::Image* theImage)
 {
-	FILE* aFile = sexyfopen(theFileName.c_str(), _S("wb"));
+	FILE* aFile = sexierfopen(theFileName.c_str(), _S("wb"));
 	if (aFile == NULL)
 		return false;
 
-	BITMAPFILEHEADER aFileHeader;
+	#ifndef _WIN32
+#pragma pack(push, 1)
+    struct BITMAPFILEHEADER { std::uint16_t bfType; std::uint32_t bfSize; std::uint16_t bfReserved1, bfReserved2; std::uint32_t bfOffBits; };
+    struct BITMAPINFOHEADER { std::uint32_t biSize; std::int32_t biWidth, biHeight; std::uint16_t biPlanes, biBitCount; std::uint32_t biCompression, biSizeImage; std::int32_t biXPelsPerMeter, biYPelsPerMeter; std::uint32_t biClrUsed, biClrImportant; };
+#pragma pack(pop)
+    constexpr int BI_RGB = 0;
+    static_assert(sizeof(BITMAPFILEHEADER)==14 && sizeof(BITMAPINFOHEADER)==40);
+#endif
+    BITMAPFILEHEADER aFileHeader;
 	BITMAPINFOHEADER aHeader;
 
 	memset(&aFileHeader,0,sizeof(aFileHeader));
@@ -1009,7 +1057,7 @@ bool ImageLib::WriteBMPImage(const SexyString& theFileName, ImageLib::Image* the
 
 	aFileHeader.bfType = ('M'<<8) | 'B';
 	aFileHeader.bfSize = sizeof(aFileHeader) + sizeof(aHeader) + aNumBytes;
-	aFileHeader.bfOffBits = sizeof(aHeader); 
+	aFileHeader.bfOffBits = sizeof(aFileHeader) + sizeof(aHeader); 
 
 	aHeader.biSize = sizeof(aHeader);
 	aHeader.biWidth = theImage->mWidth;
@@ -1127,7 +1175,7 @@ void jpeg_pak_src (j_decompress_ptr cinfo, PFILE* infile)
 }
 
 
-ImageLib::Image* GetJPEGImage(const SexyString& theFileName)
+ImageLib::Image* GetJPEGImage(const SexierString& theFileName)
 {
 	PFILE *fp;
 
@@ -1159,8 +1207,13 @@ ImageLib::Image* GetJPEGImage(const SexyString& theFileName)
 	unsigned char** buffer = (*cinfo.mem->alloc_sarray)
 		((j_common_ptr) &cinfo, JPOOL_IMAGE, row_stride, 1);
 
-	unsigned long* aBits = new unsigned long[cinfo.output_width*cinfo.output_height];
-	unsigned long* q = aBits;
+#ifdef __linux__
+    const size_t decodedCount = size_t(cinfo.output_width) * size_t(cinfo.output_height);
+    Pixel32* aBits = new Pixel32[decodedCount + 1];
+#else
+    Pixel32* aBits = new Pixel32[cinfo.output_width*cinfo.output_height];
+#endif
+	Pixel32* q = aBits;
 
 	if (cinfo.output_components==1)
 	{
@@ -1197,7 +1250,11 @@ ImageLib::Image* GetJPEGImage(const SexyString& theFileName)
 	ImageLib::Image* anImage = new ImageLib::Image();
 	anImage->mWidth = cinfo.output_width;
 	anImage->mHeight = cinfo.output_height;
-	anImage->mBits = aBits;
+#ifdef __linux__
+    anImage->SetPaddedDecodedBits(aBits, decodedCount);
+#else
+    anImage->mBits = aBits;
+#endif
 
 	jpeg_finish_decompress(&cinfo);
 	jpeg_destroy_decompress(&cinfo);
@@ -1273,7 +1330,7 @@ ImageLib::Image* GetJPEG2000Image(const std::string& theFileName)
 	ImageLib::Image *anImage = new ImageLib::Image;
 	anImage->mWidth = aMaxWidth;
 	anImage->mHeight = aMaxHeight;
-	anImage->mBits = new unsigned long[aMaxWidth * aMaxHeight];
+	anImage->mBits = new Pixel32[aMaxWidth * aMaxHeight];
 	memset(anImage->mBits,0,aMaxWidth * aMaxHeight*4);
 
 	int aColorModel = jas_image_clrspc(aJasImage);
@@ -1309,7 +1366,7 @@ ImageLib::Image* GetJPEG2000Image(const std::string& theFileName)
 			return NULL;
 		}
 
-		unsigned long* destRow = anImage->mBits + yorig*numVSteps*anImage->GetWidth() + xorig*numHSteps;
+		Pixel32* destRow = anImage->mBits + yorig*numVSteps*anImage->GetWidth() + xorig*numHSteps;
 
 		              
 		int aComponentType = jas_image_cmpttype(aJasImage,i);
@@ -1335,7 +1392,7 @@ ImageLib::Image* GetJPEG2000Image(const std::string& theFileName)
 				return NULL;			
 			}
 
-			unsigned long* dest = destRow;
+			Pixel32* dest = destRow;
 			for (int x=0; x<numHSteps; x++)
 			{
 				int aVal = jas_matrix_getv(aMatrix,x);
@@ -1344,10 +1401,10 @@ ImageLib::Image* GetJPEG2000Image(const std::string& theFileName)
 
 				aVal <<= aShift;
 
-				unsigned long *destRowWriter = dest;
+				Pixel32 *destRowWriter = dest;
 				for (int j=0; j<vstep; j++)
 				{
-					unsigned long *destWriter = destRowWriter;
+					Pixel32 *destWriter = destRowWriter;
 					for (int k=0; k<hstep; k++)
 						*destWriter++ |= aVal;
 
@@ -1372,7 +1429,7 @@ ImageLib::Image* GetJPEG2000Image(const std::string& theFileName)
 	if (aNumComponents < 4)                 
 	{
 		int aSize = anImage->GetWidth()*anImage->GetHeight();
-		unsigned long *dest = anImage->mBits;
+		Pixel32 *dest = anImage->mBits;
 		for (i=0; i<aSize; i++)
 			*dest++ |= 0xff000000;
 	}
@@ -1382,12 +1439,12 @@ ImageLib::Image* GetJPEG2000Image(const std::string& theFileName)
 
 	return anImage;
 }
-#else
+#elif defined(_WIN32)
 
 #include "j2k-codec/j2k-codec.h"
 
 HMODULE gJ2KCodec = NULL;
-SexyString gJ2KCodecKey = _S("Your registration here");
+SexierString gJ2KCodecKey = _S("Your registration here");
 
 void ImageLib::InitJPEG2000()
 {
@@ -1403,7 +1460,7 @@ void ImageLib::CloseJPEG2000()
 	}
 }
 
-void ImageLib::SetJ2KCodecKey(const SexyString& theKey)
+void ImageLib::SetJ2KCodecKey(const SexierString& theKey)
 {
 	gJ2KCodecKey = theKey;
 }
@@ -1422,7 +1479,7 @@ void __stdcall Pak_close(void *data_source)
 {	
 }
 
-ImageLib::Image* GetJPEG2000Image(const SexyString& theFileName)
+ImageLib::Image* GetJPEG2000Image(const SexierString& theFileName)
 {
 	if (gJ2KCodec != NULL)
 	{
@@ -1431,15 +1488,15 @@ ImageLib::Image* GetJPEG2000Image(const SexyString& theFileName)
 			return NULL;
 
 		static int (__stdcall *fJ2K_getVersion)() = NULL;
-		static void (__stdcall *fJ2K_Unlock)(const SexyChar*) = NULL;
+		static void (__stdcall *fJ2K_Unlock)(const SexierChar*) = NULL;
 		static void* (__stdcall *fJ2K_OpenCustom)(void*, J2K_Callbacks*) = NULL;
-		static void* (__stdcall *fJ2K_OpenFile)(const SexyChar*) = NULL;
+		static void* (__stdcall *fJ2K_OpenFile)(const SexierChar*) = NULL;
 		static void (__stdcall *fJ2K_Close)(void*) = NULL;
 		static int (__stdcall *fJ2K_GetInfo)(void*, int*, int*, int*) = NULL;
 		static int (__stdcall *fJ2K_GetResolutionDimensions)(void*, int, int*, int*) = NULL;
-		static int (__stdcall *fJ2K_Decode)(void*, unsigned char**, int*, SexyChar*, int*) = NULL;
+		static int (__stdcall *fJ2K_Decode)(void*, unsigned char**, int*, SexierChar*, int*) = NULL;
 		static int (__stdcall *fJ2K_getLastError)() = NULL;
-		static const SexyChar* (__stdcall *fJ2K_getErrorStr)(int) = NULL;
+		static const SexierChar* (__stdcall *fJ2K_getErrorStr)(int) = NULL;
 		static bool loadFuncs = true;
 
 		if (loadFuncs)
@@ -1493,7 +1550,7 @@ ImageLib::Image* GetJPEG2000Image(const SexyString& theFileName)
 		if (aJ2KImage == NULL)
 		{
 			int anErrNum = (*fJ2K_getLastError)();
-			SexyString anErrorMessage = (*fJ2K_getErrorStr)(anErrNum);
+			SexierString anErrorMessage = (*fJ2K_getErrorStr)(anErrNum);
 			return NULL;
 		}
 
@@ -1506,15 +1563,15 @@ ImageLib::Image* GetJPEG2000Image(const SexyString& theFileName)
 
 		(*fJ2K_GetResolutionDimensions)(aJ2KImage, 0, &aWidth, &aHeight);
 		
-		unsigned long* aBuffer = new unsigned long[aWidth*aHeight];
+		Pixel32* aBuffer = new Pixel32[aWidth*aHeight];
 		if (aBuffer == NULL)
 		{
 			(*fJ2K_Close)(aJ2KImage);
 			return NULL;
 		}
 
-		SexyChar anOptsBuffer[32];
-		sexystrcpy(anOptsBuffer, _S("bpp=4,rl=0"));
+		SexierChar anOptsBuffer[32];
+		sexierstrcpy(anOptsBuffer, _S("bpp=4,rl=0"));
 
 		int aSize = aWidth*aHeight*4;
 		int aPitch = aWidth*4;
@@ -1545,6 +1602,12 @@ ImageLib::Image* GetJPEG2000Image(const SexyString& theFileName)
 	return NULL;
 }
 
+#else
+// The bundled JPEG2000 decoder is a Windows DLL. Other image formats remain available.
+void ImageLib::InitJPEG2000() {}
+void ImageLib::CloseJPEG2000() {}
+void ImageLib::SetJ2KCodecKey(const SexierString&) {}
+static ImageLib::Image* GetJPEG2000Image(const SexierString&) { return nullptr; }
 #endif
 
 
@@ -1552,16 +1615,16 @@ int ImageLib::gAlphaComposeColor = 0xFFFFFF;
 bool ImageLib::gAutoLoadAlpha = true;
 bool ImageLib::gIgnoreJPEG2000Alpha = true;
 
-ImageLib::Image* ImageLib::GetImage(const SexyString& theFilename, bool lookForAlphaImage)
+ImageLib::Image* ImageLib::GetImage(const SexierString& theFilename, bool lookForAlphaImage)
 {
 	if (!gAutoLoadAlpha)
 		lookForAlphaImage = false;
 
 	int aLastDotPos = theFilename.rfind(_S('.'));
-	int aLastSlashPos = max((int)theFilename.rfind(_S('\\')), (int)theFilename.rfind(_S('/')));
+	int aLastSlashPos = (std::max)((int)theFilename.rfind(_S('\\')), (int)theFilename.rfind(_S('/')));
 
-	SexyString anExt;
-	SexyString aFilename;
+	SexierString anExt;
+	SexierString aFilename;
 
 	                                  
   
@@ -1573,21 +1636,21 @@ ImageLib::Image* ImageLib::GetImage(const SexyString& theFilename, bool lookForA
 
 	ImageLib::Image* anImage = NULL;
 
-	if ((anImage == NULL) && ((sexystricmp(anExt.c_str(), _S(".png")) == 0) || (anExt.length() == 0)))
+	if ((anImage == NULL) && ((sexierstricmp(anExt.c_str(), _S(".png")) == 0) || (anExt.length() == 0)))
 		anImage = GetPNGImage(aFilename + _S(".png"));
 
-	if ((anImage == NULL) && ((sexystricmp(anExt.c_str(), _S(".tga")) == 0) || (anExt.length() == 0)))
+	if ((anImage == NULL) && ((sexierstricmp(anExt.c_str(), _S(".tga")) == 0) || (anExt.length() == 0)))
 		 anImage = GetTGAImage(aFilename + _S(".tga"));
 
-	if ((anImage == NULL) && ((sexystricmp(anExt.c_str(), _S(".jpg")) == 0) || (anExt.length() == 0)))
+	if ((anImage == NULL) && ((sexierstricmp(anExt.c_str(), _S(".jpg")) == 0) || (anExt.length() == 0)))
 		 anImage = GetJPEGImage(aFilename + _S(".jpg"));
 
-	if ((anImage == NULL) && ((sexystricmp(anExt.c_str(), _S(".gif")) == 0) || (anExt.length() == 0)))
+	if ((anImage == NULL) && ((sexierstricmp(anExt.c_str(), _S(".gif")) == 0) || (anExt.length() == 0)))
 		 anImage = GetGIFImage(aFilename + _S(".gif"));
 
-	if (anImage == NULL && (sexystricmp(anExt.c_str(), _S(".j2k")) == 0 || anExt.length() == 0))
+	if (anImage == NULL && (sexierstricmp(anExt.c_str(), _S(".j2k")) == 0 || anExt.length() == 0))
 		anImage = GetJPEG2000Image(aFilename + _S(".j2k"));
-	if (anImage == NULL && (sexystricmp(anExt.c_str(), _S(".jp2")) == 0 || anExt.length() == 0))
+	if (anImage == NULL && (sexierstricmp(anExt.c_str(), _S(".jp2")) == 0 || anExt.length() == 0))
 		anImage = GetJPEG2000Image(aFilename + _S(".jp2"));
 
 
@@ -1627,8 +1690,8 @@ ImageLib::Image* ImageLib::GetImage(const SexyString& theFilename, bool lookForA
 
 				for (int y = 0; y < anImage->mHeight; y++)
 				{
-					unsigned long* dest = anImage->mBits + y * anImage->mWidth;
-					unsigned long* src = anAlphaImage->mBits + y * anAlphaImage->mWidth;
+					Pixel32* dest = anImage->mBits + y * anImage->mWidth;
+					Pixel32* src = anAlphaImage->mBits + y * anAlphaImage->mWidth;
 
 					for (int x = 0; x < anImage->mWidth; x++)
 					{
@@ -1655,7 +1718,7 @@ ImageLib::Image* ImageLib::GetImage(const SexyString& theFilename, bool lookForA
 
 			for (int y = 0; y < anImage->mHeight; y++)
 			{
-				unsigned long* dest = anImage->mBits + y * anImage->mWidth;
+				Pixel32* dest = anImage->mBits + y * anImage->mWidth;
 
 				for (int x = 0; x < anImage->mWidth; x++)
 				{
@@ -1679,7 +1742,7 @@ ImageLib::Image* ImageLib::GetImage(const SexyString& theFilename, bool lookForA
 
 			for (int y = 0; y < anImage->mHeight; y++)
 			{
-				unsigned long* dest = anImage->mBits + y * anImage->mWidth;
+				Pixel32* dest = anImage->mBits + y * anImage->mWidth;
 
 				for (int x = 0; x < anImage->mWidth; x++)
 				{

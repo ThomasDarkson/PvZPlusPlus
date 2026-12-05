@@ -2,16 +2,16 @@
 #define __LAWN_COMMON_H__
 
 #include "../ConstEnums.h"
-#include "../SexyAppFramework/Graphics.h"
-#include "../SexyAppFramework/EditWidget.h"
+#include "../SexierAppFramework/Graphics.h"
+#include "../SexierAppFramework/EditWidget.h"
 
-using namespace Sexy;
+using namespace Sexier;
 using namespace std;
 
 class Board;
 class LawnStoneButton;
 class NewLawnButton;
-namespace Sexy
+namespace Sexier
 {
 	class Dialog;
 	class Checkbox;
@@ -55,8 +55,8 @@ void						DrawEditBox(Graphics* g, EditWidget* theWidget);
                                                                                                        
              
                                                                                                        
-SexyString					GetSavedGameName(GameMode theGameMode, int theProfileId);
-SexyString					GetSavedGameName(GameMode theGameMode, int theProfileId, int theLevel);
+SexierString					GetSavedGameName(GameMode theGameMode, int theProfileId);
+SexierString					GetSavedGameName(GameMode theGameMode, int theProfileId, int theLevel);
 int							GetCurrentDaysSince2000();
 
 #endif

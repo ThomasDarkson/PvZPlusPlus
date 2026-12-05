@@ -8,7 +8,7 @@
 #include "SeedChooserScreen.h"
 #include "../ToolTipWidget.h"
 #include "../../GameConstants.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 
           
 ImitaterDialog::ImitaterDialog() : 
@@ -208,7 +208,7 @@ void ImitaterDialog::MouseUp(int, int, int theClickCount)
     if (theClickCount == 1 && mPages.GetPageCount() > 1 && mPages.Click())
     {
         RemoveToolTip();
-        mApp->PlaySample(Sexy::SOUND_TAP);
+        mApp->PlaySample(Sexier::SOUND_TAP);
         MarkDirty();
     }
 }

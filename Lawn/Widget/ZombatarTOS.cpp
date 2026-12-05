@@ -1,11 +1,11 @@
 #include "ZombatarTOS.h"
 #include "../../LawnApp.h"
 #include "../../Resources.h"
-#include "../../SexyAppFramework/WidgetManager.h"
-#include "../../SexyAppFramework/ImageFont.h"
-#include "../../Sexy.TodLib/EffectSystem.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/Checkbox.h"
+#include "../../SexierAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/ImageFont.h"
+#include "../../Sexier.TodLib/EffectSystem.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/Checkbox.h"
 #include "../System/PlayerInfo.h"
 #include "GameSelector.h"
 #include "GameButton.h"
@@ -38,16 +38,16 @@ ZombatarTOS::ZombatarTOS(LawnApp* theApp) : LawnDialog(
     
     mVerticalCenterText = false;
 	SetColor(1, { 0xFF, 0xFF, 0xFF });
-	SetLinesFont(Sexy::FONT_PICO129);
+	SetLinesFont(Sexier::FONT_PICO129);
    
     mBackButton = MakeNewButton(
         ZombatarTOS::ZOMBATARTOS_BACK,
         this,
         _S(""),
         nullptr,
-        Sexy::IMAGE_ZOMBATAR_BACK_BUTTON,
-        Sexy::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT,
-        Sexy::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT
+        Sexier::IMAGE_ZOMBATAR_BACK_BUTTON,
+        Sexier::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT,
+        Sexier::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT
     );
     mBackButton->mClip = false;
     mBackButton->mTranslateX = 0;
@@ -60,9 +60,9 @@ ZombatarTOS::ZombatarTOS(LawnApp* theApp) : LawnDialog(
         this,
         _S(""),
         nullptr,
-        Sexy::IMAGE_ZOMBATAR_ACCEPT_BUTTON,
-        Sexy::IMAGE_ZOMBATAR_ACCEPT_BUTTON_HIGHLIGHT,
-        Sexy::IMAGE_ZOMBATAR_ACCEPT_BUTTON_HIGHLIGHT
+        Sexier::IMAGE_ZOMBATAR_ACCEPT_BUTTON,
+        Sexier::IMAGE_ZOMBATAR_ACCEPT_BUTTON_HIGHLIGHT,
+        Sexier::IMAGE_ZOMBATAR_ACCEPT_BUTTON_HIGHLIGHT
     );
     mAcceptButton->mClip = false;
     mAcceptButton->mTranslateX = 0;
@@ -202,7 +202,7 @@ void ZombatarTOS::Draw(Graphics* g)
     aLineGraphics.SetClipRect(Rect(aRect.mX, aRect.mY, aRect.mWidth, 160));
 
     aRect.mY -= mScrollPosition;
-    TodDrawStringWrapped(&aLineGraphics, mDialogLines, aRect, Sexy::FONT_PICO129, g->mColor, DS_ALIGN_LEFT);
+    TodDrawStringWrapped(&aLineGraphics, mDialogLines, aRect, Sexier::FONT_PICO129, g->mColor, DS_ALIGN_LEFT);
 
     if (mWidgetManager->mFocusWidget == this && mApp->mWidgetManager->mOverWidget)
     {
@@ -245,7 +245,7 @@ void ZombatarTOS::Draw(Graphics* g)
         tosG.SetColor(Color::White);
         if (mHintCounter <= 100) tosG.mColor.mAlpha = (int)(255 * TodAnimateCurveFloatTime(0, 100, mHintCounter, 1.0f, 0.0f, TodCurves::CURVE_LINEAR));
         else if (mHintCounter > 100) tosG.mColor.mAlpha = (int)(255 * TodAnimateCurveFloatTime(100, 200, mHintCounter, 0.0f, 1.0f, TodCurves::CURVE_LINEAR));
-        tosG.DrawImage(Sexy::IMAGE_ZOMBATAR_TOS_ARROW, mAgreementCheckbox->mX + 20, mAgreementCheckbox->mY - Sexy::IMAGE_ZOMBATAR_TOS_ARROW->mHeight);
+        tosG.DrawImage(Sexier::IMAGE_ZOMBATAR_TOS_ARROW, mAgreementCheckbox->mX + 20, mAgreementCheckbox->mY - Sexier::IMAGE_ZOMBATAR_TOS_ARROW->mHeight);
     }
 }
 
@@ -256,8 +256,8 @@ void ZombatarTOS::CalcSize(int theExtraX, int theExtraY)
                                                                 
     if (mDialogHeader.size() > 0) aWidth += mHeaderFont->StringWidth(mDialogHeader);
                                      
-    int aTopMidWidth = Sexy::IMAGE_DIALOG_TOPMIDDLE->mWidth;
-    int aImageWidth = Sexy::IMAGE_DIALOG_TOPLEFT->mWidth + Sexy::IMAGE_DIALOG_TOPRIGHT->mWidth + aTopMidWidth;
+    int aTopMidWidth = Sexier::IMAGE_DIALOG_TOPMIDDLE->mWidth;
+    int aImageWidth = Sexier::IMAGE_DIALOG_TOPLEFT->mWidth + Sexier::IMAGE_DIALOG_TOPRIGHT->mWidth + aTopMidWidth;
                             
     if (aWidth <= aImageWidth)
     {
@@ -289,8 +289,8 @@ void ZombatarTOS::CalcSize(int theExtraX, int theExtraY)
     aHeight += mButtonHeight;
 
                                      
-    int aBottomHeight = (mTallBottom ? Sexy::IMAGE_DIALOG_BIGBOTTOMLEFT : Sexy::IMAGE_DIALOG_BOTTOMLEFT)->mHeight;
-    int aImageHeight = Sexy::IMAGE_DIALOG_TOPLEFT->mHeight + aBottomHeight + DIALOG_HEADER_OFFSET;
+    int aBottomHeight = (mTallBottom ? Sexier::IMAGE_DIALOG_BIGBOTTOMLEFT : Sexier::IMAGE_DIALOG_BOTTOMLEFT)->mHeight;
+    int aImageHeight = Sexier::IMAGE_DIALOG_TOPLEFT->mHeight + aBottomHeight + DIALOG_HEADER_OFFSET;
                             
     
                                  
@@ -299,7 +299,7 @@ void ZombatarTOS::CalcSize(int theExtraX, int theExtraY)
      
           
     {
-        int aCenterHeight = Sexy::IMAGE_DIALOG_CENTERLEFT->mHeight;
+        int aCenterHeight = Sexier::IMAGE_DIALOG_CENTERLEFT->mHeight;
         int anExtraHeight = (aHeight - aImageHeight) % aCenterHeight;
         if (anExtraHeight) aHeight += aCenterHeight - anExtraHeight;
     }
@@ -327,9 +327,9 @@ void ZombatarTOS::CalcSize(int theExtraX, int theExtraY)
                    
     int aButtonWidth = aButtonMinWidth + aButtonExtraWidth;
 
-    mBackButton->Resize(aButtonAreaX, aButtonAreaY, Sexy::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mHeight);
+    mBackButton->Resize(aButtonAreaX, aButtonAreaY, Sexier::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mHeight);
     mAgreementCheckbox->Resize(aButtonAreaWidth - aButtonWidth + aButtonAreaX + 99, aButtonAreaY - 5, 46, 45);
-    mAcceptButton->Resize(aButtonAreaWidth - aButtonWidth + aButtonAreaX + 150, aButtonAreaY, Sexy::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mHeight);
+    mAcceptButton->Resize(aButtonAreaWidth - aButtonWidth + aButtonAreaX + 150, aButtonAreaY, Sexier::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_BACK_BUTTON_HIGHLIGHT->mHeight);
 
     {
         int aFontY = mContentInsets.mTop + mBackgroundInsets.mTop + DIALOG_HEADER_OFFSET;

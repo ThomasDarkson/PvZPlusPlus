@@ -2,7 +2,7 @@
 
 #include <string>
 #include "GameObject.h"
-#include "../SexyAppFramework/Common.h"
+#include "../SexierAppFramework/Common.h"
 #include "../GameConstants.h"
 #define MAX_MAGNET_ITEMS 5
 
@@ -224,8 +224,8 @@ public:
     void                    LaunchThreepeater();
     static Image*           GetImage(SeedType theSeedType);
     static int              GetCost(SeedType theSeedType, SeedType theImitaterType = SeedType::SEED_NONE);
-    static SexyString       GetNameString(SeedType theSeedType, SeedType theImitaterType = SeedType::SEED_NONE);
-    static SexyString       GetToolTip(SeedType theSeedType);
+    static SexierString       GetNameString(SeedType theSeedType, SeedType theImitaterType = SeedType::SEED_NONE);
+    static SexierString       GetToolTip(SeedType theSeedType);
     static int              GetRefreshTime(SeedType theSeedType, SeedType theImitaterType = SeedType::SEED_NONE);
     static            bool  IsNocturnal(SeedType theSeedtype);
     static            bool  IsFungus(SeedType theSeedType);
@@ -331,7 +331,7 @@ public:
     int                     mRefreshTime;              
     PlantSubClass           mSubClass;                 
     int                     mLaunchRate;               
-    const SexyChar*         mPlantName;                
+    const SexierChar*         mPlantName;                
 };
 extern PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES];
 

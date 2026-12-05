@@ -5,7 +5,7 @@
 #include "../../Resources.h"
 #include "../../GameConstants.h"
 #include "../System/PlayerInfo.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 
 CheatDialog::CheatDialog(LawnApp* theApp) : LawnDialog(theApp, Dialogs::DIALOG_CHEAT, true, _S("CHEAT"), _S("Enter New Level:"), _S(""), Dialog::BUTTONS_OK_CANCEL)
 {
@@ -15,7 +15,7 @@ CheatDialog::CheatDialog(LawnApp* theApp) : LawnDialog(theApp, Dialogs::DIALOG_C
 	mLevelEditWidget->mMaxChars = 12;
 	mLevelEditWidget->AddWidthCheckFont(FONT_BRIANNETOD12, 220);
 
-	SexyString aCheatStr;
+	SexierString aCheatStr;
 	if (mApp->mGameMode != GameMode::GAMEMODE_ADVENTURE)
 	{
 		aCheatStr = StrFormat(_S("C%d"), (int)mApp->mGameMode);
@@ -68,12 +68,12 @@ void CheatDialog::Draw(Graphics* g)
 	DrawEditBox(g, mLevelEditWidget);
 }
 
-void CheatDialog::EditWidgetText(int theId, const SexyString& theString)
+void CheatDialog::EditWidgetText(int theId, const SexierString& theString)
 {
 	mApp->ButtonDepress(mId + 2000);
 }
 
-bool CheatDialog::AllowChar(int theId, SexyChar theChar)
+bool CheatDialog::AllowChar(int theId, SexierChar theChar)
 {
 	return isdigit(theChar) || theChar == _S('-') || theChar == _S('c') || theChar == _S('C') || theChar == _S('f') || theChar == _S('F');
 }
@@ -81,8 +81,8 @@ bool CheatDialog::AllowChar(int theId, SexyChar theChar)
 bool CheatDialog::ApplyCheat()
 {
 	int aChallengeIndex;
-	if (sexysscanf(mLevelEditWidget->mString.c_str(), _S("c%d"), &aChallengeIndex) == 1 || 
-		sexysscanf(mLevelEditWidget->mString.c_str(), _S("C%d"), &aChallengeIndex) == 1)
+	if (sexiersscanf(mLevelEditWidget->mString.c_str(), _S("c%d"), &aChallengeIndex) == 1 || 
+		sexiersscanf(mLevelEditWidget->mString.c_str(), _S("C%d"), &aChallengeIndex) == 1)
 	{
 		mApp->mGameMode = (GameMode)ClampInt(aChallengeIndex, 0, NUM_CHALLENGE_MODES);
 		return true;
@@ -91,23 +91,23 @@ bool CheatDialog::ApplyCheat()
 	int aLevel = -1;
 	int aFinishedAdventure = 0;
 	int aArea, aSubArea;
-	if (sexysscanf(mLevelEditWidget->mString.c_str(), _S("f%d-%d"), &aArea, &aSubArea) == 2 ||
-		sexysscanf(mLevelEditWidget->mString.c_str(), _S("F%d-%d"), &aArea, &aSubArea) == 2)
+	if (sexiersscanf(mLevelEditWidget->mString.c_str(), _S("f%d-%d"), &aArea, &aSubArea) == 2 ||
+		sexiersscanf(mLevelEditWidget->mString.c_str(), _S("F%d-%d"), &aArea, &aSubArea) == 2)
 	{
 		aLevel = (aArea - 1) * LEVELS_PER_AREA + aSubArea;
 		aFinishedAdventure = 1;
 	}
-	else if (sexysscanf(mLevelEditWidget->mString.c_str(), _S("f%d"), &aLevel) == 1 || sexysscanf(mLevelEditWidget->mString.c_str(), _S("F%d"), &aLevel) == 1)
+	else if (sexiersscanf(mLevelEditWidget->mString.c_str(), _S("f%d"), &aLevel) == 1 || sexiersscanf(mLevelEditWidget->mString.c_str(), _S("F%d"), &aLevel) == 1)
 	{
 		aFinishedAdventure = 1;
 	}
-	else if (sexysscanf(mLevelEditWidget->mString.c_str(), _S("%d-%d"), &aArea, &aSubArea) == 2)
+	else if (sexiersscanf(mLevelEditWidget->mString.c_str(), _S("%d-%d"), &aArea, &aSubArea) == 2)
 	{
 		aLevel = (aArea - 1) * LEVELS_PER_AREA + aSubArea;
 	}
 	else
 	{
-		sexysscanf(mLevelEditWidget->mString.c_str(), _S("%d"), &aLevel);
+		sexiersscanf(mLevelEditWidget->mString.c_str(), _S("%d"), &aLevel);
 	}
 
 	if (aLevel <= 0)

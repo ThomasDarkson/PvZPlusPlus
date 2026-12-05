@@ -2,7 +2,7 @@
 #define __LAWN_SCROLLBARWIDGET_H__
 
 #include "../../LawnApp.h"
-#include "../../SexyAppFramework/Widget.h"
+#include "../../SexierAppFramework/Widget.h"
 
 enum ScrollbarMode{
 	HORIZONTAL,

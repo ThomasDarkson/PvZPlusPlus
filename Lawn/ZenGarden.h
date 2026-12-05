@@ -14,11 +14,11 @@ class Plant;
 class GridItem;
 class HitResult;
 class PottedPlant;
-namespace Sexy
+namespace Sexier
 {
     class Graphics;
 }
-using namespace Sexy;
+using namespace Sexier;
 
 class SpecialGridPlacement
 {
@@ -43,7 +43,9 @@ public:
                void         DrawPottedPlantIcon(Graphics* g, float x, float y, PottedPlant* thePottedPlant);
     void                    DrawPottedPlant(Graphics* g, float x, float y, PottedPlant* thePottedPlant, float theScale, bool theDrawPot);
     bool                    IsZenGardenFull(bool theIncludeDroppedPresents);
-    void                    FindOpenZenGardenSpot(int& theSpotX, int& theSpotY);
+    bool                    IsGardenFull(GardenType theGarden, bool theIncludeDroppedPresents = false);
+    bool                    GetSideGardenForSeed(SeedType theSeedType, GardenType& theGarden);
+    void                    FindOpenZenGardenSpot(int& theSpotX, int& theSpotY, GardenType theGarden = GardenType::GARDEN_MAIN);
     void                    AddPottedPlant(PottedPlant* thePottedPlant);
     void                    MouseDownWithTool(int x, int y, CursorType theCursorType);
     void                    MovePlant(Plant* thePlant, int theGridX, int theGridY);
@@ -85,7 +87,7 @@ public:
     void                    PlantUpdateProduction(Plant* thePlant);
     bool                    CanDropPottedPlantLoot();
     void                    ShowTutorialArrowOnWateringCan();
-    bool                    PlantsNeedWater();
+    bool                    PlantsNeedAttention();
     void                    ZenGardenStart();
     void                    UpdatePlantEffectState(Plant* thePlant);
     bool                    CanUseGameObject(GameObjectType);

@@ -2,11 +2,11 @@
 #define __CREDITSCREEN_H__
 
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Widget.h"
-#include "../../SexyAppFramework/PerfTimer.h"
-#include "../../SexyAppFramework/ButtonListener.h"
+#include "../../SexierAppFramework/Widget.h"
+#include "../../SexierAppFramework/PerfTimer.h"
+#include "../../SexierAppFramework/ButtonListener.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 enum CreditsPhase
 {
@@ -107,7 +107,7 @@ public:
 
 	virtual void			Update();
 	virtual void			Draw(Graphics* g);
-	virtual void			KeyChar(SexyChar theChar);
+	virtual void			KeyChar(SexierChar theChar);
 	virtual void			KeyDown(KeyCode theKey);
 	virtual void			MouseUp(int x, int y, int theClickCount);
 	virtual void			AddedToManager(WidgetManager* theWidgetManager);

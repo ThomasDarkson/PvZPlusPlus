@@ -2,10 +2,10 @@
 #define __USERDIALOG_H__
 
 #include "LawnDialog.h"
-#include "../../SexyAppFramework/ListListener.h"
-#include "../../SexyAppFramework/EditListener.h"
+#include "../../SexierAppFramework/ListListener.h"
+#include "../../SexierAppFramework/EditListener.h"
 
-namespace Sexy
+namespace Sexier
 {
 	class ListWidget;
 };
@@ -35,12 +35,12 @@ public:
 	virtual void		RemovedFromManager(WidgetManager* theWidgetManager);
 	virtual void		ListClicked(int theId, int theIdx, int theClickCount);
 	virtual void		ButtonDepress(int theId);
-	virtual void		EditWidgetText(int theId, const SexyString& theString);
-	virtual bool		AllowChar(int theId, SexyChar theChar);
+	virtual void		EditWidgetText(int theId, const SexierString& theString);
+	virtual bool		AllowChar(int theId, SexierChar theChar);
 	virtual void		Draw(Graphics* g);
 	void				FinishDeleteUser();
-	void				FinishRenameUser(const SexyString& theNewName);
-	SexyString			GetSelName();
+	void				FinishRenameUser(const SexierString& theNewName);
+	SexierString			GetSelName();
 };
 
 #endif

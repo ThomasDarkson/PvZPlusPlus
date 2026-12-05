@@ -1,6 +1,7 @@
 #include "api.hpp"
+#include "resolution-options.hpp"
 #include "../../Lawn/Widget/SeedChooserScreen.h"
-#include "../../SexyAppFramework/SoundManager.h"
+#include "../../SexierAppFramework/SoundManager.h"
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_hints.h>
@@ -11,19 +12,26 @@
 #include <fstream>
 #include <stdexcept>
 #include <cmath>
+#include <cstdlib>
+#ifndef _WIN32
+#include "../../SexierAppFramework/LinuxSaveDirectory.h"
+#include "linux-gl-isolation.hpp"
+#include "linux-heap-trim.hpp"
+#endif
+#include <filesystem>
 
                                                                                   
 bool (*gAppCloseRequest)() = nullptr;
 bool (*gAppHasUsedCheatKeys)() = nullptr;
-SexyString (*gGetCurrentLevelName)() = nullptr;
+SexierString (*gGetCurrentLevelName)() = nullptr;
 
 namespace OpenPVZ
 {
     constexpr int UpdateDialogId = 950;
-    constexpr const char* LatestReleaseUrl = "https://github.com/ThomasDarkson/PvZPlusPlus/releases/latest";
+    constexpr const char* LatestReleaseUrl = "pvzplusplus.thomasdarkson.com";
     constexpr int Width = 1280, Height = 720;
-    constexpr int RenderWidths[] = {Width, 1600, 1920, 2560, 3840, 7680};
-    constexpr int RenderSizeCount = int(sizeof(RenderWidths) / sizeof(RenderWidths[0]));
+    constexpr auto& RenderWidths = HostedResolution::Widths;
+    constexpr int RenderSizeCount = HostedResolution::PlatformCount;
     int frameWidth = Width, frameHeight = Height;
     constexpr int GameWidth = 800, GameHeight = 600;
     constexpr int DialogWidth = 1066, DialogPad = 133;
@@ -38,12 +46,14 @@ namespace OpenPVZ
     int mouseX = 0, mouseY = 0;
     bool registered = false, video = false, ttf = false, timer = false;
     bool focused = true;
-    bool initializing = false;
+#ifndef _WIN32
+    bool startupHeapTrimPending = false;
+#endif
     double accumulator = 0;
     void trace(const std::string& line)
     {
         status = line;
-        std::ofstream stream(previousDirectory + "\\pvz-native.log", std::ios::app);
+        std::ofstream stream(std::filesystem::path(previousDirectory) / "pvz-native.log", std::ios::app);
         stream << line << '\n';
     }
     void require(bool ok, const char* operation)
@@ -54,7 +64,7 @@ namespace OpenPVZ
     void ResizeFrameTarget(SDL_Renderer* renderer)
     {
         const int width = RenderWidths[pvz_window_size()];
-        const int height = width * Height / Width;
+        const int height = HostedResolution::Height(width);
         if (target && width == frameWidth) return;
 
         std::vector<unsigned char> pixels(static_cast<size_t>(width) * height * 4);
@@ -171,7 +181,7 @@ namespace OpenPVZ
             if (kind == 1)
             {
                 coopMenuPressed = over ? chooser : nullptr;
-                if (over) PlaySample(Sexy::SOUND_GRAVEBUTTON);
+                if (over) PlaySample(Sexier::SOUND_GRAVEBUTTON);
                 return over;
             }
             const bool clicked = coopMenuPressed == chooser;
@@ -287,6 +297,17 @@ namespace OpenPVZ
         }
         void UpdateHostedDialogs()
         {
+            if (auto* purchase = GetDialog(Dialogs::DIALOG_PURCHASE_PACKET_SLOT))
+            {
+                if (purchase->mResult != 0x7fffffff)
+                {
+                    const int result = purchase->mResult;
+                    const int message = mCrazyDaveMessageIndex;
+                    KillDialog(Dialogs::DIALOG_PURCHASE_PACKET_SLOT);
+                    if (mBoard && (message == 1503 || message == 1553))
+                        mBoard->mCutScene->FinishPacketUpgrade(message, result);
+                }
+            }
             if (mSeedChooserScreen) mSeedChooserScreen->UpdateHostedRepickWarning();
             if (mZenGarden) mZenGarden->UpdateHostedSale();
             auto* restart = GetDialog(Dialogs::DIALOG_CONFIRM_RESTART);
@@ -390,7 +411,7 @@ namespace OpenPVZ
         }
         void InitPropertiesHook() override
         {
-            SexyApp::InitPropertiesHook();
+            SexierApp::InitPropertiesHook();
             mTitle = "Plants vs Zombies++";
                                                                                          
             mProdName = "openPVZ";
@@ -406,12 +427,68 @@ namespace OpenPVZ
             mHeight = GameHeight;
             mIsWindowed = mIsPhysWindowed = true;
             mFullScreenWindow = false;
+#ifdef _WIN32
             mSDLWindow = SDL_CreateWindow("Plants vs Zombies++ render owner", Width, Height, SDL_WINDOW_HIDDEN);
             require(mSDLWindow != nullptr, "SDL_CreateWindow");
             mSDLRenderer = SDL_CreateRenderer(mSDLWindow, "direct3d11");
-            require(mSDLRenderer != nullptr, "SDL_CreateRenderer direct3d11");
+#else
+            auto create = [&](const char* backend) {
+                mSDLWindow = SDL_CreateWindow("Plants vs Zombies++ render owner", Width, Height, SDL_WINDOW_HIDDEN);
+                mSDLRenderer = mSDLWindow ? SDL_CreateRenderer(mSDLWindow, backend) : nullptr;
+            };
+            if (OpenPVZGL::enabled) {
+                create("opengl");
+                auto& gl = OpenPVZGL::api();
+                auto context = gl.capture();
+                std::string name = context.eglContext ? gl.rendererName() : "unknown";
+                bool usable = mSDLRenderer && context.eglContext && OpenPVZGL::usableRenderer(name.c_str());
+                if (usable) {
+                    auto* probe = SDL_CreateTexture(mSDLRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, Width, Height);
+                    usable = probe && SDL_SetRenderTarget(mSDLRenderer, probe) && SDL_SetRenderDrawColor(mSDLRenderer, 255, 0, 0, 255) && SDL_RenderClear(mSDLRenderer);
+                    if (usable) {
+                        auto* pixels = SDL_RenderReadPixels(mSDLRenderer, nullptr);
+                        usable = pixels && pixels->w == Width && pixels->h == Height && pixels->pixels;
+                        if (usable) {
+                            unsigned char rgba[4]{};
+                            usable = SDL_ConvertPixels(1, 1, pixels->format, pixels->pixels, pixels->pitch,
+                                SDL_PIXELFORMAT_RGBA32, rgba, 4) && rgba[0] >= 250 && rgba[1] <= 5 && rgba[2] <= 5;
+                        }
+                        if (pixels) SDL_DestroySurface(pixels);
+                    }
+                    if (probe) { if (!SDL_SetRenderTarget(mSDLRenderer, nullptr)) usable = false; SDL_DestroyTexture(probe); }
+                }
+                if (usable) {
+                    OpenPVZGL::nativeContext = context;
+                    trace("Native offscreen EGL context captured; GL_RENDERER: " + name);
+                } else {
+                    trace("Automatic renderer: rejected OpenGL (" + name + "); using dummy/software");
+                    if (mSDLRenderer) SDL_DestroyRenderer(mSDLRenderer);
+                    if (mSDLWindow) SDL_DestroyWindow(mSDLWindow);
+                    mSDLRenderer = nullptr; mSDLWindow = nullptr;
+                    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+                    video = false;
+                    OpenPVZGL::nativeContext = {};
+                    OpenPVZGL::enabled = false;
+                    require(SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE), "SDL3 fallback video driver hint");
+                    require(SDL_InitSubSystem(SDL_INIT_VIDEO), "SDL3 fallback video initialization");
+                    video = true;
+                    trace(std::string("SDL3 native video driver: ") + SDL_GetCurrentVideoDriver());
+                }
+            }
+            if (!OpenPVZGL::enabled) create("software");
+            require(mSDLWindow != nullptr, "SDL_CreateWindow");
+#endif
+            require(mSDLRenderer != nullptr, "SDL_CreateRenderer");
+#ifdef _WIN32
             require(SDL_SetRenderVSync(mSDLRenderer, 0), "SDL_SetRenderVSync");
+#else
+            if (!SDL_SetRenderVSync(mSDLRenderer, 0)) trace(std::string("Native VSync unavailable: ") + SDL_GetError());
+#endif
+#ifdef _WIN32
             mHWnd = static_cast<HWND>(SDL_GetPointerProperty(SDL_GetWindowProperties(mSDLWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
+#else
+            mHWnd = mSDLWindow;
+#endif
             mDDInterface = new DDInterface(this);
             mDDInterface->mWidth = Width;
             mDDInterface->mHeight = Height;
@@ -431,12 +508,22 @@ namespace OpenPVZ
             image->mD3DData = SDL_CreateTexture(mSDLRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, Width, Height);
             require(image->mD3DData != nullptr, "SDL_CreateTexture widget surface");
             mWidgetManager->mImage = image;
+#ifndef _WIN32
+            mDDInterface->mScreenImage = image;
+#endif
             ResizeFrameTarget(mSDLRenderer);
             gBoardBounds = Rect(0, 0, Width, Height);
             trace(std::string("Renderer ready: ") + SDL_GetRendererName(mSDLRenderer));
         }
         void EnforceCursor() override {}                                                
-        void Redraw(Rect*) override {}                                                         
+        void Redraw(Rect* clip) override
+        {
+#ifndef _WIN32
+            SexierAppBase::Redraw(clip);
+#else
+            (void)clip;
+#endif
+        }                                                         
         void SwitchScreenMode(bool, bool, bool = false) override
         {
                                                                                          
@@ -487,11 +574,11 @@ namespace OpenPVZ
             require(SDL_RenderClear(mSDLRenderer), "SDL_RenderClear");
                                                                                   
                                                                              
-            if (Sexy::IMAGE_BACKGROUND1 && !mCreditScreen)
+            if (Sexier::IMAGE_BACKGROUND1 && !mCreditScreen)
             {
                 Graphics backdrop(mWidgetManager->mImage);
-                backdrop.DrawImage(Sexy::IMAGE_BACKGROUND1, Rect(0, 0, Width, Height),
-                    Rect(0, 0, Sexy::IMAGE_BACKGROUND1->GetWidth(), Sexy::IMAGE_BACKGROUND1->GetHeight()));
+                backdrop.DrawImage(Sexier::IMAGE_BACKGROUND1, Rect(0, 0, Width, Height),
+                    Rect(0, 0, Sexier::IMAGE_BACKGROUND1->GetWidth(), Sexier::IMAGE_BACKGROUND1->GetHeight()));
             }
             mWidgetManager->Resize(Rect(0, 0, Width, Height), Rect(0, 0, Width, Height));
             mWidgetManager->MarkAllDirty();
@@ -508,11 +595,11 @@ namespace OpenPVZ
 #ifdef _HAS_LEVELSELECTOR
                 if (mHostedSelectorPanel == mGameSelector->mLevelSelectorWidget) title = "Level Select";
 #endif
-                TodDrawString(&frame, title, Width/2, OffsetY - 17, Sexy::FONT_DWARVENTODCRAFT18GREENINSET, Color::White, DS_ALIGN_CENTER);
+                TodDrawString(&frame, title, Width/2, OffsetY - 17, Sexier::FONT_DWARVENTODCRAFT18GREENINSET, Color::White, DS_ALIGN_CENTER);
                 frame.SetColor(Color(110, 112, 90));
                 frame.FillRect(Rect(OffsetX + GameWidth - 24, OffsetY - 34, 24, 20));
                 TodDrawString(&frame, _S("X"), OffsetX + GameWidth - 12, OffsetY - 17,
-                    Sexy::FONT_DWARVENTODCRAFT18GREENINSET, Color::White, DS_ALIGN_CENTER);
+                    Sexier::FONT_DWARVENTODCRAFT18GREENINSET, Color::White, DS_ALIGN_CENTER);
             }
             PresentHostedCanvas();
             Graphics overlay(mWidgetManager->mImage);
@@ -536,6 +623,18 @@ namespace OpenPVZ
             require(SDL_SetRenderScale(mSDLRenderer, 1.0f, 1.0f), "SDL_SetRenderScale readback");
             SDL_Surface* raw = SDL_RenderReadPixels(mSDLRenderer, nullptr);
             require(raw != nullptr, "SDL_RenderReadPixels");
+#ifndef _WIN32
+            if (raw->w != frameWidth || raw->h != frameHeight)
+            {
+                SDL_DestroySurface(raw);
+                throw std::runtime_error("Unexpected offscreen frame dimensions");
+            }
+            const bool converted = SDL_ConvertPixels(frameWidth, frameHeight, raw->format,
+                raw->pixels, raw->pitch, SDL_PIXELFORMAT_ARGB32, argb.data(), frameWidth * 4);
+            SDL_DestroySurface(raw);
+            require(converted, "SDL_ConvertPixels host readback");
+            for (size_t i = 0; i < argb.size(); i += 4) argb[i] = 255;
+#else
             SDL_Surface* rgba = SDL_ConvertSurface(raw, SDL_PIXELFORMAT_RGBA32);
             SDL_DestroySurface(raw);
             require(rgba != nullptr, "SDL_ConvertSurface");
@@ -559,6 +658,7 @@ namespace OpenPVZ
                 }
             }
             SDL_DestroySurface(rgba);
+#endif
         }
     };
     HostedLawnApp* app = nullptr;
@@ -572,7 +672,7 @@ void OpenPVZMenu::drawVersusStone(GameSelector* selector, Graphics& art)
     if (app && app->mGameSelector == selector) app->DrawVersusStone(art);
 }
 
-void pvz_host_layout_widget(Sexy::Widget* widget)
+void pvz_host_layout_widget(Sexier::Widget* widget)
 {
     using namespace OpenPVZ;
     if (dynamic_cast<Board*>(widget) || dynamic_cast<GameSelector*>(widget))
@@ -603,47 +703,80 @@ int pvz_init(const char* dataDirectory)
     try
     {
         if (app) throw std::runtime_error("Game is already initialized");
-        char cwd[32768];
-        if (!_getcwd(cwd, sizeof(cwd))) throw std::runtime_error("Cannot determine working directory");
-        previousDirectory = cwd;
+#ifndef _WIN32
+        OpenPVZHeap::trimUnusedPages();
+        startupHeapTrimPending = true;
+        auto& gl = OpenPVZGL::api();
+        const auto host = gl.capture();
+        OpenPVZGL::enabled = gl.eglReady() && gl.glxReady() && host.glxContext && !host.eglContext;
+        OpenPVZGL::restoreFailed = false;
+        OpenPVZGL::Scope graphicsScope(true);
+#endif
+        previousDirectory = std::filesystem::current_path().string();
         error.clear();
-        initializing = true;
         {
-            std::ofstream stream(previousDirectory + "\\pvz-native.log", std::ios::trunc);
+            std::ofstream stream(std::filesystem::path(previousDirectory) / "pvz-native.log", std::ios::trunc);
             stream << "Plants vs Zombies++ initialization diagnostics r39 - restart dialog and achievement display fixes\n";
         }
         trace("Initializing PVZ engine via hxcpp_JIT (GOTY, 1280x720)");
-        if (_chdir(dataDirectory) != 0) throw std::runtime_error("Cannot open game-data directory");
-        if (!Sexy::FileExists("properties/resources.xml"))
+        std::filesystem::current_path(dataDirectory);
+#ifndef _WIN32
+        const auto saveRoot = Sexier::LinuxSaveDirectory::DefaultRoot();
+        Sexier::LinuxSaveDirectory::Prepare(saveRoot, std::filesystem::current_path());
+        Sexier::SetAppDataFolder(saveRoot.string());
+#endif
+        if (!Sexier::FileExists("properties/resources.xml"))
             throw std::runtime_error("Imported assets are missing properties/resources.xml");
                                                                                     
-        if (!gPakInterface->AddPakFile("..\\dependency.pak"))
+        if (!gPakInterface->AddPakFile("../dependency.pak"))
             throw std::runtime_error("Missing or invalid bundled game-data/dependency.pak");
         if (!OpenPVZImports::resolve("bass.dll", "BASS_GetVersion"))
             throw std::runtime_error(OpenPVZImports::errors());
         SDL_SetMainReady();
+#ifdef _WIN32
         require(SDL_RegisterApp("OpenPVZ_SDL3_Host", CS_BYTEALIGNCLIENT | CS_OWNDC, GetModuleHandleW(nullptr)), "SDL_RegisterApp");
         registered = true;
+#endif
+        #ifdef _WIN32
         require(SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_AUDIO), "SDL_InitSubSystem");
+#else
+        const char* selectedDriver = OpenPVZGL::enabled ? "offscreen" : "dummy";
+        if (!OpenPVZGL::enabled) trace("Automatic renderer: incompatible host context; using dummy/software");
+        bool initialized = SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, selectedDriver, SDL_HINT_OVERRIDE) && SDL_InitSubSystem(SDL_INIT_VIDEO);
+        if (!initialized && OpenPVZGL::enabled) {
+            trace(std::string("Offscreen video unavailable; using dummy/software: ") + SDL_GetError());
+            SDL_QuitSubSystem(SDL_INIT_VIDEO);
+            OpenPVZGL::enabled = false;
+            initialized = SDL_SetHintWithPriority(SDL_HINT_VIDEO_DRIVER, "dummy", SDL_HINT_OVERRIDE) && SDL_InitSubSystem(SDL_INIT_VIDEO);
+        }
+        require(initialized, "SDL3_InitSubSystem(VIDEO)");
+        trace(std::string("SDL3 native video driver: ") + SDL_GetCurrentVideoDriver());
+#endif
         video = true;
         require(TTF_Init(), "TTF_Init");
         ttf = true;
+#ifdef _WIN32
         gHInstance = GetModuleHandleW(nullptr);
+#endif
         TodStringListSetColors(gLawnStringFormats, gLawnStringFormatCount);
         gGetCurrentLevelName = LawnGetCurrentLevelName;
         gAppCloseRequest = LawnGetCloseRequest;
         gAppHasUsedCheatKeys = LawnHasUsedCheatKeys;
         app = new HostedLawnApp();
         gLawnApp = app;
+        #ifdef _WIN32
         app->mChangeDirTo = dataDirectory;
+#else
+        app->mChangeDirTo = std::filesystem::current_path().string();
+#endif
         app->mOnlyAllowOneCopyToRun = false;
         trace("BEGIN LawnApp::Init");
         app->Init();
         trace("END LawnApp::Init");
         app->mWidgetManager->Resize(Rect(0, 0, Width, Height), Rect(0, 0, Width, Height));
         if (app->mLoadingFailed || app->mShutdown) throw std::runtime_error("PVZ initialization failed; see resource error and pvz-native.log");
-        if (Sexy::FileExists("extension/compiled/reanim/versus/Zombie_Target.reanim.compiled") &&
-            Sexy::FileExists("extension/compiled/reanim/versus/VSgravestone.reanim.compiled"))
+        if (Sexier::FileExists("extension/compiled/reanim/versus/Zombie_Target.reanim.compiled") &&
+            Sexier::FileExists("extension/compiled/reanim/versus/VSgravestone.reanim.compiled"))
         {
             const auto& targetDefinition = gReanimatorDefArray[REANIM_ZOMBIE_TARGET];
             const auto& graveDefinition = gReanimatorDefArray[REANIM_VS_GRAVESTONE];
@@ -654,18 +787,23 @@ int pvz_init(const char* dataDirectory)
         app->mActive = app->mHasFocus = app->mRunning = true;
         app->mMinimized = false;
         app->mLastTime = app->mLastUserInputTick = app->mLastTimerTime = timeGetTime();
+#ifdef _WIN32
         timer = timeBeginPeriod(1) == TIMERR_NOERROR;
-        initializing = false;
+#endif
         trace("PVZ initialized; entering host-driven loading/title screen");
         return 1;
     }
-    catch (const std::exception& e) { initializing = false; error = e.what(); trace("ERROR: " + error); return 0; }
-    catch (...) { initializing = false; error = "Unknown native initialization exception"; trace(error); return 0; }
+    catch (const std::exception& e) { error = e.what(); trace("ERROR: " + error); return 0; }
+    catch (...) { error = "Unknown native initialization exception"; trace(error); return 0; }
 }
 int pvz_frame(double deltaSeconds)
 {
     try
     {
+#ifndef _WIN32
+        if (OpenPVZGL::restoreFailed) throw std::runtime_error("Host graphics context restoration failed");
+        OpenPVZGL::Scope graphicsScope;
+#endif
         if (!OpenPVZ::app) return 0;
         if (!OpenPVZ::focused) return 3;
         if (!OpenPVZ::app->Step(deltaSeconds)) return 2;
@@ -681,6 +819,9 @@ const unsigned char* pvz_pixels()
     if (!app || !target) return nullptr;
     try
     {
+#ifndef _WIN32
+        OpenPVZGL::Scope graphicsScope;
+#endif
         app->CapturePixels();
         return argb.data();
     }
@@ -719,9 +860,13 @@ void pvz_gpu_output_end()
 }
 void* pvz_gpu_probe_device()
 {
+#ifndef _WIN32
+    return nullptr;
+#else
     auto* renderer = LawnApp::mSDLRenderer;
     return renderer ? SDL_GetPointerProperty(SDL_GetRendererProperties(renderer),
         SDL_PROP_RENDERER_D3D11_DEVICE_POINTER, nullptr) : nullptr;
+#endif
 }
 
 void* pvz_gpu_probe_frame(int frame)
@@ -756,6 +901,9 @@ const char* pvz_error() { return OpenPVZ::error.c_str(); }
 const char* pvz_status() { return OpenPVZ::status.c_str(); }
 void pvz_mouse(int kind, int x, int y, int button)
 {
+#ifndef _WIN32
+    OpenPVZGL::Scope graphicsScope;
+#endif
     auto* app = OpenPVZ::app;
     if (!app || app->mShutdown) return;
     app->versus.SetMousePosition(x, y);
@@ -792,9 +940,9 @@ void pvz_mouse(int kind, int x, int y, int button)
     else if (kind == 3) manager->MouseWheel(button);
     app->RefreshHostedMouse();
 }
-Sexy::KeyCode pvz_host_key_code(int key)
+Sexier::KeyCode pvz_host_key_code(int key)
 {
-    using namespace Sexy;
+    using namespace Sexier;
     switch (key)
     {
         case 8: return KEYCODE_BACK;
@@ -838,6 +986,9 @@ Sexy::KeyCode pvz_host_key_code(int key)
 
 void pvz_key(int kind, int key, int character)
 {
+#ifndef _WIN32
+    OpenPVZGL::Scope graphicsScope;
+#endif
     auto* versusApp = OpenPVZ::app;
     if (versusApp && versusApp->versus.Active() && !versusApp->versus.CoopUsesNativeInput())
     {
@@ -864,22 +1015,44 @@ void pvz_key(int kind, int key, int character)
     if (kind == 1)
     {
         app->mWidgetManager->KeyDown(pvz_host_key_code(key));
-        if (character >= 32 && character <= 126) app->mWidgetManager->KeyChar(static_cast<SexyChar>(character));
+        if (character >= 32 && character <= 126) app->mWidgetManager->KeyChar(static_cast<SexierChar>(character));
     }
     else app->mWidgetManager->KeyUp(pvz_host_key_code(key));
 }
 void pvz_focus(bool focused)
 {
+#ifndef _WIN32
+    OpenPVZGL::Scope graphicsScope;
+#endif
     if (!focused && OpenPVZ::focused && OpenPVZ::app)
     {
         OpenPVZ::app->versusButtonDown = -1;
         OpenPVZ::app->coopMenuPressed = nullptr;
         OpenPVZ::app->versus.LostFocus();
     }
+#ifndef _WIN32
+    if (OpenPVZ::app && OpenPVZ::focused != focused)
+    {
+        auto* app = OpenPVZ::app;
+        app->mActive = app->mHasFocus = focused;
+        if (app->mWidgetManager)
+        {
+            if (focused) app->mWidgetManager->GotFocus();
+            else
+            {
+                app->mWidgetManager->LostFocus();
+                app->mWidgetManager->DoMouseUps();
+            }
+        }
+    }
+#endif
     OpenPVZ::focused = focused;
 }
 void pvz_shutdown()
 {
+#ifndef _WIN32
+    OpenPVZGL::Scope graphicsScope;
+#endif
     using namespace OpenPVZ;
     if (app)
     {
@@ -908,17 +1081,39 @@ void pvz_shutdown()
     LawnApp::mSDLWindow = nullptr;
     if (ttf) TTF_Quit();
     ttf = false;
+    #ifdef _WIN32
     if (video) SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
+#else
+    if (video) SDL_QuitSubSystem(SDL_INIT_VIDEO);
+#endif
     video = false;
+#ifndef _WIN32
+    OpenPVZGL::nativeContext = {};
+    OpenPVZGL::enabled = false;
+#endif
+#ifdef _WIN32
     if (registered) SDL_UnregisterApp();
     registered = false;
     if (timer) timeEndPeriod(1);
     timer = false;
-    if (!previousDirectory.empty()) _chdir(previousDirectory.c_str());
+#endif
+    if (!previousDirectory.empty()) {
+        std::error_code ec;
+        std::filesystem::current_path(previousDirectory, ec);
+        if (ec) error = "Cannot restore working directory: " + ec.message();
+    }
 }
 
 const char* pvz_scene()
 {
+#ifndef _WIN32
+    if (OpenPVZ::startupHeapTrimPending && OpenPVZ::app &&
+        OpenPVZ::app->mLoadingThreadCompleted &&
+        OpenPVZ::app->mGameScene == GameScenes::SCENE_MENU) {
+        OpenPVZ::startupHeapTrimPending = false;
+        OpenPVZHeap::trimUnusedPages();
+    }
+#endif
     static std::string value;
     value = gGetCurrentLevelName ? gGetCurrentLevelName() : "Before App";
     return value.c_str();
@@ -926,8 +1121,8 @@ const char* pvz_scene()
 
 namespace OpenPVZ
 {
-    const SexyString UnlockedProfile = _S("[All Unlocked]");
-    SexyString normalProfile;
+    const SexierString UnlockedProfile = _S("[All Unlocked]");
+    SexierString normalProfile;
     void unlockProfile(PlayerInfo* profile)
     {
         profile->mFinishedAdventure = pvz_max(profile->mFinishedAdventure, 2);
@@ -965,13 +1160,16 @@ int pvz_menu_ready()
 }
 int pvz_update_warning()
 {
+#ifndef _WIN32
+    OpenPVZGL::Scope graphicsScope;
+#endif
     if (!pvz_menu_ready()) return 0;
     auto* app = OpenPVZ::app;
     auto* hosted = dynamic_cast<OpenPVZ::HostedLawnApp*>(app);
     if (!app->mHasFocus || app->mGameSelector->mSelectorState != SELECTOR_IDLE ||
         (hosted && (hosted->mHostedSelectorPanel || hosted->versus.Active() || hosted->versusEntranceTime >= 0))) return 0;
     auto* dialog = static_cast<LawnDialog*>(app->DoDialog(OpenPVZ::UpdateDialogId, true, "Update available",
-        "PvZ++ is outdated. Please update if you didn't mod the game",
+        "PvZ Plus Plus is outdated. Please update if you didn't mod the game",
         "", Dialog::BUTTONS_YES_NO));
     dialog->mLawnYesButton->SetLabel("Update");
     dialog->mLawnNoButton->SetLabel("Later");
@@ -985,6 +1183,9 @@ int pvz_all_unlocked()
 }
 int pvz_menu_action(int action)
 {
+#ifndef _WIN32
+    OpenPVZGL::Scope graphicsScope;
+#endif
     using namespace OpenPVZ;
     if (!pvz_menu_ready()) return 0;
     try
@@ -1024,7 +1225,11 @@ int pvz_menu_action(int action)
 namespace { int gHostedWindowSize = 0; }
 int pvz_window_size() { return gHostedWindowSize; }
 void pvz_set_window_size(int index) { if (index >= 0 && index < OpenPVZ::RenderSizeCount) gHostedWindowSize = index; }
-void pvz_host_cycle_window_size() { gHostedWindowSize = (gHostedWindowSize + 1) % OpenPVZ::RenderSizeCount; }
+void pvz_host_step_window_size(int direction)
+{
+    gHostedWindowSize = HostedResolution::Step(gHostedWindowSize, direction, OpenPVZ::RenderSizeCount);
+}
+void pvz_host_cycle_window_size() { pvz_host_step_window_size(1); }
 
 namespace { int gHostedDisplayFlags = 2 | PVZ_CUSTOM_CONTENT_DISABLED; }
 namespace { int gHostedSharpness = 0; }

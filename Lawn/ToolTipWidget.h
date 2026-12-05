@@ -1,8 +1,8 @@
 #ifndef __TOOLTIPWIDGET_H__ 
 #define __TOOLTIPWIDGET_H__
 
-#include "../SexyAppFramework/Common.h"
-namespace Sexy
+#include "../SexierAppFramework/Common.h"
+namespace Sexier
 {
     class Graphics;
 }
@@ -10,9 +10,9 @@ namespace Sexy
 class ToolTipWidget
 {
 public:
-    SexyString			mTitle;                       
-    SexyString			mLabel;                        
-    SexyString			mWarningText;                  
+    SexierString			mTitle;                       
+    SexierString			mLabel;                        
+    SexierString			mWarningText;                  
     int                 mX;                            
     int                 mY;                            
     int                 mWidth;                        
@@ -27,12 +27,12 @@ public:
 public:
     ToolTipWidget();
 
-    void                Draw(Sexy::Graphics* g);
-    void                SetLabel(const SexyString& theLabel);
-    void                SetTitle(const SexyString& theTitle);
-    void                SetWarningText(const SexyString& theWarningText);
+    void                Draw(Sexier::Graphics* g);
+    void                SetLabel(const SexierString& theLabel);
+    void                SetTitle(const SexierString& theTitle);
+    void                SetWarningText(const SexierString& theWarningText);
     void                CalculateSize();
-    void                GetLines(std::vector<SexyString>& theLines);
+    void                GetLines(std::vector<SexierString>& theLines);
     inline void         FlashWarning() { mWarningFlashCounter = 70; }
     inline void         Update() { if (mWarningFlashCounter > 0) mWarningFlashCounter--; }
     inline void         SetPosition(int theX, int theY) { mX = theX; mY = theY; }

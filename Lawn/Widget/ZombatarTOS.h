@@ -2,7 +2,7 @@
 #define __ZOMBATARTOS_H__
 
 #include "LawnDialog.h"
-#include "../../SexyAppFramework/CheckboxListener.h"
+#include "../../SexierAppFramework/CheckboxListener.h"
 
 #ifdef _HAS_ZOMBATAR
 

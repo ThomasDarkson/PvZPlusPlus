@@ -2,11 +2,11 @@
 #define __GAMEBUTTON_H__
 
 #include <cstddef>
-#include "../../SexyAppFramework/SexyVector.h"
-#include "../../SexyAppFramework/DialogButton.h"
+#include "../../SexierAppFramework/SexierVector.h"
+#include "../../SexierAppFramework/DialogButton.h"
 
 using namespace std;
-using namespace Sexy;
+using namespace Sexier;
 
 class LawnApp;
 class GameButton
@@ -41,7 +41,7 @@ public:
 	bool					mDisabled;						       
 	Color					mColors[6];						       
 	int						mId;							       
-	SexyString				mLabel;							       
+	SexierString				mLabel;							       
 	int						mLabelJustify;					       
 	Font*					mFont;							       
 	Image*					mButtonImage;					       
@@ -78,7 +78,7 @@ public:
 	           bool			IsMouseOver();
 	void					Update();
 	           void			Resize(int theX, int theY, int theWidth, int theHeight);
-	           void			SetLabel(const SexyString& theLabel);
+	           void			SetLabel(const SexierString& theLabel);
 };
 
 class ContentPageSelector
@@ -109,7 +109,7 @@ public:
 	LawnStoneButton(Image* theComponentImage, int theId, ButtonListener* theListener) : DialogButton(theComponentImage, theId, theListener) { }
 
 	virtual void			Draw(Graphics* g);
-	           void			SetLabel(const SexyString& theLabel);
+	           void			SetLabel(const SexierString& theLabel);
 };
 
 class NewLawnButton : public DialogButton
@@ -121,7 +121,7 @@ public:
 	int						mButtonOffsetX;			        
 	int						mButtonOffsetY;			        
 	bool					mUsePolygonShape;		        
-	SexyVector2				mPolygonShape[4];		        
+	SexierVector2				mPolygonShape[4];		        
 #ifdef OPENFL_HOST
     Image* mHostedHitImage = nullptr;
 #endif
@@ -133,13 +133,13 @@ public:
     virtual void			Draw(Graphics* g);
 	virtual void			Render(Graphics* g);
 	virtual bool			IsPointVisible(int x, int y);
-    void					SetLabel(const SexyString& theLabel);
+    void					SetLabel(const SexierString& theLabel);
 	                        
 	void					SetOffset(int theX, int theY);
 };
 
-LawnStoneButton*			MakeButton(int theId, ButtonListener* theListener, const SexyString& theText);
-NewLawnButton*				MakeNewButton(int theId, ButtonListener* theListener, const SexyString& theText, Font* theFont, Image* theImageNormal, Image* theImageOver, Image* theImageDown);
-void						DrawStoneButton(Graphics* g, int x, int y, int theWidth, int theHeight, bool isDown, bool isHighLighted, const SexyString& theLabel);
+LawnStoneButton*			MakeButton(int theId, ButtonListener* theListener, const SexierString& theText);
+NewLawnButton*				MakeNewButton(int theId, ButtonListener* theListener, const SexierString& theText, Font* theFont, Image* theImageNormal, Image* theImageOver, Image* theImageDown);
+void						DrawStoneButton(Graphics* g, int x, int y, int theWidth, int theHeight, bool isDown, bool isHighLighted, const SexierString& theLabel);
 
 #endif

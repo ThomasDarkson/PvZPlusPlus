@@ -8,13 +8,13 @@
 #include "System/PlayerInfo.h"
 #include "../LawnApp.h"
 #include "../Resources.h"
-#include "../SexyAppFramework/SoundManager.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../Sexy.TodLib/TodFoley.h"
+#include "../SexierAppFramework/SoundManager.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../Sexier.TodLib/TodFoley.h"
 #include <algorithm>
 #include <cmath>
 
-using namespace Sexy;
+using namespace Sexier;
 namespace
 {
     constexpr int TrapX = 198, TrapY = 214, TrapWidth = 390, TrapHeight = 203;

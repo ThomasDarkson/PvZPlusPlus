@@ -5,7 +5,7 @@
 #include <bass.h>
 
 class LawnApp;
-namespace Sexy
+namespace Sexier
 {
 	class MusicInterface;
 };
@@ -73,7 +73,7 @@ class Music
 {
 public:
 	LawnApp*					mApp;								      
-	Sexy::MusicInterface*		mMusicInterface;					      
+	Sexier::MusicInterface*		mMusicInterface;					      
 	MusicTune					mCurMusicTune;						      
 	MusicFile					mCurMusicFileMain;					      
 	MusicFile					mCurMusicFileDrums;					       

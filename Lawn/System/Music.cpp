@@ -3,18 +3,18 @@
 #include "PlayerInfo.h"
 #include "../../LawnApp.h"
 #include "../../PakLib/PakInterface.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/BassLoader.h"
-#include "../../SexyAppFramework/BassMusicInterface.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/BassLoader.h"
+#include "../../SexierAppFramework/BassMusicInterface.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
           
 Music::Music()
 {
-	mApp = (LawnApp*)gSexyAppBase;
-	mMusicInterface = gSexyAppBase->mMusicInterface;
+	mApp = (LawnApp*)gSexierAppBase;
+	mMusicInterface = gSexierAppBase->mMusicInterface;
 	mCurMusicTune = MusicTune::MUSIC_TUNE_NONE;
 	mCurMusicFileMain = MusicFile::MUSIC_FILE_NONE;
 	mCurMusicFileDrums = MusicFile::MUSIC_FILE_NONE;
@@ -286,7 +286,7 @@ HMUSIC Music::GetBassMusicHandle(MusicFile theMusicFile)
           
 void Music::PlayFromOffset(MusicFile theMusicFile, int theOffset, double theVolume)
 {
-	if (mApp == nullptr) mApp = (LawnApp*)gSexyApp;
+	if (mApp == nullptr) mApp = (LawnApp*)gSexierApp;
 	BassMusicInterface* aBass = (BassMusicInterface*)mApp->mMusicInterface;
 	auto anItr = aBass->mMusicMap.find((int)theMusicFile);
 	TOD_ASSERT(anItr != aBass->mMusicMap.end());

@@ -1,16 +1,16 @@
 #include "QuickplayScreen.h"
 #include "../../Resources.h"
 #include "../../LawnApp.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 #include "GameSelector.h"
 #include "GameButton.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../Sexy.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../Sexier.TodLib/TodFoley.h"
 #include "../../GameConstants.h"
-#include "../../Sexy.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/Reanimator.h"
 #include "../System/PlayerInfo.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
 
 const Rect aScrollArea = {10, 221, BOARD_WIDTH - 20, 5};
 
@@ -44,12 +44,12 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_LEVELSELECTOR_POOL_BUTTON,
-		Sexy::IMAGE_LEVELSELECTOR_POOL_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_LEVELSELECTOR_POOL_BUTTON_PRESSED
+		Sexier::IMAGE_LEVELSELECTOR_POOL_BUTTON,
+		Sexier::IMAGE_LEVELSELECTOR_POOL_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_LEVELSELECTOR_POOL_BUTTON_PRESSED
 	);
 	mPoolStageButton->mClip = false;
-	mPoolStageButton->Resize(251.6f, 340.5f, Sexy::IMAGE_LEVELSELECTOR_POOL_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_LEVELSELECTOR_POOL_BUTTON_HIGHLIGHT->mHeight);
+	mPoolStageButton->Resize(251.6f, 340.5f, Sexier::IMAGE_LEVELSELECTOR_POOL_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_LEVELSELECTOR_POOL_BUTTON_HIGHLIGHT->mHeight);
 	mPoolStageButton->mTranslateX = 0;
 	mPoolStageButton->mTranslateY = 0;
 
@@ -58,12 +58,12 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_LEVELSELECTOR_NIGHT_BUTTON,
-		Sexy::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_PRESSED
+		Sexier::IMAGE_LEVELSELECTOR_NIGHT_BUTTON,
+		Sexier::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_PRESSED
 	);
 	mNightStageButton->mClip = false;
-	mNightStageButton->Resize(104, 370.95f, Sexy::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_HIGHLIGHT->mHeight);
+	mNightStageButton->Resize(104, 370.95f, Sexier::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_LEVELSELECTOR_NIGHT_BUTTON_HIGHLIGHT->mHeight);
 	mNightStageButton->mTranslateX = 0;
 	mNightStageButton->mTranslateY = 0;
 
@@ -72,12 +72,12 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_LEVELSELECTOR_FOG_BUTTON,
-		Sexy::IMAGE_LEVELSELECTOR_FOG_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_LEVELSELECTOR_FOG_BUTTON_PRESSED
+		Sexier::IMAGE_LEVELSELECTOR_FOG_BUTTON,
+		Sexier::IMAGE_LEVELSELECTOR_FOG_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_LEVELSELECTOR_FOG_BUTTON_PRESSED
 	);
 	mFogStageButton->mClip = false;
-	mFogStageButton->Resize(368.7f, 328.25f, Sexy::IMAGE_LEVELSELECTOR_FOG_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_LEVELSELECTOR_FOG_BUTTON_HIGHLIGHT->mHeight);
+	mFogStageButton->Resize(368.7f, 328.25f, Sexier::IMAGE_LEVELSELECTOR_FOG_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_LEVELSELECTOR_FOG_BUTTON_HIGHLIGHT->mHeight);
 	mFogStageButton->mTranslateX = 0;
 	mFogStageButton->mTranslateY = 0;
 
@@ -86,12 +86,12 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_LEVELSELECTOR_ROOF_BUTTON,
-		Sexy::IMAGE_LEVELSELECTOR_ROOF_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_LEVELSELECTOR_ROOF_BUTTON_PRESSED
+		Sexier::IMAGE_LEVELSELECTOR_ROOF_BUTTON,
+		Sexier::IMAGE_LEVELSELECTOR_ROOF_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_LEVELSELECTOR_ROOF_BUTTON_PRESSED
 	);
 	mRoofStageButton->mClip = false;
-	mRoofStageButton->Resize(474, 389.15f, Sexy::IMAGE_LEVELSELECTOR_ROOF_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_LEVELSELECTOR_ROOF_BUTTON_HIGHLIGHT->mHeight);
+	mRoofStageButton->Resize(474, 389.15f, Sexier::IMAGE_LEVELSELECTOR_ROOF_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_LEVELSELECTOR_ROOF_BUTTON_HIGHLIGHT->mHeight);
 	mRoofStageButton->mTranslateX = 0;
 	mRoofStageButton->mTranslateY = 0;
 
@@ -100,12 +100,12 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_LEVELSELECTOR_DAY_BUTTON,
-		Sexy::IMAGE_LEVELSELECTOR_DAY_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_LEVELSELECTOR_DAY_BUTTON_PRESSED
+		Sexier::IMAGE_LEVELSELECTOR_DAY_BUTTON,
+		Sexier::IMAGE_LEVELSELECTOR_DAY_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_LEVELSELECTOR_DAY_BUTTON_PRESSED
 	);
 	mDayStageButton->mClip = false;
-	mDayStageButton->Resize(8.55f, 432.05f, Sexy::IMAGE_LEVELSELECTOR_DAY_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_LEVELSELECTOR_DAY_BUTTON_HIGHLIGHT->mHeight);
+	mDayStageButton->Resize(8.55f, 432.05f, Sexier::IMAGE_LEVELSELECTOR_DAY_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_LEVELSELECTOR_DAY_BUTTON_HIGHLIGHT->mHeight);
 	mDayStageButton->mTranslateX = 0;
 	mDayStageButton->mTranslateY = 0;
 
@@ -172,12 +172,12 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT,
-		Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT,
+		Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED
 	);
 	mBackButton->mClip = false;
-	mBackButton->Resize(278, 528.5f, Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mHeight);
+	mBackButton->Resize(278, 528.5f, Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mHeight);
 	mBackButton->mTranslateX = 0;
 	mBackButton->mTranslateY = 0;
 
@@ -553,7 +553,7 @@ void QuickplayWidget::ButtonPress(int theId, int theClickCount)
 		return;
 	}
 	
-	mApp->PlaySample(Sexy::SOUND_TAP);
+	mApp->PlaySample(Sexier::SOUND_TAP);
 }
 
 void QuickplayWidget::SelectStage(int theId, bool doTransition)
@@ -692,8 +692,8 @@ void QuickplayWidget::DrawButton(Graphics* g, int theLevelIndex)
 	else
 		g->DrawImage(IMAGE_LEVELSELECTOR_LEVEL_BUTTON, aLevelButton->mX, aLevelButton->mY);
 
-	SexyString aName = StrFormat(_S("Level %d-%d"), aStage + 1, aSubLevel + 1);
-	Sexy::Font* theFont = aLevelButton->mIsOver ? Sexy::FONT_DWARVENTODCRAFT18 : Sexy::FONT_DWARVENTODCRAFT18YELLOW;
+	SexierString aName = StrFormat(_S("Level %d-%d"), aStage + 1, aSubLevel + 1);
+	Sexier::Font* theFont = aLevelButton->mIsOver ? Sexier::FONT_DWARVENTODCRAFT18 : Sexier::FONT_DWARVENTODCRAFT18YELLOW;
 	Color theColor = aLevelButton->mIsOver ? Color(0x00FF00) : Color::White;
 	TodDrawString(g, aName, aLevelButton->mX + 52 + 22 + 12.5f, aLevelButton->mY + 96 + 55, theFont, theColor, DS_ALIGN_CENTER);
 }

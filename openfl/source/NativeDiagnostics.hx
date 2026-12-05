@@ -1,6 +1,7 @@
 package;
 
                                                                              
+#if (cpp && windows)
 @:cppFileCode('
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -182,6 +183,7 @@ namespace OpenPVZCrash
     }
 }
 ')
+#end
 class NativeDiagnostics
 {
     public static function setContext(value:String):Void

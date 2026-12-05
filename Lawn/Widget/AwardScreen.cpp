@@ -11,11 +11,11 @@
 #include "../../Resources.h"
 #include "../../GameConstants.h"
 #include "../System/PlayerInfo.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
 #include "AchievementsScreen.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 
           
                          
@@ -113,12 +113,12 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 
 	mStartButton = new GameButton(AwardScreen::AwardScreen_Start);
 	mStartButton->mParentWidget = this;
-	mStartButton->mButtonImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON;
+	mStartButton->mButtonImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON;
 	mStartButton->mOverImage = nullptr;
 	mStartButton->mDownImage = nullptr;
-	mStartButton->mDisabledImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
-	mStartButton->mOverOverlayImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
-	mStartButton->SetFont(Sexy::FONT_DWARVENTODCRAFT15);
+	mStartButton->mDisabledImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
+	mStartButton->mOverOverlayImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
+	mStartButton->SetFont(Sexier::FONT_DWARVENTODCRAFT15);
 	mStartButton->mColors[ButtonWidget::COLOR_LABEL] = Color(213, 159, 43);
 	mStartButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(213, 159, 43);
 	mStartButton->Resize(324, 500, 156, 42);
@@ -126,12 +126,12 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 
 	                       
 	mContinueButton = new GameButton(AwardScreen::AwardScreen_Start);
-	mContinueButton->mButtonImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON;
+	mContinueButton->mButtonImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON;
 	mContinueButton->mOverImage = nullptr;
 	mContinueButton->mDownImage = nullptr;
-	mContinueButton->mDisabledImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
-	mContinueButton->mOverOverlayImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
-	mContinueButton->SetFont(Sexy::FONT_DWARVENTODCRAFT15);
+	mContinueButton->mDisabledImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
+	mContinueButton->mOverOverlayImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
+	mContinueButton->SetFont(Sexier::FONT_DWARVENTODCRAFT15);
 	mContinueButton->mColors[ButtonWidget::COLOR_LABEL] = Color(213, 159, 43);
 	mContinueButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(213, 159, 43);
 	mContinueButton->Resize(324, 515, 156, 42);
@@ -142,10 +142,10 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 
 	mMenuButton = new GameButton(AwardScreen::AwardScreen_Menu);
 	mMenuButton->SetLabel(_S("[AWARD_MAIN_MENU_BUTTON]"));
-	mMenuButton->mButtonImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON2;
-	mMenuButton->mOverImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW;
+	mMenuButton->mButtonImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON2;
+	mMenuButton->mOverImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON2_GLOW;
 	mMenuButton->mDownImage = nullptr;
-	mMenuButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mMenuButton->SetFont(Sexier::FONT_BRIANNETOD12);
 	mMenuButton->mColors[ButtonWidget::COLOR_LABEL] = Color(42, 42, 90);
 	mMenuButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(42, 42, 90);
 	mMenuButton->mParentWidget = this;
@@ -160,12 +160,12 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 	if (mAwardType == AWARD_CREDITS_ZOMBIENOTE)
 	{
 		mStartButton->SetLabel(_S("[ROLL_CREDITS]"));
-		mStartButton->mButtonImage = Sexy::IMAGE_CREDITS_PLAYBUTTON;
+		mStartButton->mButtonImage = Sexier::IMAGE_CREDITS_PLAYBUTTON;
 		mStartButton->mOverImage = nullptr;
 		mStartButton->mDownImage = nullptr;
 		mStartButton->mDisabledImage = nullptr;
 		mStartButton->mOverOverlayImage = nullptr;
-		mStartButton->SetFont(Sexy::FONT_HOUSEOFTERROR20);
+		mStartButton->SetFont(Sexier::FONT_HOUSEOFTERROR20);
 		mStartButton->mColors[ButtonWidget::COLOR_LABEL] = Color(255, 255, 255);
 		mStartButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(213, 159, 43);
 		mStartButton->Resize(325, 505, 190, 73);
@@ -249,20 +249,20 @@ bool AwardScreen::IsPaperNote()
 }
 
           
-void AwardScreen::DrawBottom(Graphics* g, const SexyString& theTitle, const SexyString& theAward, const SexyString& theMessage)
+void AwardScreen::DrawBottom(Graphics* g, const SexierString& theTitle, const SexierString& theAward, const SexierString& theMessage)
 {
-	g->DrawImage(Sexy::IMAGE_AWARDSCREEN_BACK, 0, 0);
-	TodDrawString(g, theTitle, BOARD_WIDTH / 2, 58, Sexy::FONT_DWARVENTODCRAFT24, Color(213, 159, 43), DS_ALIGN_CENTER);
-	TodDrawString(g, theAward, BOARD_WIDTH / 2, 326, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
-	TodDrawStringWrapped(g, theMessage, Rect(285, 360, 230, 90), Sexy::FONT_BRIANNETOD16, Color(40, 50, 90), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+	g->DrawImage(Sexier::IMAGE_AWARDSCREEN_BACK, 0, 0);
+	TodDrawString(g, theTitle, BOARD_WIDTH / 2, 58, Sexier::FONT_DWARVENTODCRAFT24, Color(213, 159, 43), DS_ALIGN_CENTER);
+	TodDrawString(g, theAward, BOARD_WIDTH / 2, 326, Sexier::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
+	TodDrawStringWrapped(g, theMessage, Rect(285, 360, 230, 90), Sexier::FONT_BRIANNETOD16, Color(40, 50, 90), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
 }
 
           
 void AwardScreen::DrawAwardSeed(Graphics* g)
 {
 	SeedType aSeedType = mApp->GetAwardSeedForLevel(mApp->mPlayerInfo->GetLevel() - 1);
-	SexyString aAward = Plant::GetNameString(aSeedType, SEED_NONE);
-	SexyString aMessage;
+	SexierString aAward = Plant::GetNameString(aSeedType, SEED_NONE);
+	SexierString aMessage;
 	if (mApp->IsTrialStageLocked() && aSeedType >= SEED_SQUASH && aSeedType != SEED_TANGLEKELP)
 		aMessage = _S("[AVAILABLE_IN_FULL_VERSION]");
 	else
@@ -287,7 +287,7 @@ void AwardScreen::Draw(Graphics* g)
 	{
 		g->SetColor(Color(125, 200, 255, 255));
 		g->SetColorizeImages(true);
-		g->DrawImage(Sexy::IMAGE_BACKGROUND6BOSS, -900, -400, 2800, 1200);
+		g->DrawImage(Sexier::IMAGE_BACKGROUND6BOSS, -900, -400, 2800, 1200);
 		g->SetColorizeImages(false);
 		g->SetColor(Color(0, 0, 0, 64));
 #ifdef OPENFL_HOST
@@ -297,16 +297,16 @@ void AwardScreen::Draw(Graphics* g)
         band.FillRect(-origin.mX, 525 - origin.mY, mApp->mDDInterface->mWidth,
             pvz_max(0, mApp->mDDInterface->mHeight - 525));
 #else
-		g->FillRect(-gSexyAppBase->mDDInterface->mWideScreenOffsetX, 525 - gSexyAppBase->mDDInterface->mWideScreenOffsetY, 800, 600);
+		g->FillRect(-gSexierAppBase->mDDInterface->mWideScreenOffsetX, 525 - gSexierAppBase->mDDInterface->mWideScreenOffsetY, 800, 600);
 #endif
-		g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE, 75, 60);
-		g->DrawImage(Sexy::IMAGE_CREDITS_ZOMBIENOTE, 149, 103, 475, 325);
+		g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE, 75, 60);
+		g->DrawImage(Sexier::IMAGE_CREDITS_ZOMBIENOTE, 149, 103, 475, 325);
 	}
 	else if (mAwardType == AWARD_HELP_ZOMBIENOTE)
 	{
-		g->DrawImage(Sexy::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
-		g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE, 80, 80);
-		g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE_HELP, 131, 132);
+		g->DrawImage(Sexier::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
+		g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE, 80, 80);
+		g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE_HELP, 131, 132);
 	}
 	else if (mAwardType != AWARD_ACHIEVEMENTONLY)                      
 	{
@@ -315,11 +315,11 @@ void AwardScreen::Draw(Graphics* g)
 			if (mApp->EarnedGoldTrophy())
 			{
 				DrawBottom(g, _S("[BEAT_GAME_MESSAGE1]"), _S("[GOLD_SUNFLOWER_TROPHY]"), _S("[BEAT_GAME_MESSAGE2]"));
-				TodDrawImageCelCenterScaledF(g, Sexy::IMAGE_SUNFLOWER_TROPHY, 330, 80, 1, 0.7f, 0.7f);
+				TodDrawImageCelCenterScaledF(g, Sexier::IMAGE_SUNFLOWER_TROPHY, 330, 80, 1, 0.7f, 0.7f);
 			}
 			else
 			{
-				SexyString aMsgChar;
+				SexierString aMsgChar;
 				if (mApp->IsSurvivalMode())
 				{
 					int aNumTrophies = mApp->GetNumTrophies(CHALLENGE_PAGE_SURVIVAL);
@@ -336,73 +336,73 @@ void AwardScreen::Draw(Graphics* g)
 					aMsgChar = mApp->GetNumTrophies(CHALLENGE_PAGE_CHALLENGE) <= 17 ? _S("[CHALLENGE_UNLOCKED]") : _S("[GET_MORE_TROPHIES]");
 
 				DrawBottom(g, _S("[GOT_TROPHY]"), _S("[TROPHY]"), aMsgChar);
-				g->DrawImage(Sexy::IMAGE_TROPHY_HI_RES, BOARD_WIDTH / 2 - Sexy::IMAGE_TROPHY_HI_RES->mWidth / 2, 137);
+				g->DrawImage(Sexier::IMAGE_TROPHY_HI_RES, BOARD_WIDTH / 2 - Sexier::IMAGE_TROPHY_HI_RES->mWidth / 2, 137);
 			}
 		}
 		else if (aLevel == 5)
 		{
 			DrawBottom(g, _S("[GOT_SHOVEL]"), _S("[SHOVEL]"), _S("[SHOVEL_DESCRIPTION]"));
-			g->DrawImage(Sexy::IMAGE_SHOVEL_HI_RES, BOARD_WIDTH / 2 - Sexy::IMAGE_SHOVEL_HI_RES->mWidth / 2, 137);
+			g->DrawImage(Sexier::IMAGE_SHOVEL_HI_RES, BOARD_WIDTH / 2 - Sexier::IMAGE_SHOVEL_HI_RES->mWidth / 2, 137);
 		}
 		else if (aLevel == 10)
 		{
-			g->DrawImage(Sexy::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE, 80, 80);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE1, 131, 132);
-			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexy::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
+			g->DrawImage(Sexier::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE, 80, 80);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE1, 131, 132);
+			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexier::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
 		}
 		else if (aLevel == 15)
 		{
 			DrawBottom(g, _S("[FOUND_SUBURBAN_ALMANAC]"), _S("[SUBURBAN_ALMANAC]"), _S("[SUBURBAN_ALMANAC_DESCRIPTION]"));
-			g->DrawImage(Sexy::IMAGE_ALMANAC, BOARD_WIDTH / 2 - Sexy::IMAGE_ALMANAC->mWidth / 2, 160);
+			g->DrawImage(Sexier::IMAGE_ALMANAC, BOARD_WIDTH / 2 - Sexier::IMAGE_ALMANAC->mWidth / 2, 160);
 		}
 		else if (aLevel == 20)
 		{
-			g->DrawImage(Sexy::IMAGE_BACKGROUND2, -700, -300, 2800, 1200);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE, 80, 80);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE2, 133, 127);
-			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexy::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
+			g->DrawImage(Sexier::IMAGE_BACKGROUND2, -700, -300, 2800, 1200);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE, 80, 80);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE2, 133, 127);
+			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexier::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
 		}
 		else if (aLevel == 25)
 		{
 			DrawBottom(g, _S("[FOUND_KEYS]"), _S("[KEYS]"), _S("[KEYS_DESCRIPTION]"));
-			g->DrawImage(Sexy::IMAGE_CARKEYS, BOARD_WIDTH / 2 - Sexy::IMAGE_CARKEYS->mWidth / 2, 160);
+			g->DrawImage(Sexier::IMAGE_CARKEYS, BOARD_WIDTH / 2 - Sexier::IMAGE_CARKEYS->mWidth / 2, 160);
 		}
 		else if (aLevel == 30)
 		{
-			g->DrawImage(Sexy::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE, 80, 80);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE3, 120, 117);
-			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexy::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
+			g->DrawImage(Sexier::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE, 80, 80);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE3, 120, 117);
+			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexier::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
 		}
 		else if (aLevel == 35)
 		{
 			DrawBottom(g, _S("[FOUND_TACO]"), _S("[TACO]"), _S("[TACO_DESCRIPTION]"));
-			g->DrawImage(Sexy::IMAGE_TACO, BOARD_WIDTH / 2 - Sexy::IMAGE_TACO->mWidth / 2, 160);
+			g->DrawImage(Sexier::IMAGE_TACO, BOARD_WIDTH / 2 - Sexier::IMAGE_TACO->mWidth / 2, 160);
 		}
 		else if (aLevel == 40)
 		{
-			g->DrawImage(Sexy::IMAGE_BACKGROUND2, -700, -300, 2800, 1200);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE, 80, 80);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE4, 102, 117);
-			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexy::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
+			g->DrawImage(Sexier::IMAGE_BACKGROUND2, -700, -300, 2800, 1200);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE, 80, 80);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE4, 102, 117);
+			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexier::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
 		}
 		else if (aLevel == 45)
 		{
 			DrawBottom(g, _S("[FOUND_WATERING_CAN]"), _S("[WATERING_CAN]"), _S("[WATERING_CAN_DESCRIPTION]"));
-			g->DrawImage(Sexy::IMAGE_WATERINGCAN, BOARD_WIDTH / 2 - Sexy::IMAGE_WATERINGCAN->mWidth / 2, 160);
+			g->DrawImage(Sexier::IMAGE_WATERINGCAN, BOARD_WIDTH / 2 - Sexier::IMAGE_WATERINGCAN->mWidth / 2, 160);
 		}
 		else if (aLevel == 50)
 		{
-			g->DrawImage(Sexy::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_NOTE, 80, 80);
-			g->DrawImage(Sexy::IMAGE_ZOMBIE_FINAL_NOTE, 114, 138);
-			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexy::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
+			g->DrawImage(Sexier::IMAGE_BACKGROUND1, -700, -300, 2800, 1200);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_NOTE, 80, 80);
+			g->DrawImage(Sexier::IMAGE_ZOMBIE_FINAL_NOTE, 114, 138);
+			TodDrawString(g, _S("[FOUND_NOTE]"), BOARD_WIDTH / 2, 70, Sexier::FONT_DWARVENTODCRAFT24, Color(255, 200, 0, 255), DS_ALIGN_CENTER);
 		}
 		else if (aLevel == 51 && mApp->mPlayerInfo->mFinishedAdventure == 1)                                               
 		{
 			DrawBottom(g, _S("[WIN_MESSAGE1]"), _S("[SILVER_SUNFLOWER_TROPHY]"), _S("[WIN_MESSAGE2]"));
-			TodDrawImageCelCenterScaledF(g, Sexy::IMAGE_SUNFLOWER_TROPHY, 325, 65, 0, 0.7f, 0.7f);
+			TodDrawImageCelCenterScaledF(g, Sexier::IMAGE_SUNFLOWER_TROPHY, 325, 65, 0, 0.7f, 0.7f);
 		}
 		else
 		{
@@ -575,7 +575,7 @@ void AwardScreen::MouseDown(int x, int y, int theClickCount)
 		mMenuButton->Update();
 		mContinueButton->Update();
 		if (mStartButton->IsMouseOver() || mMenuButton->IsMouseOver() || mContinueButton->IsMouseOver())
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 	}
 }
 
@@ -610,8 +610,8 @@ void AwardScreen::DrawAchievements(Graphics* g) {
 	TodDrawString(g, _S("ACHIEVEMENTS"), BOARD_WIDTH / 2, 58, FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
 
 	for (int i = 0; i < (int)mAchievementItems.size(); i++) {
-		SexyString aAchievementName = TodStringTranslate(gAchievementList[mAchievementItems[i].mId].name);
-		SexyString aAchievementDesc = gAchievementList[mAchievementItems[i].mId].description;
+		SexierString aAchievementName = TodStringTranslate(gAchievementList[mAchievementItems[i].mId].name);
+		SexierString aAchievementDesc = gAchievementList[mAchievementItems[i].mId].description;
 
 		aAchievementName.append(_S(" Earned!"));
 #ifdef _HAS_UNUSED_ACHIEVEMENTS

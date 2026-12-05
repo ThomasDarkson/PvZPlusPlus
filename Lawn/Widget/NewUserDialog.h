@@ -2,7 +2,7 @@
 #define __NEWUSERDIALOG_H__
 
 #include "LawnDialog.h"
-#include "../../SexyAppFramework/EditListener.h"
+#include "../../SexierAppFramework/EditListener.h"
 
 class NewUserDialog : public LawnDialog, public EditListener
 {
@@ -19,10 +19,10 @@ public:
 	virtual void		AddedToManager(WidgetManager* theWidgetManager);
 	virtual void		RemovedFromManager(WidgetManager* theWidgetManager);
 	virtual void		Draw(Graphics* g);
-	virtual void		EditWidgetText(int theId, const SexyString& theString);
-	virtual bool		AllowChar(int, SexyChar theChar);
-	SexyString			GetName();
-	void				SetName(const SexyString& theName);
+	virtual void		EditWidgetText(int theId, const SexierString& theString);
+	virtual bool		AllowChar(int, SexierChar theChar);
+	SexierString			GetName();
+	void				SetName(const SexierString& theName);
 };
 
 #endif

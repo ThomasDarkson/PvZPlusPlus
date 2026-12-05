@@ -3,11 +3,11 @@
 
 #include "../../ConstEnums.h"
 #include <vector>
-#include "../../SexyAppFramework/Widget.h"
-#include "../../SexyAppFramework/ButtonListener.h"
+#include "../../SexierAppFramework/Widget.h"
+#include "../../SexierAppFramework/ButtonListener.h"
 #include "../Zombie.h"
 #include "GameButton.h"
-#include "../../SexyAppFramework/SDL3Image.h"
+#include "../../SexierAppFramework/SDL3Image.h"
 
 #define NUM_SKIN_COLOR_PALLETES 12
 #define NUM_COLOR_PALLETES 17
@@ -15,7 +15,7 @@
 
 class LawnApp;
 
-using namespace Sexy;
+using namespace Sexier;
 
 enum ZombatarCategory {
 	ZombatarCategory_Skin,

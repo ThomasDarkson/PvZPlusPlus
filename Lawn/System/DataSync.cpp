@@ -1,4 +1,9 @@
 #include "DataSync.h"
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <stdexcept>
 
 DataReader::DataReader()
 {
@@ -49,6 +54,7 @@ void DataReader::OpenMemory(const void* theData, unsigned long theDataLen, bool 
 
 	mData = (char*)theData;
 	mDataLen = theDataLen;
+	mDataPos = 0;
 	mOwnData = takeOwnership;
 }
 
@@ -66,14 +72,13 @@ void DataReader::ReadBytes(void* theMem, unsigned long theNumBytes)
 {
 	if (mData)
 	{
-		mDataPos += theNumBytes;
-		if (mDataPos > mDataLen)
+		if (theNumBytes > mDataLen - mDataPos)
 		{
 			throw DataReaderException();
 		}
 
-		memcpy(theMem, mData, theNumBytes);
-		mData += theNumBytes;
+		memcpy(theMem, mData + mDataPos, theNumBytes);
+		mDataPos += theNumBytes;
 	}
 	else if (!mFile || fread(theMem, sizeof(char), theNumBytes, mFile) != theNumBytes)
 	{
@@ -83,9 +88,8 @@ void DataReader::ReadBytes(void* theMem, unsigned long theNumBytes)
 
 void DataReader::Rewind(unsigned long theNumBytes)
 {
-	theNumBytes = pvz_min(theNumBytes, mDataPos);
+	theNumBytes = (std::min)(theNumBytes, mDataPos);
 	mDataPos -= theNumBytes;
-	mData -= theNumBytes;
 }
 
 unsigned short DataReader::ReadShort()
@@ -97,7 +101,7 @@ unsigned short DataReader::ReadShort()
 
 unsigned long DataReader::ReadLong()
 {
-	unsigned int aLong;
+	std::uint32_t aLong;
 	ReadBytes(&aLong, sizeof(aLong));
 	return aLong;
 }
@@ -130,11 +134,11 @@ double DataReader::ReadDouble()
 	return aDouble;
 }
 
-void DataReader::ReadString(SexyString& theStr)
+void DataReader::ReadString(SexierString& theStr)
 {
 	unsigned int aStrLen = ReadShort();
 	theStr.resize(aStrLen);
-	ReadBytes((void*)theStr.c_str(), aStrLen);
+	ReadBytes(theStr.data(), aStrLen);
 }
 
                                                                                                     
@@ -191,253 +195,337 @@ void DataSync::SyncBytes(void* theData, unsigned long theDataLen)
 void DataSync::SyncLong(unsigned long& theNum)
 {
 	if (mReader)
-	{
-		theNum = mReader->ReadLong();
-	}
+		theNum = static_cast<unsigned long>(static_cast<std::uint32_t>(mReader->ReadLong()));
 	else
-	{
-		mWriter->WriteLong(theNum);
-	}
+		mWriter->WriteLong(static_cast<std::uint32_t>(theNum));
 }
 
 void DataSync::SyncLong(char& theNum)
 {
-	SyncLong((unsigned long&)theNum);
+	if (mReader)
+		theNum = static_cast<char>(static_cast<std::uint32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::uint32_t>(theNum));
 }
 
 void DataSync::SyncLong(short& theNum)
 {
-	SyncLong((unsigned long&)theNum);
+	if (mReader)
+		theNum = static_cast<short>(static_cast<std::uint32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::uint32_t>(theNum));
 }
 
 void DataSync::SyncLong(long& theNum)
 {
-	SyncLong((unsigned long&)theNum);
+	if (mReader)
+		theNum = static_cast<long>(static_cast<std::uint32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::uint32_t>(theNum));
 }
 
 void DataSync::SyncLong(unsigned char& theNum)
 {
-	SyncLong((unsigned long&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned char>(static_cast<std::uint32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::uint32_t>(theNum));
 }
 
 void DataSync::SyncLong(unsigned short& theNum)
 {
-	SyncLong((unsigned long&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned short>(static_cast<std::uint32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::uint32_t>(theNum));
 }
 
 void DataSync::SyncLong(int& theNum)
 {
-	SyncLong((unsigned long&)theNum);
+	if (mReader)
+		theNum = static_cast<int>(static_cast<std::uint32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::uint32_t>(theNum));
 }
 
 void DataSync::SyncSLong(long& theNum)
 {
 	if (mReader)
-	{
-		theNum = (long)mReader->ReadLong();
-	}
+		theNum = static_cast<long>(static_cast<std::int32_t>(mReader->ReadLong()));
 	else
-	{
-		mWriter->WriteLong((unsigned long)theNum);
-	}
+		mWriter->WriteLong(static_cast<std::int32_t>(theNum));
 }
 
 void DataSync::SyncSLong(char& theNum)
 {
-	SyncSLong((long&)theNum);
+	if (mReader)
+		theNum = static_cast<char>(static_cast<std::int32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::int32_t>(theNum));
 }
 
 void DataSync::SyncSLong(short& theNum)
 {
-	SyncSLong((long&)theNum);
+	if (mReader)
+		theNum = static_cast<short>(static_cast<std::int32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::int32_t>(theNum));
 }
 
 void DataSync::SyncSLong(int& theNum)
 {
-	SyncSLong((long&)theNum);
+	if (mReader)
+		theNum = static_cast<int>(static_cast<std::int32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::int32_t>(theNum));
 }
 
 void DataSync::SyncSLong(unsigned char& theNum)
 {
-	SyncSLong((long&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned char>(static_cast<std::int32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::int32_t>(theNum));
 }
 
 void DataSync::SyncSLong(unsigned short& theNum)
 {
-	SyncSLong((long&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned short>(static_cast<std::int32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::int32_t>(theNum));
 }
 
 void DataSync::SyncSLong(unsigned long& theNum)
 {
-	SyncSLong((long&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned long>(static_cast<std::int32_t>(mReader->ReadLong()));
+	else
+		mWriter->WriteLong(static_cast<std::int32_t>(theNum));
 }
 
 void DataSync::SyncShort(unsigned short& theNum)
 {
 	if (mReader)
-	{
-		theNum = mReader->ReadShort();
-	}
+		theNum = static_cast<unsigned short>(static_cast<std::uint16_t>(mReader->ReadShort()));
 	else
-	{
-		mWriter->WriteShort(theNum);
-	}
+		mWriter->WriteShort(static_cast<std::uint16_t>(theNum));
 }
 
 void DataSync::SyncShort(char& theNum)
 {
-	SyncShort((unsigned short&)theNum);
+	if (mReader)
+		theNum = static_cast<char>(static_cast<std::uint16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::uint16_t>(theNum));
 }
 
 void DataSync::SyncShort(short& theNum)
 {
-	SyncShort((unsigned short&)theNum);
+	if (mReader)
+		theNum = static_cast<short>(static_cast<std::uint16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::uint16_t>(theNum));
 }
 
 void DataSync::SyncShort(long& theNum)
 {
-	SyncShort((unsigned short&)theNum);
+	if (mReader)
+		theNum = static_cast<long>(static_cast<std::uint16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::uint16_t>(theNum));
 }
 
 void DataSync::SyncShort(unsigned char& theNum)
 {
-	SyncShort((unsigned short&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned char>(static_cast<std::uint16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::uint16_t>(theNum));
 }
 
 void DataSync::SyncShort(unsigned long& theNum)
 {
-	SyncShort((unsigned short&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned long>(static_cast<std::uint16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::uint16_t>(theNum));
 }
 
 void DataSync::SyncShort(int& theNum)
 {
-	SyncShort((unsigned short&)theNum);
+	if (mReader)
+		theNum = static_cast<int>(static_cast<std::uint16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::uint16_t>(theNum));
 }
 
 void DataSync::SyncSShort(short& theNum)
 {
 	if (mReader)
-	{
-		theNum = (short)mReader->ReadShort();
-	}
+		theNum = static_cast<short>(static_cast<std::int16_t>(mReader->ReadShort()));
 	else
-	{
-		mWriter->WriteShort((unsigned short)theNum);
-	}
+		mWriter->WriteShort(static_cast<std::int16_t>(theNum));
 }
 
 void DataSync::SyncSShort(char& theNum)
 {
-	SyncSShort((short&)theNum);
+	if (mReader)
+		theNum = static_cast<char>(static_cast<std::int16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::int16_t>(theNum));
 }
 
 void DataSync::SyncSShort(long& theNum)
 {
-	SyncSShort((short&)theNum);
+	if (mReader)
+		theNum = static_cast<long>(static_cast<std::int16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::int16_t>(theNum));
 }
 
 void DataSync::SyncSShort(unsigned char& theNum)
 {
-	SyncSShort((short&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned char>(static_cast<std::int16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::int16_t>(theNum));
 }
 
 void DataSync::SyncSShort(unsigned short& theNum)
 {
-	SyncSShort((short&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned short>(static_cast<std::int16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::int16_t>(theNum));
 }
 
 void DataSync::SyncSShort(unsigned long& theNum)
 {
-	SyncSShort((short&)theNum);
+	if (mReader)
+		theNum = static_cast<unsigned long>(static_cast<std::int16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::int16_t>(theNum));
 }
 
 void DataSync::SyncSShort(int& theNum)
 {
-	SyncSShort((short&)theNum);
+	if (mReader)
+		theNum = static_cast<int>(static_cast<std::int16_t>(mReader->ReadShort()));
+	else
+		mWriter->WriteShort(static_cast<std::int16_t>(theNum));
 }
 
 void DataSync::SyncByte(unsigned char& theChar)
 {
 	if (mReader)
-	{
-		theChar = mReader->ReadByte();
-	}
+		theChar = static_cast<unsigned char>(static_cast<std::uint8_t>(mReader->ReadByte()));
 	else
-	{
-		mWriter->WriteByte(theChar);
-	}
+		mWriter->WriteByte(static_cast<std::uint8_t>(theChar));
 }
 
 void DataSync::SyncByte(char& theChar)
 {
-	SyncByte((unsigned char&)theChar);
+	if (mReader)
+		theChar = static_cast<char>(static_cast<std::uint8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::uint8_t>(theChar));
 }
 
 void DataSync::SyncByte(short& theChar)
 {
-	SyncByte((unsigned char&)theChar);
+	if (mReader)
+		theChar = static_cast<short>(static_cast<std::uint8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::uint8_t>(theChar));
 }
 
 void DataSync::SyncByte(long& theChar)
 {
-	SyncByte((unsigned char&)theChar);
+	if (mReader)
+		theChar = static_cast<long>(static_cast<std::uint8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::uint8_t>(theChar));
 }
 
 void DataSync::SyncByte(unsigned short& theChar)
 {
-	SyncByte((unsigned char&)theChar);
+	if (mReader)
+		theChar = static_cast<unsigned short>(static_cast<std::uint8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::uint8_t>(theChar));
 }
 
 void DataSync::SyncByte(unsigned long& theChar)
 {
-	SyncByte((unsigned char&)theChar);
+	if (mReader)
+		theChar = static_cast<unsigned long>(static_cast<std::uint8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::uint8_t>(theChar));
 }
 
 void DataSync::SyncByte(int& theChar)
 {
-	SyncByte((unsigned char&)theChar);
+	if (mReader)
+		theChar = static_cast<int>(static_cast<std::uint8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::uint8_t>(theChar));
 }
 
 void DataSync::SyncSByte(char& theChar)
 {
 	if (mReader)
-	{
-		theChar = (char)mReader->ReadByte();
-	}
+		theChar = static_cast<char>(static_cast<std::int8_t>(mReader->ReadByte()));
 	else
-	{
-		mWriter->WriteByte((unsigned char)theChar);
-	}
+		mWriter->WriteByte(static_cast<std::int8_t>(theChar));
 }
 
 void DataSync::SyncSByte(short& theChar)
 {
-	SyncByte((char&)theChar);
+	if (mReader)
+		theChar = static_cast<short>(static_cast<std::int8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::int8_t>(theChar));
 }
 
 void DataSync::SyncSByte(long& theChar)
 {
-	SyncByte((char&)theChar);
+	if (mReader)
+		theChar = static_cast<long>(static_cast<std::int8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::int8_t>(theChar));
 }
 
 void DataSync::SyncSByte(unsigned char& theChar)
 {
-	SyncByte((char&)theChar);
+	if (mReader)
+		theChar = static_cast<unsigned char>(static_cast<std::int8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::int8_t>(theChar));
 }
 
 void DataSync::SyncSByte(unsigned short& theChar)
 {
-	SyncByte((char&)theChar);
+	if (mReader)
+		theChar = static_cast<unsigned short>(static_cast<std::int8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::int8_t>(theChar));
 }
 
 void DataSync::SyncSByte(unsigned long& theChar)
 {
-	SyncByte((char&)theChar);
+	if (mReader)
+		theChar = static_cast<unsigned long>(static_cast<std::int8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::int8_t>(theChar));
 }
 
 void DataSync::SyncSByte(int& theChar)
 {
-	SyncByte((char&)theChar);
+	if (mReader)
+		theChar = static_cast<int>(static_cast<std::int8_t>(mReader->ReadByte()));
+	else
+		mWriter->WriteByte(static_cast<std::int8_t>(theChar));
 }
 
 void DataSync::SyncBool(bool& theBool)
@@ -476,7 +564,7 @@ void DataSync::SyncDouble(double& theDouble)
 	}
 }
 
-void DataSync::SyncString(SexyString& theStr)
+void DataSync::SyncString(SexierString& theStr)
 {
 	if (mReader)
 	{
@@ -591,7 +679,8 @@ void DataWriter::WriteLong(unsigned long theLong)
 	   
 	                                                                               
 	   
-	WriteBytes(&theLong, sizeof(unsigned long));
+	const std::uint32_t wire = static_cast<std::uint32_t>(theLong);
+	WriteBytes(&wire, sizeof(wire));
 }
 
           
@@ -631,9 +720,28 @@ void DataWriter::WriteDouble(double theDouble)
 }
 
           
-void DataWriter::WriteString(const SexyString& theStr)
+void DataWriter::WriteString(const SexierString& theStr)
 {
 	unsigned short aStrLen = (unsigned short)theStr.length();
 	WriteShort(aStrLen);
 	WriteBytes(theStr.c_str(), (unsigned long)aStrLen);
+}
+
+namespace {
+void PatchData(char* data, unsigned long length, unsigned long pos, std::uint32_t value, unsigned width)
+{
+    if (!data || pos > length || width > length - pos) throw std::out_of_range("DataWriter patch");
+    for (unsigned i = 0; i < width; ++i) data[pos+i] = static_cast<char>(value >> (8*i));
+}
+}
+void DataWriter::SetLong(unsigned long pos, unsigned long value) { PatchData(mData, mDataLen, pos, value, 4); }
+void DataWriter::SetShort(unsigned int pos, unsigned long value) { PatchData(mData, mDataLen, pos, value, 2); }
+void DataWriter::SetByte(unsigned int pos, unsigned long value) { PatchData(mData, mDataLen, pos, value, 1); }
+bool DataWriter::WriteToFile(const std::string& name)
+{
+    if (!mData) return false;
+    FILE* out = fopen(name.c_str(), "wb");
+    if (!out) return false;
+    const bool written = fwrite(mData, 1, mDataLen, out) == mDataLen;
+    return fclose(out) == 0 && written;
 }

@@ -1,20 +1,20 @@
 #ifndef __NEWOPTIONSDIALOG_H__
 #define __NEWOPTIONSDIALOG_H__
 
-#include "../../SexyAppFramework/Dialog.h"
-#include "../../SexyAppFramework/SliderListener.h"
-#include "../../SexyAppFramework/CheckboxListener.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../../SexierAppFramework/SliderListener.h"
+#include "../../SexierAppFramework/CheckboxListener.h"
 
 class LawnApp;
 class LawnStoneButton;
 class NewLawnButton;
-namespace Sexy
+namespace Sexier
 {
 	class Slider;
 	class Checkbox;
 };
 
-class NewOptionsDialog : public Sexy::Dialog, public Sexy::SliderListener, public Sexy::CheckboxListener
+class NewOptionsDialog : public Sexier::Dialog, public Sexier::SliderListener, public Sexier::CheckboxListener
 {
 protected:
 	enum
@@ -34,22 +34,26 @@ protected:
         NewOptionsDialog_WindowSize,
         NewOptionsDialog_FpsLimit,
         NewOptionsDialog_Sharpness,
-        NewOptionsDialog_ScriptableCredits
+        NewOptionsDialog_ScriptableCredits,
+        NewOptionsDialog_WindowSizePrevious,
+        NewOptionsDialog_ReportBug
 #endif
 	};
 
 public:
 	#ifdef OPENFL_HOST
-    LawnStoneButton* mWindowSizeButton;
+    LawnStoneButton* mWindowSizePreviousButton;
+    LawnStoneButton* mWindowSizeNextButton;
     LawnStoneButton* mFpsLimitButton;
-    Sexy::Slider* mSharpnessSlider;
+    Sexier::Slider* mSharpnessSlider;
     LawnStoneButton* mScriptableCreditsButton;
+    LawnStoneButton* mReportBugButton;
 #endif
 	LawnApp*				mApp;								        
-	Sexy::Slider*			mMusicVolumeSlider;					        
-	Sexy::Slider*			mSfxVolumeSlider;					        
-	Sexy::Checkbox*			mFullscreenCheckbox;				        
-	Sexy::Checkbox*			mHardwareAccelerationCheckbox;		        
+	Sexier::Slider*			mMusicVolumeSlider;					        
+	Sexier::Slider*			mSfxVolumeSlider;					        
+	Sexier::Checkbox*			mFullscreenCheckbox;				        
+	Sexier::Checkbox*			mHardwareAccelerationCheckbox;		        
 	LawnStoneButton*		mAlmanacButton;						        
 	LawnStoneButton*		mBackToMainButton;					        
 	LawnStoneButton*		mRestartButton;						        
@@ -64,15 +68,15 @@ public:
 	~NewOptionsDialog();
 
 	int						GetPreferredHeight(int theWidth);
-	void					AddedToManager(Sexy::WidgetManager* theWidgetManager);
-	void					RemovedFromManager(Sexy::WidgetManager* theWidgetManager);
+	void					AddedToManager(Sexier::WidgetManager* theWidgetManager);
+	void					RemovedFromManager(Sexier::WidgetManager* theWidgetManager);
 	void					Resize(int theX, int theY, int theWidth, int theHeight);
-	void					Draw(Sexy::Graphics* g);
+	void					Draw(Sexier::Graphics* g);
 	void					SliderVal(int theId, double theVal);
 	void					CheckboxChecked(int theId, bool checked);
 	void					ButtonPress(int theId);
 	void					ButtonDepress(int theId);
-	void					KeyDown(Sexy::KeyCode theKey);
+	void					KeyDown(Sexier::KeyCode theKey);
 };
 
 #endif

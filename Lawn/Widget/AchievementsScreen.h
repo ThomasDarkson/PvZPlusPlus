@@ -3,12 +3,12 @@
                           
 
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Widget.h"
+#include "../../SexierAppFramework/Widget.h"
 #include "../../GameConstants.h"
 
 class LawnApp;
 
-using namespace Sexy;
+using namespace Sexier;
 
 enum AchievementId {
 	HomeSecurity,
@@ -48,8 +48,8 @@ enum AchievementId {
 
 class AchievementItem {
 public:
-	SexyString name;
-	SexyString description;
+	SexierString name;
+	SexierString description;
 };
 
 extern AchievementItem gAchievementList[MAX_ACHIEVEMENTS];
@@ -67,6 +67,10 @@ public:
 #ifdef OPENFL_HOST
     unsigned long mPekingStart = 0;
     bool mPekingTiming = false;
+    bool mAchievementHold = false;
+    bool mAchievementHoldDone = false;
+    DWORD mAchievementHoldStart = 0;
+    int mAchievementHoldIndex = -1;
 #endif
 
 	AchievementsWidget(LawnApp* theApp);

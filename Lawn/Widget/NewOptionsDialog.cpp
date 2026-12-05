@@ -8,38 +8,49 @@
 #include "../../Resources.h"
 #include "NewOptionsDialog.h"
 #include "../../ConstEnums.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../SexyAppFramework/Slider.h"
-#include "../../SexyAppFramework/Checkbox.h"
-#include "../../SexyAppFramework/Font.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../SexierAppFramework/Slider.h"
+#include "../../SexierAppFramework/Checkbox.h"
+#include "../../SexierAppFramework/Font.h"
+#include "../../SexierAppFramework/DDInterface.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 #ifdef OPENFL_HOST
 #include "LawnDialog.h"
+#include "../../openfl/jit/resolution-options.hpp"
+#ifdef _WIN32
 #include <shellapi.h>
+#else
+#include <SDL3/SDL.h>
+#endif
 #include <algorithm>
 
 namespace
 {
-    static SexyString CreditsVersion(const SexyString& version)
+    static SexierString CreditsVersion(const SexierString& version)
     {
         if (std::count(version.begin(), version.end(), _S('.')) == 3 &&
-            version.find_first_not_of(_S("0123456789.")) == SexyString::npos)
+            version.find_first_not_of(_S("0123456789.")) == SexierString::npos)
             return version.substr(0, version.rfind(_S('.')));
         return version;
     }
 
     const struct CreditsEntry
     {
-        const SexyChar* prefix;
-        const SexyChar* name;
+        const SexierChar* prefix;
+        const SexierChar* name;
         const char* url;
     } creditsEntries[] = {
         {_S("Made by "), _S("Thomas Darkson"), "https://thomasdarkson.com"},
         {_S("stabledecompile by "), _S("InLiothixi"), "https://github.com/InLiothixi"},
         {_S("Plants vs. Zombies by "), _S("PopCap Games"), "https://www.ea.com/ea-studios/popcap"},
+    };
+
+    const CreditsEntry bugEntries[] = {
+        {_S("Option 1: Open an issue in the "), _S("repo"), "https://github.com/ThomasDarkson/PvZPlusPlus/"},
+        {_S("Option 2: Contact me directly on "), _S("Discord"), "https://discord.com/users/162858970141294592"},
     };
 
     class ScriptableCreditsDialog final : public LawnDialog
@@ -48,6 +59,9 @@ namespace
         static constexpr int CreditLineSpacing = 24;
         static constexpr int ContentShiftLeft = 8;
         int mPressedLink = -1;
+        const bool mReportBug;
+        const CreditsEntry* Entries() const { return mReportBug ? bugEntries : creditsEntries; }
+        int EntryCount() const { return mReportBug ? LENGTH(bugEntries) : LENGTH(creditsEntries); }
 
         Rect LinkBounds(const CreditsEntry& entry, int baseline) const
         {
@@ -59,15 +73,15 @@ namespace
 
         int LinkAt(int x, int y) const
         {
-            for (int i = 0; i < LENGTH(creditsEntries); ++i)
-                if (LinkBounds(creditsEntries[i], FirstCreditBaseline + i * CreditLineSpacing).Contains(x, y)) return i;
+            for (int i = 0; i < EntryCount(); ++i)
+                if (LinkBounds(Entries()[i], FirstCreditBaseline + i * CreditLineSpacing).Contains(x, y)) return i;
             return -1;
         }
 
     public:
-        explicit ScriptableCreditsDialog(LawnApp* app)
-            : LawnDialog(app, Dialogs::DIALOG_SCRIPTABLE_CREDITS, true,
-                _S(""), _S(""), _S("[DIALOG_BUTTON_OK]"), BUTTONS_FOOTER)
+        explicit ScriptableCreditsDialog(LawnApp* app, bool reportBug = false)
+            : LawnDialog(app, reportBug ? Dialogs::DIALOG_REPORT_BUG : Dialogs::DIALOG_SCRIPTABLE_CREDITS, true,
+                _S(""), _S(""), _S("[DIALOG_BUTTON_OK]"), BUTTONS_FOOTER), mReportBug(reportBug)
         {
         }
 
@@ -81,12 +95,12 @@ namespace
         void Draw(Graphics* g) override
         {
             LawnDialog::Draw(g);
-            TodDrawString(g, _S("Plants vs Zombies++ ") + CreditsVersion(mApp->mProductVersion), mWidth / 2 - ContentShiftLeft - 6, 112,
+            TodDrawString(g, mReportBug ? _S("Report a bug") : _S("Plants vs. Zombies Plus Plus ") + CreditsVersion(mApp->mProductVersion), mWidth / 2 - ContentShiftLeft - 6, 112,
                 mHeaderFont, mColors[Dialog::COLOR_HEADER], DS_ALIGN_CENTER);
             g->SetFont(mLinesFont);
-            for (int i = 0; i < LENGTH(creditsEntries); ++i)
+            for (int i = 0; i < EntryCount(); ++i)
             {
-                const auto& entry = creditsEntries[i];
+                const auto& entry = Entries()[i];
                 const int baseline = FirstCreditBaseline + i * CreditLineSpacing;
                 const Rect link = LinkBounds(entry, baseline);
                 g->SetColor(mColors[Dialog::COLOR_LINES]);
@@ -94,6 +108,11 @@ namespace
                 g->SetColor(Color(160, 220, 255));
                 g->DrawString(entry.name, link.mX, baseline);
                 g->DrawLine(link.mX, baseline + 2, link.mX + link.mWidth - 1, baseline + 2);
+            }
+            if (mReportBug)
+            {
+                TodDrawString(g, _S("Please state your OS and PvZ Plus Plus version"), mWidth / 2 - ContentShiftLeft, 194,
+                    mLinesFont, mColors[Dialog::COLOR_LINES], DS_ALIGN_CENTER);
             }
         }
 
@@ -130,12 +149,19 @@ namespace
             const int pressed = mPressedLink;
             mPressedLink = -1;
             if (link >= 0 && link == pressed)
-                ShellExecuteA(nullptr, "open", creditsEntries[link].url, nullptr, nullptr, SW_SHOWNORMAL);
+            {
+#ifdef _WIN32
+                ShellExecuteA(nullptr, "open", Entries()[link].url, nullptr, nullptr, SW_SHOWNORMAL);
+#else
+                SDL_OpenURL(Entries()[link].url);
+#endif
+            }
         }
     };
 }
 
-static void DrawHostedOptionsButton(Graphics* g, LawnStoneButton* button, bool action = false)
+static void DrawHostedOptionsButton(Graphics* g, LawnStoneButton* button, bool action = false,
+    Font* actionFont = nullptr, Font* actionHoverFont = nullptr)
 {
     if (!button->mVisible) return;
     Graphics control(*g);
@@ -155,7 +181,10 @@ static void DrawHostedOptionsButton(Graphics* g, LawnStoneButton* button, bool a
     part(right, x + w - cap, cap);
     Font* font = action ? (hovered ? FONT_DWARVENTODCRAFT18BRIGHTGREENINSET : FONT_DWARVENTODCRAFT18GREENINSET)
         : FONT_DWARVENTODCRAFT15;
+    if (action && actionFont) font = hovered && actionHoverFont ? actionHoverFont : actionFont;
     Color color = !action && hovered ? Color(132, 255, 0) : Color::White;
+    if (action && actionFont && font->StringWidth(button->mLabel) > w - 12)
+        font = hovered ? FONT_DWARVENTODCRAFT18BRIGHTGREENINSET : FONT_DWARVENTODCRAFT18GREENINSET;
     if (font->StringWidth(button->mLabel) > w - 12)
     {
         font = FONT_DWARVENTODCRAFT15;
@@ -165,6 +194,39 @@ static void DrawHostedOptionsButton(Graphics* g, LawnStoneButton* button, bool a
     TodDrawString(&control, button->mLabel, x + w / 2, y + (h - font->GetHeight()) / 2 + font->GetAscent(),
         font, color, DS_ALIGN_CENTER);
 }
+
+static void DrawHostedResolutionArrow(Graphics* g, LawnStoneButton* button, int direction)
+{
+    if (!button->mVisible) return;
+    DrawHostedOptionsButton(g, button);
+    Graphics arrow(*g);
+    const bool hovered = button->mIsOver && !button->mDisabled;
+    const int x = button->mX + button->mWidth / 2;
+    const int y = button->mY + button->mHeight / 2 + (button->mIsDown && hovered ? 1 : 0);
+    arrow.SetColor(hovered ? Color(132, 255, 0) : Color::White);
+    for (int offset = 0; offset < 2; ++offset)
+    {
+        arrow.DrawLine(x - 3 * direction + offset, y - 5, x + 3 * direction + offset, y);
+        arrow.DrawLine(x + 3 * direction + offset, y, x - 3 * direction + offset, y + 5);
+    }
+}
+
+static const int ReportBugWidth = 280;
+static const int ReportBugHeight = 52;
+static const int ReportBugMargin = 16;
+static const bool ReportBugBottom = true;
+
+static void PlaceReportBugButton(NewOptionsDialog* dialog)
+{
+    if (!dialog->mReportBugButton) return;
+    int screenHeight = 720;
+    if (dialog->mApp && dialog->mApp->mDDInterface && dialog->mApp->mDDInterface->mHeight > 0)
+        screenHeight = dialog->mApp->mDDInterface->mHeight;
+    const int screenX = ReportBugMargin;
+    const int screenY = ReportBugBottom ? screenHeight - ReportBugHeight - ReportBugMargin : ReportBugMargin;
+    dialog->mReportBugButton->Resize(screenX - dialog->mX, screenY - dialog->mY, ReportBugWidth, ReportBugHeight);
+}
+
 #endif
 
           
@@ -211,10 +273,10 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
     mSfxVolumeSlider->SetValue(theApp->GetSfxVolume() / 0.65);
 
 #ifdef OPENFL_HOST
-    const int widths[] = {1280, 1600, 1920, 2560, 3840, 7680}, heights[] = {720, 900, 1080, 1440, 2160, 4320};
-    const int size = pvz_window_size();
-    mWindowSizeButton = MakeButton(NewOptionsDialog_WindowSize, this, StrFormat("%d x %d", widths[size], heights[size]));
-    mWindowSizeButton->mBtnNoDraw = true;
+    mWindowSizePreviousButton = MakeButton(NewOptionsDialog_WindowSizePrevious, this, _S(""));
+    mWindowSizeNextButton = MakeButton(NewOptionsDialog_WindowSize, this, _S(""));
+    mWindowSizePreviousButton->mBtnNoDraw = true;
+    mWindowSizeNextButton->mBtnNoDraw = true;
     mFpsLimitButton = MakeButton(NewOptionsDialog_FpsLimit, this, StrFormat("%d FPS", pvz_fps_limit()));
     mFpsLimitButton->mBtnNoDraw = true;
     mSharpnessSlider = new Slider(IMAGE_OPTIONS_SLIDERSLOT, IMAGE_OPTIONS_SLIDERKNOB2, NewOptionsDialog_Sharpness, this);
@@ -222,6 +284,9 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
     mScriptableCreditsButton = MakeButton(NewOptionsDialog_ScriptableCredits, this, _S("Credits (PvZ++)"));
     mScriptableCreditsButton->mBtnNoDraw = true;
     mScriptableCreditsButton->SetVisible(mFromGameSelector);
+    mReportBugButton = MakeButton(NewOptionsDialog_ReportBug, this, _S("Report a bug"));
+    mReportBugButton->mBtnNoDraw = true;
+    mClip = false;
 #endif
     mFullscreenCheckbox = MakeNewCheckbox(NewOptionsDialog::NewOptionsDialog_Fullscreen, this, !theApp->mIsWindowed);
     mHardwareAccelerationCheckbox = MakeNewCheckbox(NewOptionsDialog::NewOptionsDialog_HardwareAcceleration, this, theApp->mEnableVsync);
@@ -282,10 +347,12 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
 NewOptionsDialog::~NewOptionsDialog()
 {
 #ifdef OPENFL_HOST
-    delete mWindowSizeButton;
+    delete mWindowSizePreviousButton;
+    delete mWindowSizeNextButton;
     delete mFpsLimitButton;
     delete mSharpnessSlider;
     delete mScriptableCreditsButton;
+    delete mReportBugButton;
 #endif
     delete mMusicVolumeSlider;
     delete mSfxVolumeSlider;
@@ -307,7 +374,7 @@ int NewOptionsDialog::GetPreferredHeight(int theWidth)
 }
 
           
-void NewOptionsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager)
+void NewOptionsDialog::AddedToManager(Sexier::WidgetManager* theWidgetManager)
 {
     Dialog::AddedToManager(theWidgetManager);
                                  
@@ -322,15 +389,17 @@ void NewOptionsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager)
     AddWidget(mFullscreenCheckbox);
     AddWidget(mBackToGameButton);
 #ifdef OPENFL_HOST
-    AddWidget(mWindowSizeButton);
+    AddWidget(mWindowSizePreviousButton);
+    AddWidget(mWindowSizeNextButton);
     AddWidget(mFpsLimitButton);
     AddWidget(mSharpnessSlider);
     AddWidget(mScriptableCreditsButton);
+    AddWidget(mReportBugButton);
 #endif
 }
 
           
-void NewOptionsDialog::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
+void NewOptionsDialog::RemovedFromManager(Sexier::WidgetManager* theWidgetManager)
 {
     Dialog::RemovedFromManager(theWidgetManager);
                                     
@@ -345,10 +414,12 @@ void NewOptionsDialog::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
     RemoveWidget(mFullscreenCheckbox);
     RemoveWidget(mBackToGameButton);
 #ifdef OPENFL_HOST
-    RemoveWidget(mWindowSizeButton);
+    RemoveWidget(mWindowSizePreviousButton);
+    RemoveWidget(mWindowSizeNextButton);
     RemoveWidget(mFpsLimitButton);
     RemoveWidget(mSharpnessSlider);
     RemoveWidget(mScriptableCreditsButton);
+    RemoveWidget(mReportBugButton);
 #endif
 }
 
@@ -388,16 +459,19 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
     }
 #ifdef OPENFL_HOST
     const int controlsOffsetY = mFromGameSelector ? 0 : -8;
-    mWindowSizeButton->Resize(215, 259 + controlsOffsetY, 114, 28);
+    mWindowSizePreviousButton->Resize(195, 259 + controlsOffsetY, 26, 28);
+    mWindowSizeNextButton->Resize(309, 259 + controlsOffsetY, 26, 28);
     mFpsLimitButton->Resize(215, 291 + controlsOffsetY, 114, 28);
-    mSharpnessSlider->Resize(215, 323 + controlsOffsetY, 114, 32);
+    mSharpnessSlider->Resize(215, 323 + controlsOffsetY, 114, mFromGameSelector ? 32 : 28);
     const int actionWidth = 170;
     const int actionX = (theWidth - actionWidth) / 2;
-    mAlmanacButton->Resize(actionX, 357 + controlsOffsetY, actionWidth, 34);
-    mRestartButton->Resize(actionX, 394 + controlsOffsetY, actionWidth, 34);
-    mBackToMainButton->Resize(actionX, (mFromGameSelector ? 357 : 431) + controlsOffsetY, actionWidth, 34);
+    const int actionHeight = mFromGameSelector ? 34 : 30;
+    mAlmanacButton->Resize(actionX, mFromGameSelector ? 357 : 345, actionWidth, actionHeight);
+    mRestartButton->Resize(actionX, mFromGameSelector ? 394 : 378, actionWidth, actionHeight);
+    mBackToMainButton->Resize(actionX, mFromGameSelector ? 357 : 411, actionWidth, actionHeight);
     const int creditsY = mBackToMainButton->mVisible ? 394 : 357;
     mScriptableCreditsButton->Resize(actionX, creditsY, actionWidth, 28);
+    PlaceReportBugButton(this);
     mAlmanacButton->mBtnNoDraw = true;
     mRestartButton->mBtnNoDraw = true;
     mBackToMainButton->mBtnNoDraw = true;
@@ -407,7 +481,7 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 }
 
           
-void NewOptionsDialog::Draw(Sexy::Graphics* g)
+void NewOptionsDialog::Draw(Sexier::Graphics* g)
 {
 #ifdef OPENFL_HOST
     g->DrawImage(IMAGE_OPTIONS_MENUBACK, Rect(0, 0, mWidth, mHeight), Rect(0, 0, IMAGE_OPTIONS_MENUBACK->GetWidth(), IMAGE_OPTIONS_MENUBACK->GetHeight()));
@@ -416,12 +490,26 @@ void NewOptionsDialog::Draw(Sexy::Graphics* g)
 #endif
 
 #ifdef OPENFL_HOST
-    DrawHostedOptionsButton(g, mWindowSizeButton);
+    DrawHostedResolutionArrow(g, mWindowSizePreviousButton, -1);
+    DrawHostedResolutionArrow(g, mWindowSizeNextButton, 1);
+    const int index = pvz_window_size();
+    const int width = HostedResolution::Widths[HostedResolution::Valid(index, HostedResolution::PlatformCount) ? index : 0];
+    const SexierString resolution = StrFormat("%d x %d", width, HostedResolution::Height(width));
+    Font* resolutionFont = FONT_DWARVENTODCRAFT15;
+    const int labelWidth = mWindowSizeNextButton->mX - (mWindowSizePreviousButton->mX + mWindowSizePreviousButton->mWidth);
+    if (resolutionFont->StringWidth(resolution) > labelWidth - 18) resolutionFont = FONT_DWARVENTODCRAFT12;
+    const int resolutionShift = std::min(6, std::max(0, (labelWidth - resolutionFont->StringWidth(resolution)) / 2 - 2));
+    TodDrawString(g, resolution, mWindowSizeNextButton->mX - labelWidth / 2 - resolutionShift,
+        mWindowSizePreviousButton->mY + (28 - resolutionFont->GetHeight()) / 2 + resolutionFont->GetAscent(),
+        resolutionFont, Color::White, DS_ALIGN_CENTER);
     DrawHostedOptionsButton(g, mFpsLimitButton);
     DrawHostedOptionsButton(g, mAlmanacButton, true);
     DrawHostedOptionsButton(g, mRestartButton, true);
     DrawHostedOptionsButton(g, mBackToMainButton, true);
     DrawHostedOptionsButton(g, mScriptableCreditsButton, true);
+    PlaceReportBugButton(this);
+    DrawHostedOptionsButton(g, mReportBugButton, true,
+        FONT_DWARVENTODCRAFT36GREENINSET, FONT_DWARVENTODCRAFT36BRIGHTGREENINSET);
 #endif
     int aMusicOffset = 0;
     int aSfxOffset = 0;
@@ -434,7 +522,7 @@ void NewOptionsDialog::Draw(Sexy::Graphics* g)
         a3DAccelOffset = 15;
         aFullScreenOffset = 20;
     }
-    Sexy::Color aTextColor(107, 109, 145);
+    Sexier::Color aTextColor(107, 109, 145);
 
                             
      
@@ -450,7 +538,7 @@ void NewOptionsDialog::Draw(Sexy::Graphics* g)
         TodDrawString(g, TodStringTranslate(_S("[MUSIC_LABEL]")), 186, 140 + aMusicOffset, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
         TodDrawString(g, TodStringTranslate(_S("[SOUND_LABEL]")), 186, 167 + aSfxOffset, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
 #ifdef OPENFL_HOST
-        TodDrawString(g, _S("Window size"), 202, mWindowSizeButton->mY + 22, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
+        TodDrawString(g, _S("Resolution"), 187, mWindowSizePreviousButton->mY + 22, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
         TodDrawString(g, _S("FPS limit"), 202, mFpsLimitButton->mY + 22, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
         TodDrawString(g, StrFormat("Sharpness %d%%", pvz_sharpness()), 202, mSharpnessSlider->mY + 21, FONT_DWARVENTODCRAFT15, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
 #endif
@@ -555,7 +643,7 @@ void NewOptionsDialog::CheckboxChecked(int theId, bool checked)
 }
 
           
-void NewOptionsDialog::KeyDown(Sexy::KeyCode theKey)
+void NewOptionsDialog::KeyDown(Sexier::KeyCode theKey)
 {
     if (mApp->mBoard)
     {
@@ -582,6 +670,14 @@ void NewOptionsDialog::ButtonPress(int theId)
 void NewOptionsDialog::ButtonDepress(int theId)
 {
 #ifdef OPENFL_HOST
+    if (theId == NewOptionsDialog_ReportBug)
+    {
+        auto* report = new ScriptableCreditsDialog(mApp, true);
+        mApp->CenterDialog(report, 630, 310);
+        mApp->AddDialog(report);
+        mWidgetManager->SetFocus(report);
+        return;
+    }
     if (theId == NewOptionsDialog_ScriptableCredits && mFromGameSelector)
     {
         auto* credits = new ScriptableCreditsDialog(mApp);
@@ -597,14 +693,9 @@ void NewOptionsDialog::ButtonDepress(int theId)
         MarkDirty();
         return;
     }
-    if (theId == NewOptionsDialog_WindowSize)
+    if (theId == NewOptionsDialog_WindowSize || theId == NewOptionsDialog_WindowSizePrevious)
     {
-        pvz_host_cycle_window_size();
-        pvz_host_set_fullscreen(false);
-        mFullscreenCheckbox->SetChecked(false, false);
-        const int widths[] = {1280, 1600, 1920, 2560, 3840, 7680}, heights[] = {720, 900, 1080, 1440, 2160, 4320};
-        const int size = pvz_window_size();
-        mWindowSizeButton->SetLabel(StrFormat("%d x %d", widths[size], heights[size]));
+        pvz_host_step_window_size(theId == NewOptionsDialog_WindowSizePrevious ? -1 : 1);
         MarkDirty();
         return;
     }
@@ -650,8 +741,8 @@ void NewOptionsDialog::ButtonDepress(int theId)
     {
         if (mApp->mBoard)
         {
-            SexyString aDialogTitle;
-            SexyString aDialogMessage;
+            SexierString aDialogTitle;
+            SexierString aDialogMessage;
             if (mApp->IsPuzzleMode())
             {
                 aDialogTitle = _S("[RESTART_PUZZLE_HEADER]");

@@ -2,13 +2,13 @@
 #define __LANGUAGESCREEN_H__
 
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Widget.h"
-#include "../../SexyAppFramework/ButtonListener.h"
+#include "../../SexierAppFramework/Widget.h"
+#include "../../SexierAppFramework/ButtonListener.h"
 #include "GameButton.h"
 
 class LawnApp;
 
-using namespace Sexy;
+using namespace Sexier;
 
 class LanguageWidget : public Widget, public ButtonListener
 {

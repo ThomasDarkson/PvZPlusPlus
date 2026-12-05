@@ -1,20 +1,20 @@
 #ifndef __MORESETTINGSDIALOG_H__
 #define __MORESETTINGSDIALOG_H__
 
-#include "../../SexyAppFramework/Dialog.h"
-#include "../../SexyAppFramework/ButtonListener.h"
-#include "../../SexyAppFramework/CheckboxListener.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../../SexierAppFramework/ButtonListener.h"
+#include "../../SexierAppFramework/CheckboxListener.h"
 #include "LawnDialog.h"
 
 class LawnApp;
 class LawnStoneButton;
-namespace Sexy
+namespace Sexier
 {
 	class Slider;
 	class Checkbox;
 };
 
-class MoreSettingsDialog : public LawnDialog, public Sexy::CheckboxListener 
+class MoreSettingsDialog : public LawnDialog, public Sexier::CheckboxListener 
 {
 private:
 	enum {
@@ -48,10 +48,10 @@ public:
 public:
 	MoreSettingsDialog(LawnApp* theApp);
 	~MoreSettingsDialog();
-	void				AddedToManager(Sexy::WidgetManager* theWidgetManager);
-	void				RemovedFromManager(Sexy::WidgetManager* theWidgetManager);
+	void				AddedToManager(Sexier::WidgetManager* theWidgetManager);
+	void				RemovedFromManager(Sexier::WidgetManager* theWidgetManager);
 	void				Resize(int theX, int theY, int theWidth, int theHeight);
-	void				Draw(Sexy::Graphics* g);
+	void				Draw(Sexier::Graphics* g);
 	void				CheckboxChecked(int theId, bool checked);
 	void				ButtonDepress(int theId);
 	void				ChangePage(MoreSettingsPages thePage);

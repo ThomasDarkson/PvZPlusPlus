@@ -1,13 +1,13 @@
 #include "../Resources.h"
 #include "ToolTipWidget.h"
 #include "../GameConstants.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../SexyAppFramework/Font.h"
-#include "../Sexy.TodLib/TodStringFile.h"
-#include "../SexyAppFramework/SysFont.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../SexierAppFramework/Font.h"
+#include "../Sexier.TodLib/TodStringFile.h"
+
 #include "../LawnApp.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 ToolTipWidget::ToolTipWidget()
 {
@@ -24,7 +24,7 @@ ToolTipWidget::ToolTipWidget()
 }
 
           
-void ToolTipWidget::GetLines(std::vector<SexyString>& theLines)
+void ToolTipWidget::GetLines(std::vector<SexierString>& theLines)
 {
 	int aLineWidth = 0;
 	unsigned int aIndexStart = 0;
@@ -45,7 +45,7 @@ void ToolTipWidget::GetLines(std::vector<SexyString>& theLines)
 		}
 		else
 		{
-			SexyString aLine = mLabel.substr(aIndexStart, aIndexInLine - aIndexStart);
+			SexierString aLine = mLabel.substr(aIndexStart, aIndexInLine - aIndexStart);
 			aLineWidth = 0;
 			theLines.push_back(aLine);
 
@@ -66,7 +66,7 @@ void ToolTipWidget::GetLines(std::vector<SexyString>& theLines)
           
 void ToolTipWidget::CalculateSize()
 {
-	std::vector<SexyString> aLines;
+	std::vector<SexierString> aLines;
 
 	int aTitleWidth = FONT_TINYBOLD->StringWidth(mTitle);
 	int aWarningWidth = FONT_PICO129->StringWidth(mWarningText);
@@ -97,21 +97,21 @@ void ToolTipWidget::CalculateSize()
 }
 
           
-void ToolTipWidget::SetLabel(const SexyString& theLabel)
+void ToolTipWidget::SetLabel(const SexierString& theLabel)
 {
 	mLabel = TodStringTranslate(theLabel);
 	CalculateSize();
 }
 
           
-void ToolTipWidget::SetTitle(const SexyString& theTitle)
+void ToolTipWidget::SetTitle(const SexierString& theTitle)
 {
 	mTitle = TodStringTranslate(theTitle);
 	CalculateSize();
 }
 
           
-void ToolTipWidget::SetWarningText(const SexyString& theWarningText)
+void ToolTipWidget::SetWarningText(const SexierString& theWarningText)
 {
 	mWarningText = TodStringTranslate(theWarningText);
 	CalculateSize();
@@ -182,13 +182,13 @@ void ToolTipWidget::Draw(Graphics* g)
 		aPosY += FONT_PICO129->GetAscent() + 2;
 	}
 
-	std::vector<SexyString> aLines;
+	std::vector<SexierString> aLines;
 	GetLines(aLines);
 
 	g->SetFont(FONT_PICO129);
 	for (int i = 0; i < aLines.size(); i++)
 	{
-		SexyString aLine = aLines[i];
+		SexierString aLine = aLines[i];
 		g->DrawString(aLine, aPosX + (mWidth - FONT_PICO129->StringWidth(aLine)) / 2, aPosY + FONT_PICO129->GetAscent());
 		aPosY += FONT_PICO129->GetAscent() + 2;
 	}

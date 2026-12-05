@@ -1,79 +1,87 @@
 [![](https://thomasdarkson.com/assets/stickers/sticker.png)](https://thomasdarkson.com)
 
-[<p align="center"><img src="https://thomasdarkson.com/pvzpp/shit_logo.png"></p>](https://thomasdarkson.com)
+[<p align="center"><img src="https://thomasdarkson.com/pvzplusplus/new_shit_logo.png"></p>](https://thomasdarkson.com)
 
 <p align="center"><img src="https://stats.thomasdarkson.com/?repo=ThomasDarkson/PvZPlusPlus"></p>
 
 ## Disclaimer
-PvZ++'s own code is licensed under the Apache 2.0 license. The license does not cover any game assets.
+PvZ Plus Plus's own code is licensed under the Apache 2.0 license. The license does not cover any game assets.
 
 **This is a fan project. It is not affiliated with or endorsed by PopCap Games or EA.**
 
-PvZ++ doesn't redistribute assets from the GOTY Edition. However, it **does include some assets from the console editions**, mainly from the PS3 version, plus the cage from the Nintendo DS version for Zombie Trap, and the zombie eating the Xbox 360 gamepad image for the VS Mode from the Xbox 360 version. These are needed for features like widescreen, VS Mode and Co-op. These assets belong to EA and PopCap Games. If you are a rights holder and want them removed, please [contact me](mailto:thomasdarkson786@gmail.com) and I'll take down the project and cease development.
+PvZ Plus Plus doesn't redistribute assets from the GOTY Edition. However, it **does include some assets from the console editions**, mainly from the PS3 version, plus the cage from the Nintendo DS version for Zombie Trap, and the zombie eating the Xbox 360 gamepad image for the VS Mode from the Xbox 360 version. These are needed for features like widescreen, VS Mode and Co-op. These assets belong to EA and PopCap Games. If you are a rights holder and want them removed, please [contact me](mailto:thomasdarkson0@gmail.com) and I'll take down the project and cease development.
 
----
+# Plants vs. Zombies Plus Plus
 
-Plants vs Zombies++ (PvZ++) is a fork of [stabledecompile](https://github.com/InLiothixi/stabledecompile), aimed to make modding Plants vs. Zombies easier with Just-in-Time compiling. Basically, you can edit the source code of the game without having to install any C++ building tools, the code is compiled when you start the game. The game also is not dependent on `.pak` files, so you can edit the assets without extracting and repacking .pak files.  
+Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/InLiothixi/stabledecompile), aimed to make modding Plants vs. Zombies easier with Just-in-Time compiling. Basically, you can edit the source code of the game without having to install any C++ building tools, the code is compiled when you start the game. The game also is not dependent on `.pak` files, so you can edit the assets without extracting and repacking .pak files.  
 
 > [!NOTE]
 > For both using and developing mods with this project, **you must own GOTY Edition from Steam**. Any other edition will not work, and the copy must be genuine.
 > The game asks for main.pak file from your own copy at start up for one time only to copy the GOTY assets.
 
 ## Requirements
-- Windows 10 x64 or Windows 11
-- Any GPU that supports DirectX 11
+- Windows 10 x64 or Windows 11 or Linux x64 **with glibc 2.27 or higher**
+- Any GPU that supports DirectX 11 (or OpenGL on Linux)
 - **Legal copy of [Plants vs. Zombies GOTY Edition](https://store.steampowered.com/app/3590/Plants_vs_Zombies_GOTY_Edition/) on Steam**
 
 ## Installation
 1. [Download](https://github.com/ThomasDarkson/PvZPlusPlus/releases/latest) the latest zip from Releases and unpack it anywhere.
-2. Run `PvZ++.exe`.
-3. When the game asks for `main.pak`, provide the file from your own copy of Plants vs. Zombies GOTY Edition. This only happens the first time.
+2. Run `PvZ++.exe` or (`PvZ++` on Linux).
+3. When prompted, select `main.pak` from your Steam GOTY installation.
+  - The `main.pak` is usually located at `C:\Program Files (x86)\Steam\steamapps\common\Plants Vs Zombies\main.pak` on Windows.
+  - The Linux directory can be one of these:
+    - `~/.steam/steam/steamapps/common/Plants Vs Zombies/main.pak`
+    - `~/.local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak`
+    - `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak`
 4. Wait for the game to compile, then play.
 
 ## New Features
 ### Easier Modding
-PvZ++ compiles the game's code when you run the executable, with what we call a JIT (Just-in-Time) compiler. If you are not a modder, this doesn't concern you at all and you can skip reading this part.
+PvZ Plus Plus compiles the game's code when you run the executable, with what we call a JIT (Just-in-Time) compiler. If you are not a modder, this doesn't concern you at all and you can skip reading this part.
 
-Since the code is compiled when the game boots, this means you can edit the source code to your heart's content and the game will run without recompiling the executable. It only rebuilds code. You don't even need to have any C++ compiling tools installed on your PC because the compiling tools are shipped with PvZ++. The game is written in C++ and PvZ++ compiles the C++ code in **C++23**, meaning you can use C++23's features if you are editing the source code.
+Since the code is compiled when the game boots, this means you can edit the source code to your heart's content and the game will run without recompiling the executable. It only rebuilds code. You don't even need to have any C++ compiling tools installed on your PC because the compiling tools are shipped with PvZ Plus Plus. The game is written in C++ and PvZ Plus Plus compiles the C++ code in **C++23**, meaning you can use C++23's features if you are editing the source code.
 
 The source code of the game is in `pvz-src/`.
 
-The original game's assets are in main.pak, which you need to extract and repack to make any changes to it. PvZ++ extracts the assets from the main.pak you provide from your legal copy, and you can edit the assets directly. 
+The original game's assets are in main.pak, which you need to extract and repack to make any changes to it. PvZ Plus Plus extracts the assets from the main.pak you provide from your legal copy, and you can edit the assets directly. 
 
 The extracted assets are in `game-data\imported-assets`.
 
 ### Full Widescreen Support
-stabledecompile has widescreen, but it is unfinished. PvZ++ has full widescreen support, for gameplay and all menus.
+stabledecompile has widescreen, but it is unfinished. PvZ Plus Plus has full widescreen support, for gameplay and all menus.
 
 <details>
   <summary><strong>Click to Show Images</strong></summary>
   <br>
   
-  ![](https://thomasdarkson.com/pvzpp/widescreen/1.png)
-  ![](https://thomasdarkson.com/pvzpp/widescreen/2.png)
+  ![](https://thomasdarkson.com/pvzplusplus/widescreen/1.png)
+  ![](https://thomasdarkson.com/pvzplusplus/widescreen/2.png)
 </details>
 
 ### VS and Co-op
-VS mode and Co-op are both fully implemented. One player must use a gamepad. The other uses the mouse. Xbox and PlayStation controllers are supported.
+The original VS and Co-op experiences are added from the console editions. One player uses the mouse and the other uses a keyboard.
 
 <details>
   <summary><strong>Click to Show Images (VS)</strong></summary>
   <br>
   
-  ![](https://thomasdarkson.com/pvzpp/vs/2.png)
-  ![](https://thomasdarkson.com/pvzpp/vs/3.png)
-  ![](https://thomasdarkson.com/pvzpp/vs/1.png)
+  ![](https://thomasdarkson.com/pvzplusplus/vs/2.png)
+  ![](https://thomasdarkson.com/pvzplusplus/vs/3.png)
+  ![](https://thomasdarkson.com/pvzplusplus/vs/1.png)
+  ![](https://thomasdarkson.com/pvzplusplus/vs/4.png)
 </details>
 
-<br>Co-op is extended to normal levels, so you can play either normal Co-op levels or the full adventure mode with a friend!
+Co-op is extended to normal levels, so you can play either normal Co-op levels or the full adventure mode with a friend!
+
+To join Adventure mode with player, while in game, press any button on a controller.
 
 <details>
   <summary><strong>Click to Show Images (Co-op)</strong></summary>
   <br>
   
-  ![](https://thomasdarkson.com/pvzpp/coop/1.png)
-  ![](https://thomasdarkson.com/pvzpp/coop/2.png)
-  ![](https://thomasdarkson.com/pvzpp/coop/3.png)
+  ![](https://thomasdarkson.com/pvzplusplus/coop/1.png)
+  ![](https://thomasdarkson.com/pvzplusplus/coop/2.png)
+  ![](https://thomasdarkson.com/pvzplusplus/coop/3.png)
 </details>
 
 ### Extra Mini-games
@@ -90,14 +98,14 @@ Zombie Trap existed in stabledecompile, but it was not functional. It is fully p
   <summary><strong>Click to Show Images</strong></summary>
   <br>
   
-  ![](https://thomasdarkson.com/pvzpp/minigames/heavy_weapon.png)
-  ![](https://thomasdarkson.com/pvzpp/minigames/trap.png)
+  ![](https://thomasdarkson.com/pvzplusplus/minigames/heavy_weapon.png)
+  ![](https://thomasdarkson.com/pvzplusplus/minigames/trap.png)
 </details>
 
 ### Full GOTY Support
 Full support for Zombatar and GOTY achievements.
 
-![](https://thomasdarkson.com/pvzpp/zombatar.png)
+![](https://thomasdarkson.com/pvzplusplus/zombatar.png)
 
 ### More Achievements
 50 achievements are added from console and mobile editions, 71 achievements in total.
@@ -111,30 +119,61 @@ Full support for Zombatar and GOTY achievements.
 | **Android, version 0.1.75** | 1 | Future Star |
 | **Endless Edition (China)** | 8 | Purple Card Master 1, Purple Card Master 2, Purple Card Master 3, Purple Card Master 4, Purple Card Master 5, Purple Card Master 6, Purple Card Master 7, Purple Card Master 8  |
 
+A reset feature for achievements is also added. By pressing and holding an achievement, you can reset it so you can unlock it again. Some achievements cannot be reset.
+
+<details>
+  <summary><strong>Click to Show Images</strong></summary>
+  <br>
+
+  ![](https://thomasdarkson.com/pvzplusplus/achievements/1.png)
+  ![](https://thomasdarkson.com/pvzplusplus/achievements/2.png)
+</details>
+
 ### Level Selector
 stabledecompile also has a level selector, but it is normally inaccessible and broken, with bugs overwriting your progress after you replay a level and conveyor belt levels not working, but all of those bugs have been fixed.
 
-![](https://thomasdarkson.com/pvzpp/level_selector.png)
+![](https://thomasdarkson.com/pvzplusplus/level_selector.png)
 
 ### More Graphic Options
-Original game rendered the game at 800x600. It is safe to say that this is pretty low by today's standards. PvZ++ renders the game at 1280x720 by default, and can render up to 8K. Available resolution options are 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 and 7680x4320. Note that the game is still using assets from the original GOTY edition, so the original low resolution artwork can limit sharpness.
+Original game rendered the game at 800x600. It is safe to say that this is pretty low by today's standards. PvZ Plus Plus renders the game at 1280x720 by default, and can render up to 8K. Available resolution options are 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 and 7680x4320. Note that the game is still using assets from the original GOTY edition, so the original low resolution artwork can limit sharpness.
 
-PvZ++ features an **FPS Limit** option that supports up to 360 FPS. The game's engine was updated to support high FPS numbers.
+PvZ Plus Plus features an **FPS Limit** option that supports up to 360 FPS. The game's engine was updated to support high FPS numbers.
 
-PvZ++ also features a **Sharpness** slider, which applies a sharpness filter over the whole game. 100% sharpness may make the edges harsh.
+PvZ Plus Plus also features a **Sharpness** slider, which applies a sharpness filter over the whole game. 100% sharpness may make the edges harsh.
 
-![](https://thomasdarkson.com/pvzpp/options.png)
+![](https://thomasdarkson.com/pvzplusplus/options.png)
+
+### Mystery Sprouts
+[Mystery Sprouts](https://plantsvszombies.wiki.gg/wiki/Mystery_Sprout) from the mobile versions are added to the game. Since the GOTY edition didn't have micro-transactions, their prices are reduced and the limit of one sprout per day is removed.
+
+You can't buy any Mystery Sprout if you don't have any space in your garden. You also can't buy a Gold Mystery Sprout if you have space but already have every unique Zen Garden plant.
+
+| Type | Cost | Reward |
+|---|---:|---|
+| Mystery Sprout | 2500$ | Gives you a random plant for your Zen Garden |
+| Bronze Mystery Sprout | 5000$ | Gives you a random plant for your Zen Garden, 25% chance it is a plant that you don't have in your garden |
+| Silver Mystery Sprout | 7500$ | Gives you a random plant for your Zen Garden, 25% chance it is a plant that you don't have in your garden |
+| Gold Mystery Sprout | 10000$ | Gives you a random plant for your Zen Garden, guaranteed to be a plant you don't have in your garden |
+
+![](https://thomasdarkson.com/pvzplusplus/zen_garden.png)
 
 ### Extended Almanac
 The Suburban Almanac now shows plants' and zombies' health, their special ability and their range.
 
-![](https://thomasdarkson.com/pvzpp/almanac/1.png)
-![](https://thomasdarkson.com/pvzpp/almanac/2.png)
+![](https://thomasdarkson.com/pvzplusplus/almanac/1.png)
+![](https://thomasdarkson.com/pvzplusplus/almanac/2.png)
 
 ## Compiling
-*This step is for compiling the PvZ++ project itself, you don't need to do this if you aim to mod Plants vs. Zombies.*
+*This step is for compiling the PvZ Plus Plus project itself, you don't need to do this if you aim to mod Plants vs. Zombies.*
 
-PvZ++ is built with Haxe, which is why you need it. [hxcpp_JIT](https://lib.haxe.org/p/hxcpp_JIT/) is the library that compiles the game's C++ code at runtime.
+PvZ Plus Plus is built with Haxe, which is why you need it. [hxcpp_JIT](https://lib.haxe.org/p/hxcpp_JIT/) is the library that compiles the game's C++ code at runtime.
+
+Clone [this repository](https://github.com/ThomasDarkson/PvZPlusPlus) with Git or GitHub Desktop and enter:
+```
+cd path/to/PvZ Plus Plus
+```
+
+### Windows
 
 Requirements:
 - Latest version of [Haxe](https://haxe.org/) and the libraries below
@@ -148,10 +187,10 @@ Requirements:
     - Windows 10 SDK (10.0.19041.0) (Available in Individual components)
 - Windows 10 (x64 only) or Windows 11
 
-### Setting up the Haxe libraries
+#### Setting up the Haxe libraries
 *You can skip this step if you know how to set up Haxelib and install the libraries, or if they are already installed.*
 
-After installing Haxe, run Command Prompt **as administrator** and enter this command to set up Haxelib. 
+After installing Haxe, run Command Prompt **as administrator** and enter this command to set up Haxelib.
 
 `haxelib setup`
 
@@ -174,11 +213,6 @@ haxelib run lime setup
 
 This will install the `lime` command, which is needed to build the game.
 
-Clone [this repository](https://github.com/ThomasDarkson/PvZPlusPlus) with Git or GitHub Desktop and enter:
-```
-cd path/to/pvz++
-```
-
 Now to build the game, run:
 ```
 lime test windows
@@ -186,15 +220,38 @@ lime test windows
 
 This will take a while and your CPU usage might spike, because it is compiling the game. After it is done, the game will launch and your executable will be in `export\windows\bin\PvZ++.exe`.
 
+### Linux
+
+On Linux you don't install Haxe or any libraries yourself. The build runs inside a container, so the result runs on any distro with glibc 2.27 or higher.
+
+Requirements:
+- Linux x86_64
+- [Docker](https://docs.docker.com/engine/install/)
+- `python3` and `flock` (from the `util-linux` package)
+- A few GB of free disk space
+
+> [!IMPORTANT]
+> **Do not run the build as root.** If Docker complains about permissions, follow
+> [Manage Docker as a non-root user](https://docs.docker.com/engine/install/linux-postinstall/).
+
+From the repository root, run:
+```
+bash openfl/tools/build-portable-linux.sh
+```
+
+The first run will build Haxe and the game so it will take some time.
+
+When it finishes, your executable will be in `export/linux/bin/PvZ++`. If the build fails, the previous `export/linux/bin` is restored.
+
 ## Credits
 
 Credits are also available in-game.
 
 ### [Thomas Darkson](https://thomasdarkson.com)
-- Made Plants vs Zombies++
+- Made Plants vs. Zombies Plus Plus
 
 ### [InLiothixi](https://github.com/InLiothixi)
-- Made stabledecompile, PvZ++ wouldn't be possible without it
+- Made stabledecompile, PvZ Plus Plus wouldn't be possible without it
 
 ### [PopCap Games](https://www.ea.com/ea-studios/popcap)
 - Made Plants vs. Zombies. The game's code and assets belong to EA and PopCap Games.
@@ -202,5 +259,5 @@ Credits are also available in-game.
 ### [PvZWidescreen Mod](https://github.com/HenryJk/PvZWidescreen)
 - Some of the widescreen assets were taken from this mod
 
-### Haxe and OpenFL (and Lime)
-- The engine that PvZ++ uses
+### [Haxe](https://haxe.org/) and [OpenFL](https://www.openfl.org/)
+- PvZ Plus Plus's code is written in Haxe and uses OpenFL to render the game

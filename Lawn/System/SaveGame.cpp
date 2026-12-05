@@ -8,13 +8,13 @@
 #include "../../Resources.h"
 #include "../../ConstEnums.h"
 #include "../MessageWidget.h"
-#include "../../Sexy.TodLib/Trail.h"
+#include "../../Sexier.TodLib/Trail.h"
 #include <zlib.h>
-#include "../../Sexy.TodLib/Attachment.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../Sexy.TodLib/TodParticle.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../Sexy.TodLib/EffectSystem.h"
+#include "../../Sexier.TodLib/Attachment.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/TodParticle.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../Sexier.TodLib/EffectSystem.h"
 #include "../../GameConstants.h"
 
 #include <memory>
@@ -216,7 +216,7 @@ void SaveGameContext::SyncImage(Image*& theImage)
 	{
 		ResourceId aResID;
 		SyncInt((int&)aResID);
-		if (aResID == Sexy::ResourceId::RESOURCE_ID_MAX)
+		if (aResID == Sexier::ResourceId::RESOURCE_ID_MAX)
 		{
 			theImage = nullptr;
 		}
@@ -234,7 +234,7 @@ void SaveGameContext::SyncImage(Image*& theImage)
 		}
 		else
 		{
-			aResID = Sexy::ResourceId::RESOURCE_ID_MAX;
+			aResID = Sexier::ResourceId::RESOURCE_ID_MAX;
 		}
 		SyncInt((int&)aResID);
 	}
@@ -545,12 +545,12 @@ void FixBoardAfterLoad(Board* theBoard)
 }
 
           
-bool LawnLoadGame(Board* theBoard, const SexyString& theFilePath)
+bool LawnLoadGame(Board* theBoard, const SexierString& theFilePath)
 {
 	SaveGameContext aContext;
 	aContext.mFailed = false;
 	aContext.mReading = true;
-	if (!gSexyAppBase->ReadBufferFromFile(theFilePath, &aContext.mBuffer, false))
+	if (!gSexierAppBase->ReadBufferFromFile(theFilePath, &aContext.mBuffer, false))
 	{
 		return false;
 	}
@@ -582,7 +582,7 @@ bool LawnLoadGame(Board* theBoard, const SexyString& theFilePath)
 }
 
           
-bool LawnSaveGame(Board* theBoard, const SexyString& theFilePath)
+bool LawnSaveGame(Board* theBoard, const SexierString& theFilePath)
 {
 	SaveGameContext aContext;
 	aContext.mFailed = false;
@@ -595,7 +595,7 @@ bool LawnSaveGame(Board* theBoard, const SexyString& theFilePath)
 
 	aContext.SyncBytes(&aHeader, sizeof(aHeader));
 	SyncBoard(aContext, theBoard);
-    const bool saved = gSexyAppBase->WriteBufferToFile(theFilePath, &aContext.mBuffer);
+    const bool saved = gSexierAppBase->WriteBufferToFile(theFilePath, &aContext.mBuffer);
 #ifdef OPENFL_HOST
     if (saved) pvz_host_achievement_save_run(theBoard, theFilePath, aContext.mBuffer);
 #endif

@@ -1,8 +1,8 @@
 #ifndef __POPDRMCOMM_H__
 #define __POPDRMCOMM_H__
 
-#include "../../SexyAppFramework/CritSect.h"
-using namespace Sexy;
+#include "../../SexierAppFramework/CritSect.h"
+using namespace Sexier;
 
 class PopDRMComm
 {
@@ -22,6 +22,7 @@ public:
 	};
 
 public:
+	#ifdef _WIN32
 	HWND					mDrmGameWnd;								     
 	HWND					mHWnd;										      
 	HANDLE					mUNKNOWN__FileMapping;						             
@@ -34,6 +35,7 @@ public:
 	UINT					mWindowMessage[PopCapDRM_NumMessages];		       
 	CRITICAL_SECTION		mCritSect;									       
 	
+	#endif
 public:
 	PopDRMComm();            
 	~PopDRMComm();            

@@ -1,10 +1,10 @@
 #ifndef __TITLESCREEN_H__
 #define __TITLESCREEN_H__
 
-#include "../../SexyAppFramework/Widget.h"
-#include "../../SexyAppFramework/ButtonListener.h"
+#include "../../SexierAppFramework/Widget.h"
+#include "../../SexierAppFramework/ButtonListener.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 enum TitleState
 {
@@ -14,14 +14,14 @@ enum TitleState
 	TITLESTATE_SCREEN
 };
 
-namespace Sexy
+namespace Sexier
 {
 	class HyperlinkWidget;
 }
 
 class LawnApp;
 
-class TitleScreen :public Sexy::Widget, public Sexy::ButtonListener
+class TitleScreen :public Sexier::Widget, public Sexier::ButtonListener
 {
 public:
 	enum

@@ -16,15 +16,15 @@
 #include "System/PlayerInfo.h"
 #include "Widget/StoreScreen.h"
 #include "Widget/ChallengeScreen.h"
-#include "../Sexy.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/TodFoley.h"
 #include "Widget/SeedChooserScreen.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../Sexy.TodLib/Attachment.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/TodParticle.h"
-#include "../Sexy.TodLib/TodStringFile.h"
-#include "../SexyAppFramework/PerfTimer.h"
-#include "../SexyAppFramework/WidgetManager.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../Sexier.TodLib/Attachment.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/TodParticle.h"
+#include "../Sexier.TodLib/TodStringFile.h"
+#include "../SexierAppFramework/PerfTimer.h"
+#include "../SexierAppFramework/WidgetManager.h"
 
 static const int	TimePanRightStart				= 1500;
 static const int	TimePanRightEnd					= 3500;		            
@@ -75,7 +75,7 @@ static const int	TimeLawnMowerStart[6]			= { 6300, 6250, 6200, 6150, 6100, 6050 
           
 CutScene::CutScene()
 {
-	mApp = (LawnApp*)gSexyAppBase;
+	mApp = (LawnApp*)gSexierAppBase;
 	mBoard = mApp->mBoard;
 	mCutsceneTime = 0;
 	mSodTime = 0;
@@ -1002,7 +1002,7 @@ void CutScene::StartLevelIntro()
 		PlaceLawnItems();
 	}
 
-	SexyString aHouseMessage;
+	SexierString aHouseMessage;
 	if (mCrazyDaveTime <= 0 && mApp->mGameMode != GameMode::GAMEMODE_INTRO)
 	{
 		if (mApp->IsSurvivalMode())
@@ -1167,7 +1167,7 @@ void CutScene::CancelIntro()
 
 		if (mApp->IsFinalBossLevel())
 		{
-			if (!mApp->mMusic->mMusicInterface)	mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+			if (!mApp->mMusic->mMusicInterface)	mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
 			if (!mApp->mMusic->mApp) mApp->mMusic->mApp = mApp;
 			if (!mApp->mMusic->mApp->mBoard) mApp->mMusic->mApp->mBoard = mBoard;
 			mApp->mMusic->StartGameMusic();
@@ -1483,7 +1483,7 @@ void CutScene::AnimateBoard()
 	                                                                                                       
 	if (mApp->IsFinalBossLevel() && mCutsceneTime == aTimeSeedBankOnStart)
 	{
-		if (!mApp->mMusic->mMusicInterface)	mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+		if (!mApp->mMusic->mMusicInterface)	mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
 		if (!mApp->mMusic->mApp) mApp->mMusic->mApp = mApp;
 		if (!mApp->mMusic->mApp->mBoard) mApp->mMusic->mApp->mBoard = mBoard;
 		mApp->mMusic->StartGameMusic();
@@ -1577,6 +1577,9 @@ void CutScene::Update()
 {
 	if (mPreUpdatingBoard)
 		return;
+#ifdef OPENFL_HOST
+    if (mApp->GetDialog(Dialogs::DIALOG_PURCHASE_PACKET_SLOT)) return;
+#endif
 
 	                     
 	if (IsShowingCrazyDave() && (!mBoard->mPaused || mApp->mGameMode != GameMode::GAMEMODE_UPSELL))
@@ -1747,8 +1750,8 @@ void CutScene::UpdateZombiesWon()
 		if (mApp->IsSurvivalMode() || mApp->IsLastStandEndless(mApp->mGameMode))
 		{
 			int aFlagsCompleted = mBoard->GetSurvivalFlagsCompleted();
-			SexyString aFlagsStr = mApp->Pluralize(aFlagsCompleted, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
-			SexyString aStr = TodReplaceString(_S("[SURVIVAL_DEATH_MESSAGE]"), _S("{FLAGS}"), aFlagsStr);
+			SexierString aFlagsStr = mApp->Pluralize(aFlagsCompleted, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
+			SexierString aStr = TodReplaceString(_S("[SURVIVAL_DEATH_MESSAGE]"), _S("{FLAGS}"), aFlagsStr);
 			GameOverDialog* aDialog = new GameOverDialog(aStr, true);
 			mApp->AddDialog(Dialogs::DIALOG_GAME_OVER, aDialog);
 		}
@@ -1778,6 +1781,9 @@ void CutScene::ZombieWonClick()
           
 void CutScene::AdvanceCrazyDaveDialog(bool theJustSkipping)
 {
+#ifdef OPENFL_HOST
+    if (mApp->GetDialog(Dialogs::DIALOG_PURCHASE_PACKET_SLOT)) return;
+#endif
 	if (mApp->mGameMode == GameMode::GAMEMODE_UPSELL || mApp->mCrazyDaveMessageIndex == -1)
 		return;
 
@@ -1847,43 +1853,20 @@ void CutScene::AdvanceCrazyDaveDialog(bool theJustSkipping)
 	{
 		int aCost = StoreScreen::GetItemCost(StoreItem::STORE_ITEM_PACKET_UPGRADE);
 		int aNumPackets = mApp->mPlayerInfo->mPurchases[(int)StoreItem::STORE_ITEM_PACKET_UPGRADE];
-		SexyString aBodyString = TodReplaceNumberString(_S("[UPGRADE_DIALOG_BODY]"), _S("{SLOTS}"), 6 + aNumPackets + 1);
-		SexyString aAmountString = mApp->GetMoneyString(aCost);
+		SexierString aBodyString = TodReplaceNumberString(_S("[UPGRADE_DIALOG_BODY]"), _S("{SLOTS}"), 6 + aNumPackets + 1);
+		SexierString aAmountString = mApp->GetMoneyString(aCost);
 		                                                
 		Dialog* aDialog = mApp->DoDialog(Dialogs::DIALOG_PURCHASE_PACKET_SLOT, true, aAmountString, aBodyString, _S(""), Dialog::BUTTONS_YES_NO);
 		aDialog->mX += 120;
 		aDialog->mY += 130;
 		mBoard->ShowCoinBank(100);
 		                              
-		int aResult = aDialog->WaitForResult();
-		if (aResult == Dialog::ID_YES)
-		{
-			mApp->mPlayerInfo->AddCoins(-aCost);
-			mApp->mPlayerInfo->mPurchases[(int)StoreItem::STORE_ITEM_PACKET_UPGRADE]++;
-			mApp->WriteCurrentUserConfig();
-			mBoard->mSeedBank->UpdateWidth();
-
-			if (aMessageIndex == 1503)
-			{
-				mApp->CrazyDaveTalkIndex(1510);
-			}
-			else if (aMessageIndex == 1533)
-			{
-				mApp->CrazyDaveTalkIndex(1560);
-			}
-		}
-		else
-		{
-			mApp->mPlayerInfo->mDidntPurchasePacketUpgrade++;
-			if (aMessageIndex == 1503)
-			{
-				mApp->CrazyDaveTalkIndex(1520);
-			}
-			else if (aMessageIndex == 1553)
-			{
-				mApp->CrazyDaveTalkIndex(1570);
-			}
-		}
+#ifdef OPENFL_HOST
+        mApp->mWidgetManager->SetFocus(aDialog);
+        return;
+#else
+        FinishPacketUpgrade(aMessageIndex, aDialog->WaitForResult());
+#endif
 	}
 	                                    
 	if (aMessageIndex == 406)
@@ -1894,6 +1877,24 @@ void CutScene::AdvanceCrazyDaveDialog(bool theJustSkipping)
 }
 
           
+void CutScene::FinishPacketUpgrade(int theMessageIndex, int theResult)
+{
+    if (theResult == Dialog::ID_YES)
+    {
+        const int cost = StoreScreen::GetItemCost(StoreItem::STORE_ITEM_PACKET_UPGRADE);
+        mApp->mPlayerInfo->AddCoins(-cost);
+        mApp->mPlayerInfo->mPurchases[(int)StoreItem::STORE_ITEM_PACKET_UPGRADE]++;
+        mApp->WriteCurrentUserConfig();
+        mBoard->mSeedBank->UpdateWidth();
+        mApp->CrazyDaveTalkIndex(theMessageIndex == 1503 ? 1510 : 1560);
+    }
+    else
+    {
+        mApp->mPlayerInfo->mDidntPurchasePacketUpgrade++;
+        mApp->CrazyDaveTalkIndex(theMessageIndex == 1503 ? 1520 : 1570);
+    }
+}
+
 void CutScene::MouseDown(int theX, int theY)
 {
 	if (mApp->mTodCheatKeys && mApp->mGameMode == GameMode::GAMEMODE_UPSELL)
@@ -1931,7 +1932,7 @@ void CutScene::KeyDown(KeyCode theKey)
 			mApp->CrazyDaveStopSound();
 			mApp->PlaySample(SOUND_PAUSE);
 			if (!mApp->mMusic->mMusicInterface)
-				mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+				mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
 			mApp->mMusic->GameMusicPause(true);
 
 			int aResult = mApp->LawnMessageBox(
@@ -1949,7 +1950,7 @@ void CutScene::KeyDown(KeyCode theKey)
 			}
 
 			if (!mApp->mMusic->mMusicInterface)
-				mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+				mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
 			mApp->mMusic->GameMusicPause(false);
 		}
 	}
@@ -1969,12 +1970,12 @@ void CutScene::KeyDown(KeyCode theKey)
           
 int CutScene::ParseDelayTimeFromMessage()
 {
-	SexyString aCrazyDaveText = mApp->GetCrazyDaveText(mCrazyDaveLastTalkIndex);
+	SexierString aCrazyDaveText = mApp->GetCrazyDaveText(mCrazyDaveLastTalkIndex);
 	int anIndex = aCrazyDaveText.find(_S("{DELAY_"));
-	if (anIndex != SexyString::npos)
+	if (anIndex != SexierString::npos)
 	{
-		SexyString aDelayTimeStr = aCrazyDaveText.substr(anIndex + 7, aCrazyDaveText.find(_S("}")) - anIndex - 7);
-		mCrazyDaveCountDown = sexyatoi(aDelayTimeStr.c_str());
+		SexierString aDelayTimeStr = aCrazyDaveText.substr(anIndex + 7, aCrazyDaveText.find(_S("}")) - anIndex - 7);
+		mCrazyDaveCountDown = sexieratoi(aDelayTimeStr.c_str());
 		return mCrazyDaveCountDown;
 	}
 	return 100;
@@ -1983,12 +1984,12 @@ int CutScene::ParseDelayTimeFromMessage()
           
 int CutScene::ParseTalkTimeFromMessage()
 {
-	SexyString aCrazyDaveText = mApp->GetCrazyDaveText(mCrazyDaveLastTalkIndex);
+	SexierString aCrazyDaveText = mApp->GetCrazyDaveText(mCrazyDaveLastTalkIndex);
 	int anIndex = aCrazyDaveText.find(_S("{TIME_"));
 	if (anIndex != -1)
 	{
-		SexyString aTalkTimeStr = aCrazyDaveText.substr(anIndex + 6, aCrazyDaveText.find(_S("}")) - anIndex - 6);
-		mCrazyDaveCountDown = sexyatoi(aTalkTimeStr.c_str());
+		SexierString aTalkTimeStr = aCrazyDaveText.substr(anIndex + 6, aCrazyDaveText.find(_S("}")) - anIndex - 6);
+		mCrazyDaveCountDown = sexieratoi(aTalkTimeStr.c_str());
 		return mCrazyDaveCountDown;
 	}
 	return 100;

@@ -3,10 +3,10 @@
 
 #include "../../ConstEnums.h"
 #include "../System/PlayerInfo.h"
-#include "../../Sexy.TodLib/DataArray.h"
-#include "../../SexyAppFramework/Dialog.h"
+#include "../../Sexier.TodLib/DataArray.h"
+#include "../../SexierAppFramework/Dialog.h"
 using namespace std;
-using namespace Sexy;
+using namespace Sexier;
 
 #define MAX_PAGE_SPOTS 8
 #define MAX_PURCHASES 80

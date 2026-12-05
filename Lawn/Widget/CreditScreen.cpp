@@ -6,14 +6,14 @@
 #include "../System/Music.h"
 #include "../../GameConstants.h"
 #include "../System/PoolEffect.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/Attachment.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../Sexy.TodLib/TodParticle.h"
-#include "../../SexyAppFramework/Dialog.h"
-#include "../../Sexy.TodLib/EffectSystem.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/Attachment.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/TodParticle.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../../Sexier.TodLib/EffectSystem.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 
 static CreditsTiming gCreditsTiming[] = {            
     {  128.5f,      CreditWordType::WORD_AW ,         0,     CreditBrainType::BRAIN_OFF       },
@@ -610,7 +610,7 @@ Reanimation* CreditScreen::PlayReanim(int aIndex)
           
 void DrawDisco(Graphics* g, float aCenterX, float aCenterY, float theTime)
 {
-    if (!gSexyAppBase->Is3DAccelerated())
+    if (!gSexierAppBase->Is3DAccelerated())
         return;
 
     float x1 = cos(theTime) * 600.0f;
@@ -715,7 +715,7 @@ void CreditScreen::DrawFogEffect(Graphics* g, float theTime)
             {
                 aPosX += 10;
                 aPosY += 23;
-                aCelCol = aCelLook % Sexy::IMAGE_FOG_SOFTWARE->mNumCols;
+                aCelCol = aCelLook % Sexier::IMAGE_FOG_SOFTWARE->mNumCols;
                 aColorVariant = 255;
                 aLightnessVariant = 255;
             }
@@ -1575,10 +1575,14 @@ void CreditScreen::HideScreenDoorInnerArms(Reanimation* theReanim, int aParentTr
           
 void TodsHackyUnprotectedPerfTimer::SetStartTime(int theTimeMillisecondsAgo)
 {
+#ifdef _WIN32
     QueryPerformanceCounter(&mStart);
     LARGE_INTEGER aFreq;
     QueryPerformanceFrequency(&aFreq);
     mStart.QuadPart += theTimeMillisecondsAgo * aFreq.QuadPart / -1000i64;
+#else
+    mStart = std::chrono::steady_clock::now() - std::chrono::milliseconds(theTimeMillisecondsAgo);
+#endif
 }
 
           
@@ -1701,7 +1705,7 @@ void CreditScreen::JumpToFrame(CreditsPhase thePhase, float theFrame)
     ((TodsHackyUnprotectedPerfTimer*)&mTimerSinceStart)->SetStartTime(aJumpMilliseconds);
 }
 
-void CreditScreen::KeyChar(SexyChar theChar)
+void CreditScreen::KeyChar(SexierChar theChar)
 {
     if (mCreditsPaused || !mApp->mDebugKeysEnabled)
         return;
@@ -1791,7 +1795,7 @@ void CreditScreen::PauseCredits()
     mCreditsPaused = true;
     int aDurationOnPause = mTimerSinceStart.GetDuration();
     if (!mApp->mMusic->mMusicInterface)
-        mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+        mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
     mApp->mMusic->GameMusicPause(true);
 
 #ifdef OPENFL_HOST
@@ -1817,7 +1821,7 @@ void CreditScreen::PauseCredits()
 
     mCreditsPaused = false;
     if (!mApp->mMusic->mMusicInterface)
-        mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+        mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
     mApp->mMusic->GameMusicPause(false);
     ((TodsHackyUnprotectedPerfTimer*)&mTimerSinceStart)->SetStartTime(aDurationOnPause);
 #endif
@@ -1835,7 +1839,7 @@ void CreditScreen::UpdateHostedPause()
     if (dialog) mApp->KillDialog(id);
     mCreditsPaused = false;
     if (!mApp->mMusic->mMusicInterface)
-        mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+        mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
     mApp->mMusic->GameMusicPause(false);
     if (result == Dialog::ID_NO)
     {

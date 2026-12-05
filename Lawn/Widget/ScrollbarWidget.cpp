@@ -1,5 +1,5 @@
 #include "ScrollbarWidget.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 
 LawnScrollbarWidget::LawnScrollbarWidget(LawnApp* theApp, ScrollbarMode theScrollbarMode) {
 	mApp = theApp;

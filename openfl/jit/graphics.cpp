@@ -2,8 +2,10 @@
 #include "config.hpp"
 #include "external.hpp"
 #include "crt-compat.hpp"
-#include "../../SexyAppFramework/DDInterface.cpp"
-#include "../../SexyAppFramework/D3DInterface.cpp"
-#include "../../SexyAppFramework/D3DTester.cpp"
-#include "../../SexyAppFramework/D3D8Helper.cpp"
-#include "../../SexyAppFramework/NativeDisplay.cpp"
+#ifdef _WIN32
+#include "../../SexierAppFramework/DDInterface.cpp"
+#include "../../SexierAppFramework/D3DInterface.cpp"
+#include "../../SexierAppFramework/D3DTester.cpp"
+#include "../../SexierAppFramework/D3D8Helper.cpp"
+#endif
+#include "../../SexierAppFramework/NativeDisplay.cpp"

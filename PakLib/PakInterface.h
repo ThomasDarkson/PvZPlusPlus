@@ -5,8 +5,13 @@
 #include <list>
 #include <string>
 
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#else
+#include "LinuxFileSystem.h"
+#endif
+#include <cstdio>
 
 class PakCollection;
 
@@ -34,8 +39,12 @@ typedef std::map<std::string, PakRecord> PakRecordMap;
 class PakCollection
 {
 public:
+#ifdef _WIN32
 	HANDLE					mFileHandle;
 	HANDLE					mMappingHandle;
+	#else
+	std::vector<unsigned char> mBytes;
+#endif
 	void*					mDataPtr;				                                    
 };
 
@@ -106,6 +115,7 @@ public:
 
 extern PakInterface* gPakInterface;
 
+#ifdef _WIN32
 static HANDLE gPakFileMapping = NULL;
 static PakInterfaceBase** gPakInterfaceP = NULL;
 
@@ -120,12 +130,21 @@ static PakInterfaceBase* GetPakPtr()
 	}
 	return *gPakInterfaceP;
 }
+#else
+extern PakInterfaceBase* gPakInterfaceInstance;
+inline PakInterfaceBase** gPakInterfaceP = &gPakInterfaceInstance;
+inline PakInterfaceBase* GetPakPtr() { return gPakInterfaceInstance; }
+#endif
 
 static PFILE* p_fopen(const char* theFileName, const char* theAccess) 
 {
 	if (GetPakPtr() != NULL)
 		return (*gPakInterfaceP)->FOpen(theFileName, theAccess);	
+	#ifdef _WIN32
 	FILE* aFP = fopen(theFileName, theAccess);
+#else
+	FILE* aFP = PvzLinuxFS::Open(theFileName, theAccess);
+#endif
 	if (aFP == NULL)
 		return NULL;
 	PFILE* aPFile = new PFILE();

@@ -3,14 +3,14 @@
 
 #include "GameObject.h"
 #include "System/PlayerInfo.h"
-#include "../Sexy.TodLib/FilterEffect.h"
+#include "../Sexier.TodLib/FilterEffect.h"
 
 class HitResult;
-namespace Sexy
+namespace Sexier
 {
     class Graphics;
 }
-using namespace Sexy;
+using namespace Sexier;
 
 class Coin : public GameObject
 {

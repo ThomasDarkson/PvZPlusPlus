@@ -1,7 +1,7 @@
 #include "NewUserDialog.h"
 #include "../../LawnApp.h"
 #include "../../Resources.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 
           
 NewUserDialog::NewUserDialog(LawnApp* theApp, bool isRename) : LawnDialog(
@@ -62,26 +62,26 @@ void NewUserDialog::Draw(Graphics* g)
 }
 
           
-void NewUserDialog::EditWidgetText(int theId, const SexyString& theString)
+void NewUserDialog::EditWidgetText(int theId, const SexierString& theString)
 {
 	mApp->ButtonDepress(mId + 2000);
 }
 
           
-bool NewUserDialog::AllowChar(int, SexyChar theChar)
+bool NewUserDialog::AllowChar(int, SexierChar theChar)
 {
 	return isalnum(theChar) || theChar == _S(' ');
 }
 
           
-SexyString NewUserDialog::GetName()
+SexierString NewUserDialog::GetName()
 {
-	SexyString aString;
-	SexyChar aLastChar = _S(' ');
+	SexierString aString;
+	SexierChar aLastChar = _S(' ');
 
 	for (int i = 0; i < mNameEditWidget->mString.size(); i++)
 	{
-		SexyChar aChar = mNameEditWidget->mString[i];
+		SexierChar aChar = mNameEditWidget->mString[i];
 		if (aChar != _S(' '))
 		{
 			aString.append(1, aChar);
@@ -102,7 +102,7 @@ SexyString NewUserDialog::GetName()
 	return aString;
 }
 
-void NewUserDialog::SetName(const SexyString& theName)
+void NewUserDialog::SetName(const SexierString& theName)
 {
 	mNameEditWidget->SetText(theName, true);
 	mNameEditWidget->mCursorPos = theName.size();

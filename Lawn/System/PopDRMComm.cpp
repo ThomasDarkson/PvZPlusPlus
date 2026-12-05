@@ -3,7 +3,7 @@
           
 PopDRMComm::PopDRMComm()
 {
-#ifdef _ENABLE_DRM_FOR__DEBUGGING
+#if defined(_WIN32) && defined(_ENABLE_DRM_FOR__DEBUGGING)
 	mEventThreadHwnd = NULL;
 	mEventThreadID = NULL;
 	mEventHwnd = NULL;
@@ -32,7 +32,7 @@ PopDRMComm::PopDRMComm()
           
 PopDRMComm::~PopDRMComm()
 {
-#ifdef _ENABLE_DRM_FOR__DEBUGGING
+#if defined(_WIN32) && defined(_ENABLE_DRM_FOR__DEBUGGING)
 	if (mEventThreadHwnd)
 	{
 		PostThreadMessage(mEventThreadID, WM_QUIT, NULL, NULL);
@@ -57,13 +57,16 @@ PopDRMComm::~PopDRMComm()
           
 void PopDRMComm::Start()
 {
+	
+#ifdef _WIN32
 	mEventHwnd = CreateEvent(NULL, NULL, NULL, NULL);
+#endif
 }
 
           
 void PopDRMComm::EnableLocking()
 {
-#ifdef _ENABLE_DRM_FOR__DEBUGGING
+#if defined(_WIN32) && defined(_ENABLE_DRM_FOR__DEBUGGING)
 	if (IsWindow(mHWnd))
 	{
 		SendMessage(mHWnd, mWindowMessage[PopDRMComm::PopCapDRM_EnableLocking], NULL, NULL);
@@ -78,7 +81,7 @@ void PopDRMComm::EnableLocking()
           
 bool PopDRMComm::QueryData()
 {
-#ifdef _ENABLE_DRM_FOR__DEBUGGING
+#if defined(_WIN32) && defined(_ENABLE_DRM_FOR__DEBUGGING)
 	if (IsWindow(mHWnd))
 	{
 		return SendMessage(mHWnd, mWindowMessage[PopDRMComm::PopCapDRM_QueryData], 4, NULL) != NULL;
@@ -96,7 +99,7 @@ bool PopDRMComm::QueryData()
           
 void PopDRMComm::BuyGame()
 {
-#ifdef _ENABLE_DRM_FOR__DEBUGGING
+#if defined(_WIN32) && defined(_ENABLE_DRM_FOR__DEBUGGING)
 	if (!IsWindow(mHWnd))
 	{
 		mIsWindow = false;
@@ -114,7 +117,7 @@ void PopDRMComm::BuyGame()
           
 bool PopDRMComm::DoIPC()
 {
-#ifdef _ENABLE_DRM_FOR__DEBUGGING
+#if defined(_WIN32) && defined(_ENABLE_DRM_FOR__DEBUGGING)
 	if (!mIsWindow)
 	{
 		mEventHwnd = CreateEvent(NULL, NULL, NULL, NULL);

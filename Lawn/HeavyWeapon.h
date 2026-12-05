@@ -1,14 +1,14 @@
 #pragma once
 
 #include "../ConstEnums.h"
-#include "../SexyAppFramework/KeyCodes.h"
+#include "../SexierAppFramework/KeyCodes.h"
 
 class Board;
 class Coin;
 class Projectile;
 class SaveGameContext;
 struct SDL_Gamepad;
-namespace Sexy { class Graphics; }
+namespace Sexier { class Graphics; }
 
 class HeavyWeapon
 {
@@ -20,14 +20,14 @@ public:
     void Sync(SaveGameContext& context);
     void Start();
     void Update();
-    void Draw(Sexy::Graphics* g);
-    void DrawBank(Sexy::Graphics* g);
+    void Draw(Sexier::Graphics* g);
+    void DrawBank(Sexier::Graphics* g);
     void Aim(int x, int y);
     void MouseDown(int x, int y, int clicks);
     void MouseUp();
     int PacketAt(int x, int y) const;
     void UpdateToolTip(int x, int y);
-    bool KeyDown(Sexy::KeyCode key);
+    bool KeyDown(Sexier::KeyCode key);
     void UpdatePickup(Coin& coin);
     void UpdateProjectile(Projectile& projectile);
 

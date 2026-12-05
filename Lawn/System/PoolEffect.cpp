@@ -2,12 +2,14 @@
 #include "../../LawnApp.h"
 #include "../../Resources.h"
 #include "../../GameConstants.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../SexyAppFramework/DDImage.h"
-#include "../../SexyAppFramework/Graphics.h"
-#include "../../SexyAppFramework/DDInterface.h"
-#include "../../SexyAppFramework/D3DInterface.h"
-#include "../../SexyAppFramework/SDL3Image.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../SexierAppFramework/DDImage.h"
+#include "../../SexierAppFramework/Graphics.h"
+#include "../../SexierAppFramework/DDInterface.h"
+#ifdef _WIN32
+#include "../../SexierAppFramework/D3DInterface.h"
+#endif
+#include "../../SexierAppFramework/SDL3Image.h"
 
           
 void PoolEffect::PoolEffectInitialize()
@@ -19,10 +21,14 @@ void PoolEffect::PoolEffectInitialize()
     mCausticImage = new SDL3Image(LawnApp::mSDLRenderer);
     mCausticImage->mWidth = CAUSTIC_IMAGE_WIDTH;
     mCausticImage->mHeight = CAUSTIC_IMAGE_HEIGHT;
-    mCausticImage->mBits = new unsigned long[CAUSTIC_IMAGE_WIDTH * CAUSTIC_IMAGE_HEIGHT + 1];
+    mCausticImage->mBits = new Pixel32[CAUSTIC_IMAGE_WIDTH * CAUSTIC_IMAGE_HEIGHT + 1];
     memset(mCausticImage->mBits, 0xFF, CAUSTIC_IMAGE_WIDTH * CAUSTIC_IMAGE_HEIGHT * 4);
     mCausticImage->mBits[CAUSTIC_IMAGE_WIDTH * CAUSTIC_IMAGE_HEIGHT] = MEMORYCHECK_ID;
+#ifdef __linux__
+    mCausticImage->mD3DData = SDL_CreateTexture(LawnApp::mSDLRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, CAUSTIC_IMAGE_WIDTH * 2, CAUSTIC_IMAGE_HEIGHT * 2);
+#else
     mCausticImage->mD3DData = SDL_CreateTexture(LawnApp::mSDLRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, mCausticImage->mWidth, mCausticImage->mHeight);
+#endif
     SDL_SetTextureBlendMode((SDL_Texture*)mCausticImage->mD3DData, SDL_BLENDMODE_BLEND);
 
     mCausticGrayscaleImage = new unsigned char[256 * 256];
@@ -70,7 +76,7 @@ unsigned int PoolEffect::BilinearLookupFixedPoint(unsigned int u, unsigned int v
 }
 
           
-void PoolEffect::UpdateWaterEffect(Sexy::Graphics* g)
+void PoolEffect::UpdateWaterEffect(Sexier::Graphics* g)
 {
 
     std::vector<Uint32> buffer(CAUSTIC_IMAGE_WIDTH * CAUSTIC_IMAGE_HEIGHT);
@@ -107,16 +113,24 @@ void PoolEffect::UpdateWaterEffect(Sexy::Graphics* g)
         }
     }
 
+#ifdef __linux__
+    std::vector<Uint32> tiled(CAUSTIC_IMAGE_WIDTH * CAUSTIC_IMAGE_HEIGHT * 4);
+    for (int y = 0; y < CAUSTIC_IMAGE_HEIGHT * 2; ++y)
+        for (int x = 0; x < CAUSTIC_IMAGE_WIDTH * 2; ++x)
+            tiled[y * CAUSTIC_IMAGE_WIDTH * 2 + x] = buffer[(y % CAUSTIC_IMAGE_HEIGHT) * CAUSTIC_IMAGE_WIDTH + x % CAUSTIC_IMAGE_WIDTH];
+    SDL_UpdateTexture((SDL_Texture*)mCausticImage->mD3DData, nullptr, tiled.data(), CAUSTIC_IMAGE_WIDTH * 2 * sizeof(Uint32));
+#else
     SDL_UpdateTexture(
         (SDL_Texture*)mCausticImage->mD3DData,
         nullptr,
         buffer.data(),
         CAUSTIC_IMAGE_WIDTH * sizeof(Uint32)
     );
+#endif
 }
 
           
-void PoolEffect::PoolEffectDraw(Sexy::Graphics* g, bool theIsNight)
+void PoolEffect::PoolEffectDraw(Sexier::Graphics* g, bool theIsNight)
 {
     float aGridSquareX = IMAGE_POOL->GetWidth() / 15.0f;
     float aGridSquareY = IMAGE_POOL->GetHeight() / 5.0f;
@@ -211,19 +225,38 @@ void PoolEffect::PoolEffectDraw(Sexy::Graphics* g, bool theIsNight)
         }
     }
 
+    auto drawMesh = [&](Image* image, const TriVertex (*vertices)[3]) {
+#ifdef __linux__
+        if (auto* dest = dynamic_cast<SDL3Image*>(g->mDestImage)) {
+            dest->BltTrianglesTex(image, vertices, 150, g->mClipRect,
+                g->mColorizeImages ? g->mColor : Color::White, g->mDrawMode,
+                g->mTransX, g->mTransY, g->GetLinearBlend(), g->GetPixelArtBlend(), false, true);
+            return;
+        }
+#endif
+        g->DrawTrianglesTex(image, vertices, 150);
+    };
     if (theIsNight)
     {
-        g->DrawTrianglesTex(IMAGE_POOL_BASE_NIGHT, aVertArray[0], 150);
-        g->DrawTrianglesTex(IMAGE_POOL_SHADING_NIGHT, aVertArray[1], 150);
+        drawMesh(IMAGE_POOL_BASE_NIGHT, aVertArray[0]);
+        drawMesh(IMAGE_POOL_SHADING_NIGHT, aVertArray[1]);
     }
     else
     {
-        g->DrawTrianglesTex(IMAGE_POOL_BASE, aVertArray[0], 150);
-        g->DrawTrianglesTex(IMAGE_POOL_SHADING, aVertArray[1], 150);
+        drawMesh(IMAGE_POOL_BASE, aVertArray[0]);
+        drawMesh(IMAGE_POOL_SHADING, aVertArray[1]);
     }
     UpdateWaterEffect(g);
+#ifdef __linux__
+    for (auto& triangle : aVertArray[2])
+        for (auto& vertex : triangle) {
+            vertex.u *= 0.5f;
+            vertex.v *= 0.5f;
+        }
+#else
     SDL_SetRenderTextureAddressMode(LawnApp::mSDLRenderer, SDL_TEXTURE_ADDRESS_WRAP, SDL_TEXTURE_ADDRESS_WRAP);
-    g->DrawTrianglesTex(mCausticImage, aVertArray[2], 150);
+#endif
+    drawMesh(mCausticImage, aVertArray[2]);
     SDL_SetRenderTextureAddressMode(LawnApp::mSDLRenderer, SDL_TEXTURE_ADDRESS_CLAMP, SDL_TEXTURE_ADDRESS_CLAMP);
 
 }

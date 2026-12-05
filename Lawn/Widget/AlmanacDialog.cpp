@@ -13,10 +13,10 @@
 #include "../System/PlayerInfo.h"
 #include "../System/PoolEffect.h"
 #include "../System/ReanimationLawn.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/WidgetManager.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../SexyAppFramework/Font.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../SexierAppFramework/Font.h"
 
 bool gZombieDefeated[NUM_ZOMBIE_TYPES] = { false };
 
@@ -27,7 +27,7 @@ static bool IsCustomAlmanacZombie(ZombieType type)
 	return CustomContent::ZombieSlot(type) >= 0;
 }
 
-static SexyString AlmanacZombieAttack(ZombieType type, int tickMs)
+static SexierString AlmanacZombieAttack(ZombieType type, int tickMs)
 {
     if (Zombie::IsGargantuar(type))
         return _S("{KEYWORD}Attack:{STAT} Crushes most plants in one smash; Spikerock takes 9 at full health.\n");
@@ -52,10 +52,10 @@ static SexyString AlmanacZombieAttack(ZombieType type, int tickMs)
     return StrFormat(_S("{KEYWORD}Bite DPS:{STAT} %d HP/s (%d when chilled)\n"), normalDps, chilledDps);
 }
 
-static SexyString AlmanacDamage(SeedType seed)
+static SexierString AlmanacDamage(SeedType seed)
 {
 	auto damage = [](ProjectileType projectile) { return gProjectileDefinition[projectile].mDamage; };
-	auto perHit = [&](ProjectileType projectile, const SexyChar* unit)
+	auto perHit = [&](ProjectileType projectile, const SexierChar* unit)
 	{
 		return StrFormat(_S("%d %s"), damage(projectile), unit);
 	};
@@ -108,7 +108,7 @@ static SexyString AlmanacDamage(SeedType seed)
 	}
 }
 
-static SexyString AlmanacAttackRange(SeedType seed)
+static SexierString AlmanacAttackRange(SeedType seed)
 {
     switch (seed)
     {
@@ -153,7 +153,7 @@ static SexyString AlmanacAttackRange(SeedType seed)
     }
 }
 
-static SexyString AlmanacPlantInteractions(SeedType seed, int maxHealth)
+static SexierString AlmanacPlantInteractions(SeedType seed, int maxHealth)
 {
     switch (seed)
     {
@@ -182,7 +182,7 @@ static SexyString AlmanacPlantInteractions(SeedType seed, int maxHealth)
     }
 }
 
-static SexyString AlmanacRecharge(SeedType seed)
+static SexierString AlmanacRecharge(SeedType seed)
 {
 	const int ticks = Plant::GetRefreshTime(seed, SEED_NONE);
 	if (ticks % 100 == 0) return StrFormat(_S("%d s"), ticks / 100);
@@ -190,32 +190,32 @@ static SexyString AlmanacRecharge(SeedType seed)
 	return StrFormat(_S("%d.%02d s"), ticks / 100, ticks % 100);
 }
 
-static SexyString AlmanacWithoutQualitativeStats(const SexyString& text, bool replaceRange = false)
+static SexierString AlmanacWithoutQualitativeStats(const SexierString& text, bool replaceRange = false)
 {
-	SexyString result;
+	SexierString result;
 	for (size_t start = 0; start < text.size();)
 	{
 		const size_t end = text.find(_S('\n'), start);
-		const size_t length = (end == SexyString::npos ? text.size() : end) - start;
-		const SexyString line = text.substr(start, length);
+		const size_t length = (end == SexierString::npos ? text.size() : end) - start;
+		const SexierString line = text.substr(start, length);
 		size_t first = line.find_first_not_of(_S(" 	"));
-		while (first != SexyString::npos && line[first] == _S('{'))
+		while (first != SexierString::npos && line[first] == _S('{'))
 		{
 			const size_t tagEnd = line.find(_S('}'), first);
-			if (tagEnd == SexyString::npos) break;
+			if (tagEnd == SexierString::npos) break;
 			first = line.find_first_not_of(_S(" 	"), tagEnd + 1);
 		}
-		if (first == SexyString::npos ||
+		if (first == SexierString::npos ||
 			(line.compare(first, 7, _S("Damage:")) != 0 && line.compare(first, 10, _S("Toughness:")) != 0 &&
                 (!replaceRange || line.compare(first, 6, _S("Range:")) != 0)))
-			result.append(text, start, length + (end != SexyString::npos));
-		if (end == SexyString::npos) break;
+			result.append(text, start, length + (end != SexierString::npos));
+		if (end == SexierString::npos) break;
 		start = end + 1;
 	}
 	return result;
 }
 
-void AlmanacDialog::DrawEntryText(Graphics* g, const SexyString& text, const Rect& bounds, DrawStringJustification align)
+void AlmanacDialog::DrawEntryText(Graphics* g, const SexierString& text, const Rect& bounds, DrawStringJustification align)
 {
 	auto* font = FONT_BRIANNETOD12;
 	const Color color(40, 50, 90);
@@ -239,7 +239,7 @@ void AlmanacDialog::DrawEntryText(Graphics* g, const SexyString& text, const Rec
 AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANAC, true, _S("Almanac"), _S(""), _S(""), BUTTONS_NONE),
 	mContentPages(this, 330, 563)
 {
-	mApp = (LawnApp*)gSexyAppBase;
+	mApp = (LawnApp*)gSexierAppBase;
 	mOpenPage = ALMANAC_PAGE_INDEX;
 	mSelectedSeed = SEED_PEASHOOTER;
 	mSelectedZombie = ZOMBIE_NORMAL;
@@ -253,10 +253,10 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 
 	mCloseButton = new GameButton(AlmanacDialog::ALMANAC_BUTTON_CLOSE);
 	mCloseButton->SetLabel(_S("[CLOSE_BUTTON]"));
-	mCloseButton->mButtonImage = Sexy::IMAGE_ALMANAC_CLOSEBUTTON;
-	mCloseButton->mOverImage = Sexy::IMAGE_ALMANAC_CLOSEBUTTONHIGHLIGHT;
+	mCloseButton->mButtonImage = Sexier::IMAGE_ALMANAC_CLOSEBUTTON;
+	mCloseButton->mOverImage = Sexier::IMAGE_ALMANAC_CLOSEBUTTONHIGHLIGHT;
 	mCloseButton->mDownImage = nullptr;
-	mCloseButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mCloseButton->SetFont(Sexier::FONT_BRIANNETOD12);
 	Color aColor = Color(42, 42, 90);
 	mCloseButton->mColors[ButtonWidget::COLOR_LABEL] = aColor;
 	mCloseButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = aColor;
@@ -267,10 +267,10 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 
 	mIndexButton = new GameButton(AlmanacDialog::ALMANAC_BUTTON_INDEX);
 	mIndexButton->SetLabel(_S("[ALMANAC_INDEX]"));
-	mIndexButton->mButtonImage = Sexy::IMAGE_ALMANAC_INDEXBUTTON;
-	mIndexButton->mOverImage = Sexy::IMAGE_ALMANAC_INDEXBUTTONHIGHLIGHT;
+	mIndexButton->mButtonImage = Sexier::IMAGE_ALMANAC_INDEXBUTTON;
+	mIndexButton->mOverImage = Sexier::IMAGE_ALMANAC_INDEXBUTTONHIGHLIGHT;
 	mIndexButton->mDownImage = nullptr;
-	mIndexButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mIndexButton->SetFont(Sexier::FONT_BRIANNETOD12);
 	mIndexButton->mColors[ButtonWidget::COLOR_LABEL] = aColor;
 	mIndexButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = aColor;
 	mIndexButton->Resize(32, 567, 164, 26);
@@ -280,12 +280,12 @@ AlmanacDialog::AlmanacDialog(LawnApp* theApp) : LawnDialog(theApp, DIALOG_ALMANA
 
 	mPlantButton = new GameButton(AlmanacDialog::ALMANAC_BUTTON_PLANT);
 	mPlantButton->SetLabel(_S("[VIEW_PLANTS]"));
-	mPlantButton->mButtonImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON;
+	mPlantButton->mButtonImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON;
 	mPlantButton->mOverImage = nullptr;
 	mPlantButton->mDownImage = nullptr;
-	mPlantButton->mDisabledImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
-	mPlantButton->mOverOverlayImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
-	mPlantButton->SetFont(Sexy::FONT_DWARVENTODCRAFT18YELLOW);
+	mPlantButton->mDisabledImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
+	mPlantButton->mOverOverlayImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
+	mPlantButton->SetFont(Sexier::FONT_DWARVENTODCRAFT18YELLOW);
 	mPlantButton->mColors[ButtonWidget::COLOR_LABEL] = Color::White;
 	mPlantButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color::White;
 	mPlantButton->Resize(130, 345, 156, 42);
@@ -595,9 +595,9 @@ void AlmanacDialog::DrawIndex(Graphics* g)
 #ifdef OPENFL_HOST
     pvz_host_draw_background(g, "Almanac_IndexBack");
 #else
-	g->DrawImage(Sexy::IMAGE_ALMANAC_INDEXBACK, 0, 0);
+	g->DrawImage(Sexier::IMAGE_ALMANAC_INDEXBACK, 0, 0);
 #endif
-	TodDrawString(g, _S("[SUBURBAN_ALMANAC_INDEX]"), BOARD_WIDTH / 2, 60, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DrawStringJustification::DS_ALIGN_CENTER);
+	TodDrawString(g, _S("[SUBURBAN_ALMANAC_INDEX]"), BOARD_WIDTH / 2, 60, Sexier::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DrawStringJustification::DS_ALIGN_CENTER);
 	
 	if (mPlant)
 	{
@@ -622,17 +622,17 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 #ifdef OPENFL_HOST
     pvz_host_draw_background(g, "Almanac_PlantBack");
 #else
-	g->DrawImage(Sexy::IMAGE_ALMANAC_PLANTBACK, 0, 0);
+	g->DrawImage(Sexier::IMAGE_ALMANAC_PLANTBACK, 0, 0);
 #endif
 	const bool custom = mOpenPage == ALMANAC_PAGE_CUSTOM_PLANTS;
-	TodDrawString(g, custom ? _S("Custom Plants") : _S("[SUBURBAN_ALMANAC_PLANTS]"), BOARD_WIDTH / 2, 48, Sexy::FONT_HOUSEOFTERROR20, Color(213, 159, 43), DrawStringJustification::DS_ALIGN_CENTER);
+	TodDrawString(g, custom ? _S("Custom Plants") : _S("[SUBURBAN_ALMANAC_PLANTS]"), BOARD_WIDTH / 2, 48, Sexier::FONT_HOUSEOFTERROR20, Color(213, 159, 43), DrawStringJustification::DS_ALIGN_CENTER);
 
 	SeedType aSeedMouseOn = SeedHitTest((mApp->mWidgetManager->mLastMouseX - mX), (mApp->mWidgetManager->mLastMouseY - mY));
 	if (mApp->SeedTypeAvailable(SEED_IMITATER))
 	{
 		int x, y;
 		GetSeedPosition(SEED_IMITATER, x, y);
-		g->DrawImage(Sexy::IMAGE_ALMANAC_IMITATER, x, y);
+		g->DrawImage(Sexier::IMAGE_ALMANAC_IMITATER, x, y);
 	}
 	if (custom)
     {
@@ -655,14 +655,14 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		GetSeedPosition(aSeedType, aPosX, aPosY);
 		DrawSeedPacket(g, aPosX, aPosY, aSeedType, SeedType::SEED_NONE, 0, 255, true, false);
 		if (aSeedType == aSeedMouseOn)
-			g->DrawImage(Sexy::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
+			g->DrawImage(Sexier::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
 	}
 
 	if (mSelectedSeed == SeedType::SEED_LILYPAD || mSelectedSeed == SeedType::SEED_TANGLEKELP || 
 		mSelectedSeed == SeedType::SEED_CATTAIL || mSelectedSeed == SeedType::SEED_SEASHROOM)
 	{
 		bool aNight = mSelectedSeed == SeedType::SEED_SEASHROOM;
-		g->DrawImage(aNight ? Sexy::IMAGE_ALMANAC_GROUNDNIGHTPOOL : Sexy::IMAGE_ALMANAC_GROUNDPOOL, 521, 107);
+		g->DrawImage(aNight ? Sexier::IMAGE_ALMANAC_GROUNDNIGHTPOOL : Sexier::IMAGE_ALMANAC_GROUNDPOOL, 521, 107);
 
 		if (mApp->Is3DAccelerated())
 		{
@@ -676,8 +676,8 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 	else
 	{
 		g->DrawImage(
-			Plant::IsNocturnal(mSelectedSeed) || mSelectedSeed == SeedType::SEED_GRAVEBUSTER || mSelectedSeed == SeedType::SEED_PLANTERN ? Sexy::IMAGE_ALMANAC_GROUNDNIGHT :
-			mSelectedSeed == SeedType::SEED_FLOWERPOT ? Sexy::IMAGE_ALMANAC_GROUNDROOF : Sexy::IMAGE_ALMANAC_GROUNDDAY,
+			Plant::IsNocturnal(mSelectedSeed) || mSelectedSeed == SeedType::SEED_GRAVEBUSTER || mSelectedSeed == SeedType::SEED_PLANTERN ? Sexier::IMAGE_ALMANAC_GROUNDNIGHT :
+			mSelectedSeed == SeedType::SEED_FLOWERPOT ? Sexier::IMAGE_ALMANAC_GROUNDROOF : Sexier::IMAGE_ALMANAC_GROUNDDAY,
 			521, 107
 		);
 	}
@@ -690,33 +690,33 @@ void AlmanacDialog::DrawPlants(Graphics* g)
 		g->PopState();
 	}
 
-	g->DrawImage(Sexy::IMAGE_ALMANAC_PLANTCARD, 459, 86);
+	g->DrawImage(Sexier::IMAGE_ALMANAC_PLANTCARD, 459, 86);
 	PlantDefinition& aPlantDef = GetPlantDefinition(mSelectedSeed);
-	SexyString aName = Plant::GetNameString(mSelectedSeed, SEED_NONE);
-	SexyString description;
+	SexierString aName = Plant::GetNameString(mSelectedSeed, SEED_NONE);
+	SexierString description;
     const auto key = StrFormat(_S("[%s_DESCRIPTION]"), aPlantDef.mPlantName);
-    const SexyString range = AlmanacAttackRange(mSelectedSeed);
+    const SexierString range = AlmanacAttackRange(mSelectedSeed);
     description = AlmanacWithoutQualitativeStats(TodStringTranslate(key), !range.empty());
-	TodDrawString(g, aName, 617, 288, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
-	const SexyString damage = AlmanacDamage(mSelectedSeed);
-	SexyString stats = mSelectedSeed == SEED_IMITATER
+	TodDrawString(g, aName, 617, 288, Sexier::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
+	const SexierString damage = AlmanacDamage(mSelectedSeed);
+	SexierString stats = mSelectedSeed == SEED_IMITATER
 		? _S("{KEYWORD}Health and damage:{STAT} Copies the chosen plant\n{KEYWORD}Recharge:{STAT} Same as the chosen plant\n")
 		: StrFormat(_S("{KEYWORD}Health:{STAT} %d HP\n{KEYWORD}Damage:{STAT} %s\n"),
 			mPlant->mPlantMaxHealth, damage.c_str());
 	if (!range.empty()) stats += _S("{KEYWORD}Range:{STAT} ") + range + _S("\n");
-    const SexyString interactions = AlmanacPlantInteractions(mSelectedSeed, mPlant->mPlantMaxHealth);
+    const SexierString interactions = AlmanacPlantInteractions(mSelectedSeed, mPlant->mPlantMaxHealth);
     if (!interactions.empty()) stats += _S("{KEYWORD}Special:{STAT} ") + interactions + _S("\n");
 	DrawEntryText(g, stats + _S("\n{NORMAL}") + description,
 		Rect(485, 309, 258, mSelectedSeed == SEED_IMITATER ? 228 : 205), DS_ALIGN_LEFT);
 
 	if (mSelectedSeed != SeedType::SEED_IMITATER)
 	{
-		SexyString aCostStr = TodReplaceString(StrFormat(_S("{KEYWORD}{COST}:{STAT} %d"), aPlantDef.mSeedCost), _S("{COST}"), _S("[COST]"));
-		TodDrawStringWrapped(g, aCostStr, Rect(485, 520, 134, 50), Sexy::FONT_BRIANNETOD12, Color::White, DS_ALIGN_LEFT);
+		SexierString aCostStr = TodReplaceString(StrFormat(_S("{KEYWORD}{COST}:{STAT} %d"), aPlantDef.mSeedCost), _S("{COST}"), _S("[COST]"));
+		TodDrawStringWrapped(g, aCostStr, Rect(485, 520, 134, 50), Sexier::FONT_BRIANNETOD12, Color::White, DS_ALIGN_LEFT);
 
-		SexyString aRechargeStr = _S("{KEYWORD}") + TodStringTranslate(_S("[WAIT_TIME]")) +
+		SexierString aRechargeStr = _S("{KEYWORD}") + TodStringTranslate(_S("[WAIT_TIME]")) +
 			_S(": {STAT}") + AlmanacRecharge(mSelectedSeed);
-		TodDrawStringWrapped(g, aRechargeStr, Rect(600, 520, 139, 50), Sexy::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_RIGHT);
+		TodDrawStringWrapped(g, aRechargeStr, Rect(600, 520, 139, 50), Sexier::FONT_BRIANNETOD12, Color(40, 50, 90), DS_ALIGN_RIGHT);
 	}
 }
 
@@ -726,10 +726,10 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 #ifdef OPENFL_HOST
     pvz_host_draw_background(g, "Almanac_ZombieBack");
 #else
-	g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIEBACK, 0, 0);
+	g->DrawImage(Sexier::IMAGE_ALMANAC_ZOMBIEBACK, 0, 0);
 #endif
 	const bool custom = mOpenPage == ALMANAC_PAGE_CUSTOM_ZOMBIES;
-	TodDrawString(g, custom ? _S("Custom Zombies") : _S("[SUBURBAN_ALMANAC_ZOMBIES]"), BOARD_WIDTH / 2, 54, Sexy::FONT_DWARVENTODCRAFT24, Color(0, 196, 0), DS_ALIGN_CENTER);
+	TodDrawString(g, custom ? _S("Custom Zombies") : _S("[SUBURBAN_ALMANAC_ZOMBIES]"), BOARD_WIDTH / 2, 54, Sexier::FONT_DWARVENTODCRAFT24, Color(0, 196, 0), DS_ALIGN_CENTER);
 
 	ZombieType aZombieMouseOn = ZombieHitTest((mApp->mWidgetManager->mLastMouseX - mX), (mApp->mWidgetManager->mLastMouseY - mY));
 	const int count = custom ? static_cast<int>(customAlmanacZombies.size()) : NUM_ALMANAC_ZOMBIES;
@@ -743,17 +743,17 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 		{
 			if (!ZombieIsShown(aZombieType))
 			{
-				g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIEBLANK, aPosX, aPosY);
+				g->DrawImage(Sexier::IMAGE_ALMANAC_ZOMBIEBLANK, aPosX, aPosY);
 			}
 			else
 			{
-				g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIEWINDOW, aPosX, aPosY);
+				g->DrawImage(Sexier::IMAGE_ALMANAC_ZOMBIEWINDOW, aPosX, aPosY);
 				if (aZombieType == aZombieMouseOn)
 				{
 					g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
 					g->SetColor(Color(255, 255, 255, 48));
 					g->SetColorizeImages(true);
-					g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIEWINDOW, aPosX, aPosY);
+					g->DrawImage(Sexier::IMAGE_ALMANAC_ZOMBIEWINDOW, aPosX, aPosY);
 					g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
 					g->SetColorizeImages(false);
 				}
@@ -814,14 +814,14 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 				g->PopState();
 				g->PushState();
 				g->SetLinearBlend(false);
-				g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIEWINDOW2, aPosX, aPosY);
+				g->DrawImage(Sexier::IMAGE_ALMANAC_ZOMBIEWINDOW2, aPosX, aPosY);
 				g->PopState();
 				if (aZombieType == aZombieMouseOn)
 				{
 					g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
 					g->SetColor(Color(255, 255, 255, 48));
 					g->SetColorizeImages(true);
-					g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIEWINDOW2, aPosX, aPosY);
+					g->DrawImage(Sexier::IMAGE_ALMANAC_ZOMBIEWINDOW2, aPosX, aPosY);
 					g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
 					g->SetColorizeImages(false);
 				}
@@ -830,7 +830,7 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 	}
 
 	g->DrawImage(mZombie->mZombieType == ZombieType::ZOMBIE_ZAMBONI || mZombie->mZombieType == ZombieType::ZOMBIE_BOBSLED ?
-		Sexy::IMAGE_ALMANAC_GROUNDICE : Sexy::IMAGE_ALMANAC_GROUNDDAY, 518, 110);
+		Sexier::IMAGE_ALMANAC_GROUNDICE : Sexier::IMAGE_ALMANAC_GROUNDDAY, 518, 110);
 	if (mZombie && !ZombieHasSilhouette(mZombie->mZombieType))
 	{
 		int followerID = 0;
@@ -882,15 +882,15 @@ void AlmanacDialog::DrawZombies(Graphics* g)
 		}
 		g->PopState();
 	}
-	g->DrawImage(Sexy::IMAGE_ALMANAC_ZOMBIECARD, 455, 78);
+	g->DrawImage(Sexier::IMAGE_ALMANAC_ZOMBIECARD, 455, 78);
 
 	ZombieDefinition& aZombieDef = GetZombieDefinition(mSelectedZombie);
-    SexyString aName = ZombieHasSilhouette(mSelectedZombie) ? _S("???") :
+    SexierString aName = ZombieHasSilhouette(mSelectedZombie) ? _S("???") :
         StrFormat(_S("[%s]"), aZombieDef.mZombieName);
-	TodDrawString(g, aName, 613, 362, Sexy::FONT_DWARVENTODCRAFT18GREENINSET, Color(190, 255, 235, 255), DS_ALIGN_CENTER);
+	TodDrawString(g, aName, 613, 362, Sexier::FONT_DWARVENTODCRAFT18GREENINSET, Color(190, 255, 235, 255), DS_ALIGN_CENTER);
 
-	SexyString aHeader;
-	SexyString aDescription;
+	SexierString aHeader;
+	SexierString aDescription;
 
 	DrawStringJustification aAlign;
 	if (ZombieHasDescription(mSelectedZombie))
@@ -1189,23 +1189,23 @@ void AlmanacDialog::MouseUp(int x, int y, int theClickCount)
 void AlmanacDialog::MouseDown(int x, int y, int theClickCount)
 {
 	if (mPlantButton->IsMouseOver() || mCloseButton->IsMouseOver() || mIndexButton->IsMouseOver() || mContentPages.IsMouseOver())
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 	if (mZombieButton->IsMouseOver())
-		mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+		mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
 
 	SeedType aSeedType = SeedHitTest(x, y);
 	if (aSeedType != SeedType::SEED_NONE && aSeedType != mSelectedSeed)
 	{
 		mSelectedSeed = aSeedType;
 		SetupPlant();
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 	}
 	ZombieType aZombieType = ZombieHitTest(x, y);
 	if (aZombieType != ZombieType::ZOMBIE_INVALID && aZombieType != mSelectedZombie)
 	{
 		mSelectedZombie = aZombieType;
 		SetupZombie();
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 	}
 
 	if(mScrollbar->isThumbOver())

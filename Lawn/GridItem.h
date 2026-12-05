@@ -8,7 +8,7 @@
 class LawnApp;
 class Board;
 class Zombie;
-namespace Sexy
+namespace Sexier
 {
 	class Graphics;
 };
@@ -51,25 +51,25 @@ public:
 public:
 	GridItem();
 
-	void					DrawLadder(Sexy::Graphics* g);
-	void					DrawCrater(Sexy::Graphics* g);
-	void					DrawGraveStone(Sexy::Graphics* g);
+	void					DrawLadder(Sexier::Graphics* g);
+	void					DrawCrater(Sexier::Graphics* g);
+	void					DrawGraveStone(Sexier::Graphics* g);
 	void					GridItemDie();
 	void					AddGraveStoneParticles();
-	void					DrawGridItem(Sexy::Graphics* g);
-	void					DrawGridItemOverlay(Sexy::Graphics* g);
+	void					DrawGridItem(Sexier::Graphics* g);
+	void					DrawGridItemOverlay(Sexier::Graphics* g);
 	void					OpenPortal();
 	void					Update();
 	void					ClosePortal();
-	void					DrawScaryPot(Sexy::Graphics* g);
+	void					DrawScaryPot(Sexier::Graphics* g);
 	void					UpdateScaryPot();
 	void					UpdatePortal();
-	void					DrawSquirrel(Sexy::Graphics* g);
+	void					DrawSquirrel(Sexier::Graphics* g);
 	void					UpdateRake();
 	Zombie*					RakeFindZombie();
-	void					DrawIZombieBrain(Sexy::Graphics* g);
+	void					DrawIZombieBrain(Sexier::Graphics* g);
 	void					UpdateBrain();
-	void					DrawStinky(Sexy::Graphics* g);
+	void					DrawStinky(Sexier::Graphics* g);
 	           bool			IsOpenPortal();
 };
 

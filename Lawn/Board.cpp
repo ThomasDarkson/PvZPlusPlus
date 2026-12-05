@@ -10,34 +10,34 @@
 #include "System/TypingCheck.h"
 #include "Widget/StoreScreen.h"
 #include "Widget/AwardScreen.h"
-#include "../Sexy.TodLib/Trail.h"
+#include "../Sexier.TodLib/Trail.h"
 #include "Widget/ChallengeScreen.h"
-#include "../Sexy.TodLib/TodDebug.h"
-#include "../Sexy.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/TodDebug.h"
+#include "../Sexier.TodLib/TodFoley.h"
 #include "Widget/SeedChooserScreen.h"
-#include "../Sexy.TodLib/Attachment.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../SexyAppFramework/Dialog.h"
-#include "../SexyAppFramework/MTRand.h"
-#include "../Sexy.TodLib/TodParticle.h"
-#include "../SexyAppFramework/SysFont.h"
-#include "../Sexy.TodLib/EffectSystem.h"
-#include "../Sexy.TodLib/TodStringFile.h"
-#include "../SexyAppFramework/ImageFont.h"
-#include "../SexyAppFramework/BassLoader.h"
-#include "../SexyAppFramework/SoundManager.h"
-#include "../SexyAppFramework/ButtonWidget.h"
-#include "../SexyAppFramework/WidgetManager.h"
-#include "../SexyAppFramework/SoundInstance.h"
+#include "../Sexier.TodLib/Attachment.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../SexierAppFramework/Dialog.h"
+#include "../SexierAppFramework/MTRand.h"
+#include "../Sexier.TodLib/TodParticle.h"
+
+#include "../Sexier.TodLib/EffectSystem.h"
+#include "../Sexier.TodLib/TodStringFile.h"
+#include "../SexierAppFramework/ImageFont.h"
+#include "../SexierAppFramework/BassLoader.h"
+#include "../SexierAppFramework/SoundManager.h"
+#include "../SexierAppFramework/ButtonWidget.h"
+#include "../SexierAppFramework/WidgetManager.h"
+#include "../SexierAppFramework/SoundInstance.h"
 #include "Widget/AchievementsScreen.h"
-#include "../Sexy.TodLib/Definition.h"
+#include "../Sexier.TodLib/Definition.h"
 
 #include <immintrin.h> 
 
 #include "ZenGarden.h"
 
-#define SEXY_PERF_ENABLED
-#include "../SexyAppFramework/PerfTimer.h"
+#define SEXIER_PERF_ENABLED
+#include "../SexierAppFramework/PerfTimer.h"
 
                        
                                          
@@ -144,7 +144,7 @@ Board::Board(LawnApp* theApp)
 	mIntervalDrawTime = 0;
 	mIntervalDrawCountStart = 0;
 	mPreloadTime = 0;
-	mGameID = _time32(nullptr);
+	mGameID = static_cast<int>(std::time(nullptr));
 	mMinFPS = 1000.0f;
 	mGravesCleared = 0;
 	mPlantsEaten = 0;
@@ -193,22 +193,22 @@ Board::Board(LawnApp* theApp)
 	mMenuButton->mDrawStoneButton = true;
 	mTicks = 0;
 #ifdef _REPLANTED_SPEED_CONTROL
-		mSlowdownButton = MakeNewButton(Board::SLOWDOWN, this, "", nullptr, Sexy::IMAGE_SLOWDOWN_BUTTON, Sexy::IMAGE_SLOWDOWN_BUTTON_PRESSED, Sexy::IMAGE_SLOWDOWN_BUTTON_PRESSED);
-		mSlowdownButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexy::IMAGE_SLOWDOWN_BUTTON->GetWidth(), Sexy::IMAGE_SLOWDOWN_BUTTON->GetHeight());
+		mSlowdownButton = MakeNewButton(Board::SLOWDOWN, this, "", nullptr, Sexier::IMAGE_SLOWDOWN_BUTTON, Sexier::IMAGE_SLOWDOWN_BUTTON_PRESSED, Sexier::IMAGE_SLOWDOWN_BUTTON_PRESSED);
+		mSlowdownButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexier::IMAGE_SLOWDOWN_BUTTON->GetWidth(), Sexier::IMAGE_SLOWDOWN_BUTTON->GetHeight());
 		mSlowdownButton->mBtnNoDraw = true;
 		mSlowdownButton->mDoFinger = true;
 		mSlowdownButton->mTranslateX = 0;
 		mSlowdownButton->mTranslateY = 0;
 
-		mPauseButton = MakeNewButton(Board::PAUSE, this, "", nullptr, Sexy::IMAGE_PAUSE_BUTTON, Sexy::IMAGE_PAUSE_BUTTON_PRESSED, Sexy::IMAGE_PAUSE_BUTTON_PRESSED);
-		mPauseButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexy::IMAGE_PAUSE_BUTTON->GetWidth(), Sexy::IMAGE_PAUSE_BUTTON->GetHeight());
+		mPauseButton = MakeNewButton(Board::PAUSE, this, "", nullptr, Sexier::IMAGE_PAUSE_BUTTON, Sexier::IMAGE_PAUSE_BUTTON_PRESSED, Sexier::IMAGE_PAUSE_BUTTON_PRESSED);
+		mPauseButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexier::IMAGE_PAUSE_BUTTON->GetWidth(), Sexier::IMAGE_PAUSE_BUTTON->GetHeight());
 		mPauseButton->mBtnNoDraw = true;
 		mPauseButton->mDoFinger = true;
 		mPauseButton->mTranslateX = 0;
 		mPauseButton->mTranslateY = 0;
 
-		mSpeedupButton = MakeNewButton(Board::SPEEDUP, this, "", nullptr, Sexy::IMAGE_SPEEDUP_BUTTON, Sexy::IMAGE_SPEEDUP_BUTTON_PRESSED, Sexy::IMAGE_SPEEDUP_BUTTON_PRESSED);
-		mSpeedupButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexy::IMAGE_SPEEDUP_BUTTON->GetWidth(), Sexy::IMAGE_SPEEDUP_BUTTON->GetHeight());
+		mSpeedupButton = MakeNewButton(Board::SPEEDUP, this, "", nullptr, Sexier::IMAGE_SPEEDUP_BUTTON, Sexier::IMAGE_SPEEDUP_BUTTON_PRESSED, Sexier::IMAGE_SPEEDUP_BUTTON_PRESSED);
+		mSpeedupButton->Resize(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY, Sexier::IMAGE_SPEEDUP_BUTTON->GetWidth(), Sexier::IMAGE_SPEEDUP_BUTTON->GetHeight());
 		mSpeedupButton->mBtnNoDraw = true;
 		mSpeedupButton->mDoFinger = true;
 		mSpeedupButton->mTranslateX = 0;
@@ -424,7 +424,7 @@ int Board::CountUntriggerLawnMowers()
 void Board::TryToSaveGame()
 {
     if (mIsReplay || mApp->mGameMode == GAMEMODE_VERSUS) return;
-	SexyString aFileName = GetSavedGameName(mApp->mGameMode, mApp->mPlayerInfo->mId, mLevel);
+	SexierString aFileName = GetSavedGameName(mApp->mGameMode, mApp->mPlayerInfo->mId, mLevel);
 
 	if (NeedSaveGame())
 	{
@@ -436,7 +436,7 @@ void Board::TryToSaveGame()
 
 		MkDir(GetAppDataFolder() + _S("userdata"));
 		if (!mApp->mMusic->mMusicInterface)
-			mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+			mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
 		mApp->mMusic->GameMusicPause(true);
 		LawnSaveGame(this, aFileName);
 		mApp->ClearUpdateBacklog();
@@ -457,7 +457,7 @@ bool Board::NeedSaveGame()
 		mApp->mGameScene == GameScenes::SCENE_PLAYING;
 }
 
-void Board::SaveGame(const SexyString& theFileName)
+void Board::SaveGame(const SexierString& theFileName)
 { 
 	LawnSaveGame(this, theFileName);
 }
@@ -472,7 +472,7 @@ void Board::ResetFPSStats()
 }
 
           
-bool Board::LoadGame(const SexyString& theFileName)
+bool Board::LoadGame(const SexierString& theFileName)
 {
 	if (!LawnLoadGame(this, theFileName))
 		return false;
@@ -739,7 +739,6 @@ void Board::PickZombieWaves()
     }
     if (mApp->mGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON)
     {
-        // Three stretches of ten small waves; only the first two end with a flag.
         mNumWaves = 30;
         for (int wave = 0; wave < mNumWaves; ++wave)
         {
@@ -778,7 +777,7 @@ void Board::PickZombieWaves()
 			const int count = ClampInt(baseCount + extraGargantuars, 0, MAX_ZOMBIES_IN_WAVE);
 			for (int i = 0; i < count; ++i)
 			{
-				const ZombieType type = Sexy::Rand(100) < gigaChancePercent ?
+				const ZombieType type = Sexier::Rand(100) < gigaChancePercent ?
 					ZOMBIE_REDEYE_GARGANTUAR : ZOMBIE_GARGANTUAR;
 				PutZombieInWave(type, wave, &picker);
 			}
@@ -1597,7 +1596,7 @@ bool Board::IsZombieWaveDistributionOk()
 	{
 		if (aZombieType != ZombieType::ZOMBIE_YETI && CanZombieSpawnOnLevel(aZombieType, mLevel) && aZombieTypeCount[(int)aZombieType] == 0)
 		{
-			TodTraceAndLog("Didn't spawn required zombie %s, level %d", SexyStringToStringFast(GetZombieDefinition(aZombieType).mZombieName), mLevel);
+			TodTraceAndLog("Didn't spawn required zombie %s, level %d", SexierStringToStringFast(GetZombieDefinition(aZombieType).mZombieName), mLevel);
 			return false;
 		}
 	}
@@ -1731,7 +1730,7 @@ void Board::InitSurvivalStage()
           
 Rect Board::GetShovelButtonRect()
 {
-	Rect aRect(GetSeedBankExtraWidth() + 456, mSeedBank->mY, Sexy::IMAGE_SHOVELBANK->GetWidth(), Sexy::IMAGE_SEEDBANK->GetHeight());
+	Rect aRect(GetSeedBankExtraWidth() + 456, mSeedBank->mY, Sexier::IMAGE_SHOVELBANK->GetWidth(), Sexier::IMAGE_SEEDBANK->GetHeight());
     if (mApp->mLocalCoop)
         aRect.mX = mSeedBank->mX + (HasConveyorBeltSeedBank() ? COOP_CONVEYOR_WIDTH : COOP_SEED_BANK_WIDTH);
 
@@ -1847,7 +1846,7 @@ void Board::InitLevel()
 	{
 		mSunMoney = 150;
 	}
-	else if (mApp->IsFirstTimeAdventureMode() && mLevel == 1 && mApp->mPlayerInfo->GetLevel() <= 4)
+	else if (mApp->IsFirstTimeAdventureMode() && mLevel == 1)
 	{
 		mSunMoney = 150;
 	}
@@ -2259,7 +2258,7 @@ void Board::StartLevel()
 		return;
 
 
-	if (!mApp->mMusic->mMusicInterface)	mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+	if (!mApp->mMusic->mMusicInterface)	mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
 	if (!mApp->mMusic->mApp) mApp->mMusic->mApp = mApp;
 	if (!mApp->mMusic->mApp->mBoard) mApp->mMusic->mApp->mBoard = this;
 	mApp->mMusic->StartGameMusic();
@@ -2349,7 +2348,7 @@ void Board::UpdateLevelEndSequence()
 	{
 		if (!IsSurvivalStageWithRepick() && !(mLevel == 9 || mLevel == 19 || mLevel == 29 || mLevel == 39 || mLevel == 49))
 		{
-			mApp->PlaySample(Sexy::SOUND_LIGHTFILL);
+			mApp->PlaySample(Sexier::SOUND_LIGHTFILL);
 		}
 	}
 
@@ -2372,7 +2371,7 @@ void Board::UpdateLevelEndSequence()
 		{
 			Coin* aCoin = AddCoin(aLawnMower->mPosX + 40, aLawnMower->mPosY + 40, aIsReplaying ? CoinType::COIN_SILVER : CoinType::COIN_GOLD, CoinMotion::COIN_MOTION_LAWNMOWER_COIN);
 			aCoin->PlayCollectSound();
-			SoundInstance* aSoundInstance = mApp->mSoundManager->GetSoundInstance(Sexy::SOUND_POINTS);
+			SoundInstance* aSoundInstance = mApp->mSoundManager->GetSoundInstance(Sexier::SOUND_POINTS);
 			if (aSoundInstance)
 			{
 				aSoundInstance->Play(false, true);
@@ -2467,8 +2466,8 @@ void Board::FadeOutLevel()
 		else
 		{
 			mLevelAwardSpawned = true;
-			SexyString aStreakStr = mApp->IsEndlessScaryPotter(mApp->mGameMode) ? _S("[ADVICE_MORE_SCARY_POTS]") : _S("[ADVICE_3_IN_A_ROW]");
-			SexyString aMessage = TodReplaceNumberString(aStreakStr, _S("{STREAK}"), mChallenge->mSurvivalStage + 1);
+			SexierString aStreakStr = mApp->IsEndlessScaryPotter(mApp->mGameMode) ? _S("[ADVICE_MORE_SCARY_POTS]") : _S("[ADVICE_3_IN_A_ROW]");
+			SexierString aMessage = TodReplaceNumberString(aStreakStr, _S("{STREAK}"), mChallenge->mSurvivalStage + 1);
 			PuzzleSaveStreak();
 			ClearAdvice(AdviceType::ADVICE_NONE);
 			DisplayAdvice(aMessage, MessageStyle::MESSAGE_STYLE_BIG_MIDDLE, AdviceType::ADVICE_NONE);
@@ -2479,7 +2478,7 @@ void Board::FadeOutLevel()
 	if (mApp->IsEndlessIZombie(mApp->mGameMode))
 	{
 		mNextSurvivalStageCounter = 500;
-		SexyString aMessage = TodReplaceNumberString(_S("[ADVICE_MORE_IZOMBIE]"), _S("{STREAK}"), mChallenge->mSurvivalStage + 1);
+		SexierString aMessage = TodReplaceNumberString(_S("[ADVICE_MORE_IZOMBIE]"), _S("{STREAK}"), mChallenge->mSurvivalStage + 1);
 		PuzzleSaveStreak();
 		ClearAdvice(AdviceType::ADVICE_NONE);
 		DisplayAdvice(aMessage, MessageStyle::MESSAGE_STYLE_BIG_MIDDLE, AdviceType::ADVICE_NONE);
@@ -2521,10 +2520,10 @@ void Board::FadeOutLevel()
 	{
 		TOD_ASSERT(mApp->IsLastStand());
 		mNextSurvivalStageCounter = 500;
-		mApp->PlaySample(Sexy::SOUND_HUGE_WAVE);
+		mApp->PlaySample(Sexier::SOUND_HUGE_WAVE);
 		mApp->mMusic->FadeOut(500);
-		SexyString aFlagStr = mApp->Pluralize(GetSurvivalFlagsCompleted(), _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
-		SexyString aMsg = TodReplaceString(_S("[SUCCESSFULLY_DEFENDED]"), _S("{FLAGS}"), aFlagStr);
+		SexierString aFlagStr = mApp->Pluralize(GetSurvivalFlagsCompleted(), _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
+		SexierString aMsg = TodReplaceString(_S("[SUCCESSFULLY_DEFENDED]"), _S("{FLAGS}"), aFlagStr);
 		DisplayAdvice(aMsg, MessageStyle::MESSAGE_STYLE_BIG_MIDDLE_FAST, AdviceType::ADVICE_NONE);
 		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
 		{
@@ -2537,7 +2536,7 @@ void Board::FadeOutLevel()
 		mNextSurvivalStageCounter = 500;
 		DisplayAdvice(_S("[ADVICE_MORE_ZOMBIES]"), MessageStyle::MESSAGE_STYLE_BIG_MIDDLE, AdviceType::ADVICE_NONE);
 		mApp->mMusic->FadeOut(500);
-		mApp->PlaySample(Sexy::SOUND_HUGE_WAVE);
+		mApp->PlaySample(Sexier::SOUND_HUGE_WAVE);
 		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
 		{
 			mIceTimer[aRow] = pvz_min(mIceTimer[aRow], mNextSurvivalStageCounter);
@@ -2547,7 +2546,7 @@ void Board::FadeOutLevel()
 	mApp->SetCursor(CURSOR_POINTER);
 }
 
-void Board::DisplayAdvice(const SexyString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex)
+void Board::DisplayAdvice(const SexierString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex)
 {
 	if (theHelpIndex != AdviceType::ADVICE_NONE)
 	{
@@ -2562,7 +2561,7 @@ void Board::DisplayAdvice(const SexyString& theAdvice, MessageStyle theMessageSt
 }
 
           
-void Board::DisplayAdviceAgain(const SexyString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex)
+void Board::DisplayAdviceAgain(const SexierString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex)
 {
 	if (theHelpIndex != AdviceType::ADVICE_NONE)
 	{
@@ -2599,7 +2598,7 @@ Coin* Board::AddCoin(int theX, int theY, CoinType theCoinType, CoinMotion theCoi
     }
 	Coin* aCoin = mCoins.DataArrayAlloc();
 	aCoin->CoinInitialize(theX, theY, theCoinType, theCoinMotion);
-	if (mApp->IsFirstTimeAdventureMode() && mLevel == 1 && mApp->mPlayerInfo->GetLevel() <= 4)
+	if (mApp->IsFirstTimeAdventureMode() && mLevel == 1)
 	{
 		DisplayAdvice(_S("[ADVICE_CLICK_ON_SUN]"), MessageStyle::MESSAGE_STYLE_TUTORIAL_LEVEL1_STAY, AdviceType::ADVICE_CLICK_ON_SUN);
 	}
@@ -3734,7 +3733,7 @@ void Board::UpdateCursor()
 	if ((mPaused || mBoardFadeOutCounter >= 0 || mTimeStopCounter > 0 || 
 		mApp->mGameScene != SCENE_PLAYING) && mWidgetManager->mOverWidget != NULL)
 	{
-		mApp->SetCursor(Sexy::CURSOR_POINTER);
+		mApp->SetCursor(Sexier::CURSOR_POINTER);
 		return;
 	}
 
@@ -3827,19 +3826,19 @@ void Board::UpdateCursor()
 
 	if (mChallenge->mBeghouledMouseCapture || aShowDrag)
 	{
-		mApp->SetCursor(Sexy::CURSOR_DRAGGING);
+		mApp->SetCursor(Sexier::CURSOR_DRAGGING);
 	}
 	else if (aShowFinger)
 	{
-		mApp->SetCursor(Sexy::CURSOR_HAND);
+		mApp->SetCursor(Sexier::CURSOR_HAND);
 	}
 	else if (aHideCursor)
 	{
-		mApp->SetCursor(Sexy::CURSOR_NONE);
+		mApp->SetCursor(Sexier::CURSOR_NONE);
 	}
 	else
 	{
-		mApp->SetCursor(Sexy::CURSOR_POINTER);
+		mApp->SetCursor(Sexier::CURSOR_POINTER);
 	}
 }
 
@@ -4099,7 +4098,7 @@ void Board::UpdateToolTip()
 			return;
 		}
 
-		SexyString aZombieName = StrFormat(_S("[%s]"), GetZombieDefinition(aZombie->mZombieType).mZombieName);
+		SexierString aZombieName = StrFormat(_S("[%s]"), GetZombieDefinition(aZombie->mZombieType).mZombieName);
 		mToolTip->SetTitle(aZombieName);
 		if (mApp->CanShowAlmanac() && aZombie->mZombieType <= ZombieType::ZOMBIE_BOSS)
 		{
@@ -4575,8 +4574,8 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		}
 		else if (aReason == PlantingReason::PLANTING_NOT_ON_ART)
 		{
-			SexyString aSeedName = Plant::GetNameString(mChallenge->GetArtChallengeSeed(aGridX, aGridY), SeedType::SEED_NONE);
-			SexyString aMessage = TodReplaceString(_S("[ADVICE_WRONG_ART_TYPE]"), _S("{SEED}"), aSeedName);
+			SexierString aSeedName = Plant::GetNameString(mChallenge->GetArtChallengeSeed(aGridX, aGridY), SeedType::SEED_NONE);
+			SexierString aMessage = TodReplaceString(_S("[ADVICE_WRONG_ART_TYPE]"), _S("{SEED}"), aSeedName);
 			DisplayAdvice(aMessage, MessageStyle::MESSAGE_STYLE_HINT_FAST, AdviceType::ADVICE_PLANT_WRONG_ART_TYPE);
 		}
 		else if (aReason == PlantingReason::PLANTING_NEEDS_POT)
@@ -4875,7 +4874,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 	                                                   
 	if (mApp->IsWallnutBowlingLevel())
 	{
-		mApp->PlaySample(Sexy::SOUND_BOWLING);
+		mApp->PlaySample(Sexier::SOUND_BOWLING);
 	}
 
 	               
@@ -5282,7 +5281,7 @@ void Board::PickUpTool(GameObjectType theObjectType)
 		}
 		else
 		{
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 		}
 		break;
 
@@ -5293,7 +5292,7 @@ void Board::PickUpTool(GameObjectType theObjectType)
 		}
 		else
 		{
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 		}
 		break;
 
@@ -5309,7 +5308,7 @@ void Board::PickUpTool(GameObjectType theObjectType)
 		}
 		else
 		{
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 		}
 		break;
 
@@ -5337,7 +5336,7 @@ void Board::PickUpTool(GameObjectType theObjectType)
 			}
 			else
 			{
-				mApp->PlaySample(Sexy::SOUND_BUZZER);
+				mApp->PlaySample(Sexier::SOUND_BUZZER);
 			}
 		}
 		break;
@@ -5385,17 +5384,17 @@ void Board::MouseDown(int x, int y, int theClickCount)
 
 	if (mMenuButton->IsMouseOver() && CanInteractWithBoardButtons() && theClickCount > 0)
 	{
-		mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+		mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
 	}
 	else if (mStoreButton && mStoreButton->IsMouseOver() && CanInteractWithBoardButtons() && theClickCount > 0)
 	{
 		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 		{
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 		}
 		else if (mApp->IsLastStand() || mApp->mGameMode == GameMode::GAMEMODE_UPSELL)
 		{
-			mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+			mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
 		}
 	} 
 
@@ -5480,7 +5479,7 @@ void Board::MouseDown(int x, int y, int theClickCount)
 		{
 			mChallenge->TreeOfWisdomNextGarden();
 		}
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 	}
 	else if (aHitResult.mObjectType == GameObjectType::OBJECT_TYPE_SHOVEL ||
 		aHitResult.mObjectType == GameObjectType::OBJECT_TYPE_WATERING_CAN ||
@@ -5633,7 +5632,7 @@ void Board::MouseUp(int x, int y, int theClickCount)
 			}
 			else if (mApp->mGameMode != GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GAMEMODE_TREE_OF_WISDOM && mApp->mGameMode != GAMEMODE_UPSELL)
 			{
-				mApp->PlaySample(Sexy::SOUND_PAUSE);
+				mApp->PlaySample(Sexier::SOUND_PAUSE);
 				mApp->DoNewOptions(false);
 			}
 			else
@@ -5694,13 +5693,13 @@ void Board::Pause(bool thePause)
 	{
 		mApp->mSoundSystem->GamePause(thePause);
 		if (!mApp->mMusic->mMusicInterface)
-			mApp->mMusic->mMusicInterface = gSexyAppBase->mMusicInterface;
+			mApp->mMusic->mMusicInterface = gSexierAppBase->mMusicInterface;
 		mApp->mMusic->GameMusicPause(thePause);
 
 #ifdef _REPLANTED_SPEED_CONTROL
 		if (!thePause)
 		{
-			mPauseButton->mButtonImage = Sexy::IMAGE_PAUSE_BUTTON;
+			mPauseButton->mButtonImage = Sexier::IMAGE_PAUSE_BUTTON;
 		}
 #endif
 	}
@@ -6172,14 +6171,14 @@ void Board::ZombiesWon(Zombie* theZombie)
 	}
 	SurvivalSaveScore();
 
-	SexyString aGameOverMsg;
+	SexierString aGameOverMsg;
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM)
 	{
 		aGameOverMsg = _S("[ZOMBIQUARIUM_DEATH_MESSAGE]");
 	}
 	else if (mApp->IsLastStand())
 	{
-		SexyString aFlagStr = mApp->Pluralize(GetSurvivalFlagsCompleted(), _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
+		SexierString aFlagStr = mApp->Pluralize(GetSurvivalFlagsCompleted(), _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
 		aGameOverMsg = TodReplaceString(_S("[LAST_STAND_DEATH_MESSAGE]"), _S("{FLAGS}"), aFlagStr);
 	}
 	else if (mApp->IsEndlessIZombie(mApp->mGameMode) || mApp->IsEndlessScaryPotter(mApp->mGameMode))
@@ -6215,7 +6214,7 @@ void Board::ZombiesWon(Zombie* theZombie)
 	{
 		mApp->mSoundSystem->StopFoley((FoleyType)i);
 	}
-	mApp->PlaySample(Sexy::SOUND_LOSEMUSIC);
+	mApp->PlaySample(Sexier::SOUND_LOSEMUSIC);
 
 	ReanimatorEnsureDefinitionLoaded(ReanimationType::REANIM_ZOMBIES_WON, true);
 	Reanimation* aReanim = mApp->AddReanimation(-BOARD_OFFSET, 0, MakeRenderOrder(RenderLayer::RENDER_LAYER_SCREEN_FADE, 0, 0), ReanimationType::REANIM_ZOMBIES_WON);
@@ -6350,11 +6349,11 @@ void Board::NextWaveComing()
 
 	if (mCurrentWave == 0)
 	{
-		mApp->PlaySample(Sexy::SOUND_AWOOGA);
+		mApp->PlaySample(Sexier::SOUND_AWOOGA);
 	}
 	else if ((mApp->IsWhackAZombieLevel() && mCurrentWave == mNumWaves - 1) || IsFlagWave(mCurrentWave))
 	{
-		mApp->PlaySample(Sexy::SOUND_SIREN);
+		mApp->PlaySample(Sexier::SOUND_SIREN);
 	}
 }
 
@@ -6370,7 +6369,7 @@ void Board::UpdateZombieSpawning()
 		mFinalWaveSoundCounter--;
 		if (mFinalWaveSoundCounter == 0)
 		{
-			mApp->PlaySample(Sexy::SOUND_FINALWAVE);
+			mApp->PlaySample(Sexier::SOUND_FINALWAVE);
 		}
 	}
 
@@ -6405,7 +6404,7 @@ void Board::UpdateZombieSpawning()
 		{
 			if (mHugeWaveCountDown == 725)
 			{
-				mApp->PlaySample(Sexy::SOUND_HUGE_WAVE);
+				mApp->PlaySample(Sexier::SOUND_HUGE_WAVE);
 			}
 			else
 			{
@@ -6874,7 +6873,7 @@ void Board::UpdateGame()
 		mNukeCounter--;
 	}
 
-	if (mMainCounter == 1 && mApp->IsFirstTimeAdventureMode() && mApp->mPlayerInfo->GetLevel() <= 4)
+	if (mMainCounter == 1 && mApp->IsFirstTimeAdventureMode() && mLevel >= 1 && mLevel <= 4)
 	{
 		if (mLevel == 1)
 		{
@@ -7214,8 +7213,8 @@ void Board::DrawIce(Graphics* g, int theGridY)
 	g->PushState();
 	g->ClearClipRect();
 	int aPosY = GridToPixelY(8, theGridY) + 20;
-	int aHeight = Sexy::IMAGE_ICE->GetHeight();
-	int aWidth = Sexy::IMAGE_ICE->GetWidth();
+	int aHeight = Sexier::IMAGE_ICE->GetHeight();
+	int aWidth = Sexier::IMAGE_ICE->GetWidth();
 	int anAlpha = ClampInt(255 * mIceTimer[theGridY] / 10, 0, 255);
 	if (anAlpha < 255)
 	{
@@ -7234,9 +7233,9 @@ void Board::DrawIce(Graphics* g, int theGridY)
 		else aDeltaX = aWidth;
 		Rect aRepeatSrcRect(aWidth - aDeltaX, 0, aDeltaX, aHeight);
 		Rect aRepeatDstRect(aPosX, aPosY, aDeltaX, aHeight);
-		g->DrawImage(Sexy::IMAGE_ICE, aRepeatDstRect, aRepeatSrcRect);
+		g->DrawImage(Sexier::IMAGE_ICE, aRepeatDstRect, aRepeatSrcRect);
 	}
-	g->DrawImage(Sexy::IMAGE_ICE_CAP, mIceMinX[theGridY], aPosY);
+	g->DrawImage(Sexier::IMAGE_ICE_CAP, mIceMinX[theGridY], aPosY);
 	g->PopState();
 }
 
@@ -7258,50 +7257,50 @@ void Board::DrawBackdrop(Graphics* g)
 	Image* aBgImage = nullptr;
 	switch (mBackground)
 	{
-	case BackgroundType::BACKGROUND_1_DAY:				aBgImage = Sexy::IMAGE_BACKGROUND1;						break;
-	case BackgroundType::BACKGROUND_2_NIGHT:			aBgImage = Sexy::IMAGE_BACKGROUND2;						break;
-	case BackgroundType::BACKGROUND_3_POOL:				aBgImage = Sexy::IMAGE_BACKGROUND3;						break;
-	case BackgroundType::BACKGROUND_4_FOG:				aBgImage = Sexy::IMAGE_BACKGROUND4;						break;
-	case BackgroundType::BACKGROUND_5_ROOF:				aBgImage = Sexy::IMAGE_BACKGROUND5;						break;
-	case BackgroundType::BACKGROUND_6_BOSS:				aBgImage = Sexy::IMAGE_BACKGROUND6BOSS;					break;
-	case BackgroundType::BACKGROUND_MUSHROOM_GARDEN:	aBgImage = Sexy::IMAGE_BACKGROUND_MUSHROOMGARDEN;		break;
-	case BackgroundType::BACKGROUND_GREENHOUSE:			aBgImage = Sexy::IMAGE_BACKGROUND_GREENHOUSE;			break;
-	case BackgroundType::BACKGROUND_ZOMBIQUARIUM:		aBgImage = Sexy::IMAGE_AQUARIUM1;						break;
+	case BackgroundType::BACKGROUND_1_DAY:				aBgImage = Sexier::IMAGE_BACKGROUND1;						break;
+	case BackgroundType::BACKGROUND_2_NIGHT:			aBgImage = Sexier::IMAGE_BACKGROUND2;						break;
+	case BackgroundType::BACKGROUND_3_POOL:				aBgImage = Sexier::IMAGE_BACKGROUND3;						break;
+	case BackgroundType::BACKGROUND_4_FOG:				aBgImage = Sexier::IMAGE_BACKGROUND4;						break;
+	case BackgroundType::BACKGROUND_5_ROOF:				aBgImage = Sexier::IMAGE_BACKGROUND5;						break;
+	case BackgroundType::BACKGROUND_6_BOSS:				aBgImage = Sexier::IMAGE_BACKGROUND6BOSS;					break;
+	case BackgroundType::BACKGROUND_MUSHROOM_GARDEN:	aBgImage = Sexier::IMAGE_BACKGROUND_MUSHROOMGARDEN;		break;
+	case BackgroundType::BACKGROUND_GREENHOUSE:			aBgImage = Sexier::IMAGE_BACKGROUND_GREENHOUSE;			break;
+	case BackgroundType::BACKGROUND_ZOMBIQUARIUM:		aBgImage = Sexier::IMAGE_AQUARIUM1;						break;
 	case BackgroundType::BACKGROUND_TREEOFWISDOM:		aBgImage = nullptr;										break;
-	case BackgroundType::BACKGROUND_6:					aBgImage = Sexy::IMAGE_BACKGROUND6;						break;
+	case BackgroundType::BACKGROUND_6:					aBgImage = Sexier::IMAGE_BACKGROUND6;						break;
 	default:											TOD_ASSERT();											break;
 	}
 
 	if (mLevel == 1 && mApp->IsFirstTimeAdventureMode()                                  )
 	{
-		g->DrawImageF(Sexy::IMAGE_BACKGROUND1UNSODDED, -BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY);
-		int aWidth = TodAnimateCurve(0, 1000, mSodPosition, 0, Sexy::IMAGE_SOD1ROW->GetWidth(), TodCurves::CURVE_LINEAR);
-		Rect aSrcRect(0, 0, aWidth, Sexy::IMAGE_SOD1ROW->GetHeight());
-		g->DrawImageF(Sexy::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265, aSrcRect);
+		g->DrawImageF(Sexier::IMAGE_BACKGROUND1UNSODDED, -BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY);
+		int aWidth = TodAnimateCurve(0, 1000, mSodPosition, 0, Sexier::IMAGE_SOD1ROW->GetWidth(), TodCurves::CURVE_LINEAR);
+		Rect aSrcRect(0, 0, aWidth, Sexier::IMAGE_SOD1ROW->GetHeight());
+		g->DrawImageF(Sexier::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265, aSrcRect);
 	}
 	else if ((((mLevel == 2 || mLevel == 3) && mApp->IsFirstTimeAdventureMode()) || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RESODDED)                                  )
 	{
-		g->DrawImageF(Sexy::IMAGE_BACKGROUND1UNSODDED, -BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY);
-		g->DrawImageF(Sexy::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265);
-		int aWidth = TodAnimateCurve(0, 1000, mSodPosition, 0, Sexy::IMAGE_SOD3ROW->GetWidth(), TodCurves::CURVE_LINEAR);
-		Rect aSrcRect(0, 0, aWidth, Sexy::IMAGE_SOD3ROW->GetHeight());
-		g->DrawImageF(Sexy::IMAGE_SOD3ROW, 235 - BOARD_OFFSET, 149, aSrcRect);
+		g->DrawImageF(Sexier::IMAGE_BACKGROUND1UNSODDED, -BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY);
+		g->DrawImageF(Sexier::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265);
+		int aWidth = TodAnimateCurve(0, 1000, mSodPosition, 0, Sexier::IMAGE_SOD3ROW->GetWidth(), TodCurves::CURVE_LINEAR);
+		Rect aSrcRect(0, 0, aWidth, Sexier::IMAGE_SOD3ROW->GetHeight());
+		g->DrawImageF(Sexier::IMAGE_SOD3ROW, 235 - BOARD_OFFSET, 149, aSrcRect);
 	}
 	else if (mLevel == 4 && mApp->IsFirstTimeAdventureMode()                                  )
 	{
-		g->DrawImageF(Sexy::IMAGE_BACKGROUND1UNSODDED, -BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY);
-		g->DrawImageF(Sexy::IMAGE_SOD3ROW, 235 - BOARD_OFFSET, 149);
+		g->DrawImageF(Sexier::IMAGE_BACKGROUND1UNSODDED, -BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY);
+		g->DrawImageF(Sexier::IMAGE_SOD3ROW, 235 - BOARD_OFFSET, 149);
 		int aWidth = TodAnimateCurve(0, 1000, mSodPosition, -WIDESCREEN_OFFSETX, 773 - WIDESCREEN_OFFSETX, TodCurves::CURVE_LINEAR);
-		Rect aSrcRect(232, 0, aWidth, Sexy::IMAGE_BACKGROUND1->GetHeight());
-		g->DrawImageF(Sexy::IMAGE_BACKGROUND1, 232 - BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY, aSrcRect);
+		Rect aSrcRect(232, 0, aWidth, Sexier::IMAGE_BACKGROUND1->GetHeight());
+		g->DrawImageF(Sexier::IMAGE_BACKGROUND1, 232 - BOARD_OFFSET + WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY, aSrcRect);
 	}
 	else if (aBgImage)
 	{
-		if (aBgImage == Sexy::IMAGE_BACKGROUND_MUSHROOMGARDEN || aBgImage == Sexy::IMAGE_BACKGROUND_GREENHOUSE || aBgImage == Sexy::IMAGE_AQUARIUM1)
+		if (aBgImage == Sexier::IMAGE_BACKGROUND_MUSHROOMGARDEN || aBgImage == Sexier::IMAGE_BACKGROUND_GREENHOUSE || aBgImage == Sexier::IMAGE_AQUARIUM1)
 		{
 			g->DrawImageF(aBgImage, WIDESCREEN_OFFSETX, WIDESCREEN_OFFSETY);
 		}
-		else if (aBgImage == Sexy::IMAGE_BACKGROUND6)
+		else if (aBgImage == Sexier::IMAGE_BACKGROUND6)
 		{
 			g->DrawImageF(aBgImage, -BOARD_OFFSET, 0);
 		}
@@ -7330,13 +7329,13 @@ void Board::DrawBackdrop(Graphics* g)
 		g->PushState();
 		g->SetColorizeImages(true);
 		g->SetColor(GetFlashingColor(mMainCounter, 75));
-		g->DrawImageF(Sexy::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265);
+		g->DrawImageF(Sexier::IMAGE_SOD1ROW, 239 - BOARD_OFFSET, 265);
 		g->PopState();
 	}
 	mChallenge->DrawBackdrop(g);
 	if (mApp->mGameScene == GameScenes::SCENE_LEVEL_INTRO && StageHasGraveStones())
 	{
-		g->DrawImageF(Sexy::IMAGE_NIGHT_GRAVE_GRAPHIC, 1092, 30);         
+		g->DrawImageF(Sexier::IMAGE_NIGHT_GRAVE_GRAPHIC, 1092, 30);         
 	}
 }
 
@@ -7949,7 +7948,7 @@ bool Board::HasProgressMeter()
           
 bool Board::ProgressMeterHasFlags()
 {
-	if (mApp->IsFirstTimeAdventureMode() && mLevel == 1 && mApp->mPlayerInfo->GetLevel() <= 4)
+	if (mApp->IsFirstTimeAdventureMode() && mLevel == 1)
 		return false;
 
 	if (mApp->IsWhackAZombieLevel() ||
@@ -7971,8 +7970,8 @@ bool Board::ProgressMeterHasFlags()
 #ifdef OPENFL_HOST
 static int HostedProgressMeterWidth()
 {
-	return pvz_max(Sexy::IMAGE_FLAGMETER->GetCelWidth() + pvz_max(0, Sexy::IMAGE_FLAGMETERPARTS->GetCelWidth() - 20),
-		38 + Sexy::IMAGE_FLAGMETERLEVELPROGRESS->GetWidth());
+	return pvz_max(Sexier::IMAGE_FLAGMETER->GetCelWidth() + pvz_max(0, Sexier::IMAGE_FLAGMETERPARTS->GetCelWidth() - 20),
+		38 + Sexier::IMAGE_FLAGMETERLEVELPROGRESS->GetWidth());
 }
 #endif
 
@@ -7986,8 +7985,8 @@ void Board::DrawProgressMeter(Graphics* theGraphics)
 #ifdef OPENFL_HOST
 	const int right = mApp->mDDInterface->mWidth - mApp->mDDInterface->mWideScreenOffsetX - BOARD_HUD_MARGIN;
 	const int bottom = mApp->mDDInterface->mHeight - mApp->mDDInterface->mWideScreenOffsetY - BOARD_HUD_MARGIN;
-	const int artworkBottom = pvz_max(589 + Sexy::IMAGE_FLAGMETERLEVELPROGRESS->GetHeight(),
-		pvz_max(575 + Sexy::IMAGE_FLAGMETER->GetCelHeight(), 572 + Sexy::IMAGE_FLAGMETERPARTS->GetCelHeight()));
+	const int artworkBottom = pvz_max(589 + Sexier::IMAGE_FLAGMETERLEVELPROGRESS->GetHeight(),
+		pvz_max(575 + Sexier::IMAGE_FLAGMETER->GetCelHeight(), 572 + Sexier::IMAGE_FLAGMETERPARTS->GetCelHeight()));
 	shifted.mTransX += right - HostedProgressMeterWidth() - 600;
 	shifted.mTransY += bottom - artworkBottom;
 #endif
@@ -7996,13 +7995,13 @@ void Board::DrawProgressMeter(Graphics* theGraphics)
 	                                                                                                       
 	                                           
 	                                                                                                       
-	g->DrawImageCel(Sexy::IMAGE_FLAGMETER, 600, 575, 0);
-	int aCelWidth = Sexy::IMAGE_FLAGMETER->GetCelWidth();
-	int aCelHeight = Sexy::IMAGE_FLAGMETER->GetCelHeight();
+	g->DrawImageCel(Sexier::IMAGE_FLAGMETER, 600, 575, 0);
+	int aCelWidth = Sexier::IMAGE_FLAGMETER->GetCelWidth();
+	int aCelHeight = Sexier::IMAGE_FLAGMETER->GetCelHeight();
 	int aClipWidth = TodAnimateCurve(0, PROGRESS_METER_COUNTER, mProgressMeterWidth, 0, 143, TodCurves::CURVE_LINEAR);
 	Rect aSrcRect(aCelWidth - aClipWidth - 7, aCelHeight, aClipWidth, aCelHeight);
 	Rect aDstRect(aCelWidth - aClipWidth + 593, 575, aClipWidth, aCelHeight);
-	g->DrawImage(Sexy::IMAGE_FLAGMETER, aDstRect, aSrcRect);
+	g->DrawImage(Sexier::IMAGE_FLAGMETER, aDstRect, aSrcRect);
 	
 	                                                                                                       
 	                                                                
@@ -8012,37 +8011,37 @@ void Board::DrawProgressMeter(Graphics* theGraphics)
 	                         
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST)
 	{
-		SexyString aMatchStr = StrFormat(_S("%d/%d %s"), mChallenge->mChallengeScore, 75, TodStringTranslate(_S("[MATCHES]")).c_str());
-		TodDrawString(g, aMatchStr, aPosX, 589, Sexy::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
+		SexierString aMatchStr = StrFormat(_S("%d/%d %s"), mChallenge->mChallengeScore, 75, TodStringTranslate(_S("[MATCHES]")).c_str());
+		TodDrawString(g, aMatchStr, aPosX, 589, Sexier::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 	else if (mApp->IsSquirrelLevel())
 	{
-		SexyString aMatchStr = StrFormat(_S("%d/%d %s"), mChallenge->mChallengeScore, 7, TodStringTranslate(_S("[SQUIRRELS]")).c_str());
-		TodDrawString(g, aMatchStr, aPosX, 589, Sexy::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
+		SexierString aMatchStr = StrFormat(_S("%d/%d %s"), mChallenge->mChallengeScore, 7, TodStringTranslate(_S("[SQUIRRELS]")).c_str());
+		TodDrawString(g, aMatchStr, aPosX, 589, Sexier::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SLOT_MACHINE)
 	{
 		int aSunMoney = ClampInt(mSunMoney, 0, 2000);
-		SexyString aMatchStr = StrFormat(_S("%d/%d %s"), aSunMoney, 2000, TodStringTranslate(_S("[SUN]")).c_str());
-		TodDrawString(g, aMatchStr, aPosX, 589, Sexy::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
+		SexierString aMatchStr = StrFormat(_S("%d/%d %s"), aSunMoney, 2000, TodStringTranslate(_S("[SUN]")).c_str());
+		TodDrawString(g, aMatchStr, aPosX, 589, Sexier::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIQUARIUM)
 	{
 		int aSunMoney = ClampInt(mSunMoney, 0, 1000);
-		SexyString aMatchStr = StrFormat(_S("%d/%d %s"), aSunMoney, 1000, TodStringTranslate(_S("[SUN]")).c_str());
-		TodDrawString(g, aMatchStr, aPosX, 589, Sexy::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
+		SexierString aMatchStr = StrFormat(_S("%d/%d %s"), aSunMoney, 1000, TodStringTranslate(_S("[SUN]")).c_str());
+		TodDrawString(g, aMatchStr, aPosX, 589, Sexier::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 #ifdef _DS_MINIGAMES
 	else if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIE_TRAP)
 	{
-		SexyString aMatchStr = StrFormat(_S("%d/35 zombies"), mChallenge->mZombieTrap.Score());
-		TodDrawString(g, aMatchStr, aPosX, 589, Sexy::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
+		SexierString aMatchStr = StrFormat(_S("%d/35 zombies"), mChallenge->mZombieTrap.Score());
+		TodDrawString(g, aMatchStr, aPosX, 589, Sexier::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 #endif
 	else if (mApp->IsIZombieLevel())
 	{
-		SexyString aMatchStr = StrFormat(_S("%d/%d %s"), mChallenge->mChallengeScore, 5, TodStringTranslate(_S("[BRAINS]")).c_str());
-		TodDrawString(g, aMatchStr, aPosX, 589, Sexy::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
+		SexierString aMatchStr = StrFormat(_S("%d/%d %s"), mChallenge->mChallengeScore, 5, TodStringTranslate(_S("[BRAINS]")).c_str());
+		TodDrawString(g, aMatchStr, aPosX, 589, Sexier::FONT_DWARVENTODCRAFT12, aColor, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 	else if (ProgressMeterHasFlags())
 	{
@@ -8065,16 +8064,16 @@ void Board::DrawProgressMeter(Graphics* theGraphics)
 			                           
 			int aPosX = TodAnimateCurve(0, mNumWaves, aTotalWavesAtFlag, aFlagsPosEnd, 606, TodCurves::CURVE_LINEAR);
 			               
-			g->DrawImageCel(Sexy::IMAGE_FLAGMETERPARTS, aPosX, 571, 1, 0);
+			g->DrawImageCel(Sexier::IMAGE_FLAGMETERPARTS, aPosX, 571, 1, 0);
 			               
-			g->DrawImageCel(Sexy::IMAGE_FLAGMETERPARTS, aPosX, 572 - aHeight, 2, 0);
+			g->DrawImageCel(Sexier::IMAGE_FLAGMETERPARTS, aPosX, 572 - aHeight, 2, 0);
 		}
 	}
 	                                                                                                       
 	                                     
 	                                                                                                       
 	                                       
-	g->DrawImage(Sexy::IMAGE_FLAGMETERLEVELPROGRESS, 638, 589);
+	g->DrawImage(Sexier::IMAGE_FLAGMETERLEVELPROGRESS, 638, 589);
 	                                                                                             
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || 
 		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
@@ -8091,7 +8090,7 @@ void Board::DrawProgressMeter(Graphics* theGraphics)
 	}
 	                  
 	int aHeadProgress = TodAnimateCurve(0, 150, mProgressMeterWidth, 0, 135, CURVE_LINEAR);
-	g->DrawImageCel(Sexy::IMAGE_FLAGMETERPARTS, aCelWidth - aHeadProgress + 580, 572, 0, 0);
+	g->DrawImageCel(Sexier::IMAGE_FLAGMETERPARTS, aCelWidth - aHeadProgress + 580, 572, 0, 0);
 }
 
           
@@ -8099,10 +8098,10 @@ void Board::DrawHouseDoorBottom(Graphics* g)
 {
 	switch (mBackground)
 	{
-	case BackgroundType::BACKGROUND_1_DAY:		g->DrawImage(Sexy::IMAGE_BACKGROUND1_GAMEOVER_INTERIOR_OVERLAY, -126, 225);		break;
-	case BackgroundType::BACKGROUND_2_NIGHT:	g->DrawImage(Sexy::IMAGE_BACKGROUND2_GAMEOVER_INTERIOR_OVERLAY, -125, 196);		break;
-	case BackgroundType::BACKGROUND_3_POOL:		g->DrawImage(Sexy::IMAGE_BACKGROUND3_GAMEOVER_INTERIOR_OVERLAY, -171, 241);		break;
-	case BackgroundType::BACKGROUND_4_FOG:		g->DrawImage(Sexy::IMAGE_BACKGROUND4_GAMEOVER_INTERIOR_OVERLAY, -172, 246);		break;
+	case BackgroundType::BACKGROUND_1_DAY:		g->DrawImage(Sexier::IMAGE_BACKGROUND1_GAMEOVER_INTERIOR_OVERLAY, -126, 225);		break;
+	case BackgroundType::BACKGROUND_2_NIGHT:	g->DrawImage(Sexier::IMAGE_BACKGROUND2_GAMEOVER_INTERIOR_OVERLAY, -125, 196);		break;
+	case BackgroundType::BACKGROUND_3_POOL:		g->DrawImage(Sexier::IMAGE_BACKGROUND3_GAMEOVER_INTERIOR_OVERLAY, -171, 241);		break;
+	case BackgroundType::BACKGROUND_4_FOG:		g->DrawImage(Sexier::IMAGE_BACKGROUND4_GAMEOVER_INTERIOR_OVERLAY, -172, 246);		break;
 	default:																													break;
 	}
 }
@@ -8112,12 +8111,12 @@ void Board::DrawHouseDoorTop(Graphics* g)
 {
 	switch (mBackground)
 	{
-	case BackgroundType::BACKGROUND_1_DAY:		g->DrawImage(Sexy::IMAGE_BACKGROUND1_GAMEOVER_MASK, -130, 202);		break;
-	case BackgroundType::BACKGROUND_2_NIGHT:	g->DrawImage(Sexy::IMAGE_BACKGROUND2_GAMEOVER_MASK, -128, 207);		break;
-	case BackgroundType::BACKGROUND_3_POOL:		g->DrawImage(Sexy::IMAGE_BACKGROUND3_GAMEOVER_MASK, -172, 234);		break;
-	case BackgroundType::BACKGROUND_4_FOG:		g->DrawImage(Sexy::IMAGE_BACKGROUND4_GAMEOVER_MASK, -173, 133);		break;
-	case BackgroundType::BACKGROUND_5_ROOF:		g->DrawImage(Sexy::IMAGE_BACKGROUND5_GAMEOVER_MASK, -220, 81);		break;
-	case BackgroundType::BACKGROUND_6_BOSS:		g->DrawImage(Sexy::IMAGE_BACKGROUND6_GAMEOVER_MASK, -220, 81);		break;
+	case BackgroundType::BACKGROUND_1_DAY:		g->DrawImage(Sexier::IMAGE_BACKGROUND1_GAMEOVER_MASK, -130, 202);		break;
+	case BackgroundType::BACKGROUND_2_NIGHT:	g->DrawImage(Sexier::IMAGE_BACKGROUND2_GAMEOVER_MASK, -128, 207);		break;
+	case BackgroundType::BACKGROUND_3_POOL:		g->DrawImage(Sexier::IMAGE_BACKGROUND3_GAMEOVER_MASK, -172, 234);		break;
+	case BackgroundType::BACKGROUND_4_FOG:		g->DrawImage(Sexier::IMAGE_BACKGROUND4_GAMEOVER_MASK, -173, 133);		break;
+	case BackgroundType::BACKGROUND_5_ROOF:		g->DrawImage(Sexier::IMAGE_BACKGROUND5_GAMEOVER_MASK, -220, 81);		break;
+	case BackgroundType::BACKGROUND_6_BOSS:		g->DrawImage(Sexier::IMAGE_BACKGROUND6_GAMEOVER_MASK, -220, 81);		break;
 	default:																										break;
 	}
 }
@@ -8130,8 +8129,8 @@ void Board::DrawLevel(Graphics* g)
 	                                                                                                       
 	int aPosX = 780;
 	int aPosY = 595;
-	SexyString aLevelStr;
-	const int fontHeight = Sexy::FONT_HOUSEOFTERROR16->GetHeight();
+	SexierString aLevelStr;
+	const int fontHeight = Sexier::FONT_HOUSEOFTERROR16->GetHeight();
 	int containerWidth = 100;
 
 	
@@ -8147,8 +8146,8 @@ void Board::DrawLevel(Graphics* g)
 			int aFlags = GetSurvivalFlagsCompleted();
 			if (aFlags > 0)
 			{
-				SexyString aFlagStr = mApp->Pluralize(aFlags, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
-				SexyString aCompletedStr = TodReplaceString(_S("[FLAGS_COMPLETED]"), _S("{FLAGS}"), aFlagStr);
+				SexierString aFlagStr = mApp->Pluralize(aFlags, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
+				SexierString aCompletedStr = TodReplaceString(_S("[FLAGS_COMPLETED]"), _S("{FLAGS}"), aFlagStr);
 				if (mApp->mDDInterface->mWideScreenExtraHeight == 0)
 				{
 					aLevelStr = StrFormat(_S("%s - %s"), TodStringTranslate(aLevelStr).c_str(), aCompletedStr.c_str());
@@ -8170,7 +8169,7 @@ void Board::DrawLevel(Graphics* g)
 			}
 			if (aStreak > 0)
 			{
-				SexyString aStreakStr = TodReplaceNumberString(_S("[ENDLESS_STREAK]"), _S("{STREAK}"), aStreak);
+				SexierString aStreakStr = TodReplaceNumberString(_S("[ENDLESS_STREAK]"), _S("{STREAK}"), aStreak);
 				if (mApp->mDDInterface->mWideScreenExtraHeight == 0)
 				{
 					aLevelStr = StrFormat(_S("%s - %s"), TodStringTranslate(aLevelStr).c_str(), aStreakStr.c_str());
@@ -8206,14 +8205,14 @@ void Board::DrawLevel(Graphics* g)
 	}
 	else
 #endif
-		aPosY -= Sexy::FONT_HOUSEOFTERROR16->GetDescent();
+		aPosY -= Sexier::FONT_HOUSEOFTERROR16->GetDescent();
 
 	if (mChallenge->mChallengeState == ChallengeState::STATECHALLENGE_ZEN_FADING)
 		aPosY += TodAnimateCurve(50, 0, mChallenge->mChallengeStateCounter, 0, 50, TodCurves::CURVE_EASE_IN_OUT);
 
-	auto* font = Sexy::FONT_HOUSEOFTERROR16;
+	auto* font = Sexier::FONT_HOUSEOFTERROR16;
 	const Color color(224, 187, 98);
-	const SexyString label = TodStringTranslate(aLevelStr);
+	const SexierString label = TodStringTranslate(aLevelStr);
 	const int width = 240;
 	const int height = TodDrawStringWrappedHelper(g, label, Rect(0, 0, width, 0), font, color, DS_ALIGN_RIGHT, false, true);
 	TodDrawStringWrapped(g, label, Rect(aPosX - width, aPosY + font->GetDescent() - height, width, height),
@@ -8226,7 +8225,7 @@ void Board::DrawLevel(Graphics* g)
 #ifdef _REPLANTED_SPEED_CONTROL
 	else if (mAllowSpeedMod && !mLevelAwardSpawned && mApp->mGameScene == GameScenes::SCENE_PLAYING)
 	{
-		aPosX -= Sexy::FONT_HOUSEOFTERROR16->StringWidth("1.0x") + 8 + 101;
+		aPosX -= Sexier::FONT_HOUSEOFTERROR16->StringWidth("1.0x") + 8 + 101;
 	}
 #endif
 
@@ -8236,14 +8235,14 @@ void Board::DrawLevel(Graphics* g)
 	}
 	if (mApp->mDDInterface->mWideScreenExtraHeight == 0)
 	{
-		TodDrawString(g, aLevelStr, aPosX, aPosY, Sexy::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_RIGHT);
+		TodDrawString(g, aLevelStr, aPosX, aPosY, Sexier::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_RIGHT);
 	}
 	else
 	{
-		SexyString translatedtext = TodStringTranslate(aLevelStr) + _S(" ");
-		int strWidth = Sexy::FONT_HOUSEOFTERROR16->StringWidth(translatedtext);
-		int strHeight = pvz_max(TodDrawStringWrappedHelper(g, translatedtext, Rect(aPosX + 6 - strWidth / 2, aPosY + 76, containerWidth, fontHeight), Sexy::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_CENTER, false, true) - 30, 0);
-		TodDrawStringWrapped(g, aLevelStr, Rect(aPosX - (containerWidth - 8), aPosY - fontHeight / 1.5f - strHeight / 2, containerWidth, fontHeight), Sexy::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_CENTER);
+		SexierString translatedtext = TodStringTranslate(aLevelStr) + _S(" ");
+		int strWidth = Sexier::FONT_HOUSEOFTERROR16->StringWidth(translatedtext);
+		int strHeight = pvz_max(TodDrawStringWrappedHelper(g, translatedtext, Rect(aPosX + 6 - strWidth / 2, aPosY + 76, containerWidth, fontHeight), Sexier::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_CENTER, false, true) - 30, 0);
+		TodDrawStringWrapped(g, aLevelStr, Rect(aPosX - (containerWidth - 8), aPosY - fontHeight / 1.5f - strHeight / 2, containerWidth, fontHeight), Sexier::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_CENTER);
 	}
 
 #endif
@@ -8269,7 +8268,7 @@ float Board::GetSpeedValue(SpeedMod theMod)
 	}
 }
 
-SexyString Board::GetSpeedString()
+SexierString Board::GetSpeedString()
 {
 	float prevSpeed = GetSpeedValue(mPrevSpeedMod);
 	float currentSpeed = GetSpeedValue(mSpeedMod);
@@ -8293,9 +8292,9 @@ void Board::DrawSpeed(Graphics* g)
 	                                                                                                       
 	int aPosX = 780;
 	int aPosY = 595;
-	const int fontHeight = Sexy::FONT_HOUSEOFTERROR16->GetHeight();
-	SexyString aSpeedStr = GetSpeedString();
-	float aStrWidth = Sexy::FONT_HOUSEOFTERROR16->StringWidth("1.0x");
+	const int fontHeight = Sexier::FONT_HOUSEOFTERROR16->GetHeight();
+	SexierString aSpeedStr = GetSpeedString();
+	float aStrWidth = Sexier::FONT_HOUSEOFTERROR16->StringWidth("1.0x");
 
 	                                                                                                       
 	                                              
@@ -8311,20 +8310,20 @@ void Board::DrawSpeed(Graphics* g)
 	if (HasProgressMeter())
 	{
 		aPosX -= 30;
-		aPosY -= Sexy::IMAGE_FLAGMETERPARTS->GetHeight() + 8;
+		aPosY -= Sexier::IMAGE_FLAGMETERPARTS->GetHeight() + 8;
 	}
 #endif
 
-	mSpeedupButton->mX = aPosX - aStrWidth - 12 - Sexy::IMAGE_SPEEDUP_BUTTON->GetWidth() + mApp->mDDInterface->mWideScreenOffsetX;
+	mSpeedupButton->mX = aPosX - aStrWidth - 12 - Sexier::IMAGE_SPEEDUP_BUTTON->GetWidth() + mApp->mDDInterface->mWideScreenOffsetX;
 	mSpeedupButton->mY = aPosY - fontHeight / 2 - 4 + mApp->mDDInterface->mWideScreenOffsetY;
 
 	mSlowdownButton->mButtonImage = mSpeedMod < SpeedMod::SPEED_NORMAL ? IMAGE_SLOWDOWN_BUTTON_PRESSED : IMAGE_SLOWDOWN_BUTTON;
 	mSpeedupButton->mButtonImage = mSpeedMod > SpeedMod::SPEED_NORMAL ? IMAGE_SPEEDUP_BUTTON_PRESSED : IMAGE_SPEEDUP_BUTTON;
 
-	mPauseButton->mX = mSpeedupButton->mX - Sexy::IMAGE_SPEEDUP_BUTTON->GetWidth() - 4 ;
+	mPauseButton->mX = mSpeedupButton->mX - Sexier::IMAGE_SPEEDUP_BUTTON->GetWidth() - 4 ;
 	mPauseButton->mY = mSpeedupButton->mY;
 
-	mSlowdownButton->mX = mPauseButton->mX - Sexy::IMAGE_SLOWDOWN_BUTTON->GetWidth() - 4;
+	mSlowdownButton->mX = mPauseButton->mX - Sexier::IMAGE_SLOWDOWN_BUTTON->GetWidth() - 4;
 	mSlowdownButton->mY = mPauseButton->mY;
 
 	Graphics gSlowdownButton(*g);
@@ -8358,20 +8357,20 @@ void Board::DrawSpeed(Graphics* g)
 	if (!mSpeedupButton->mDisabled)
 		mSpeedupButton->Render(&gSpeedupButton);
 
-	float curStrWidth = Sexy::FONT_HOUSEOFTERROR16->StringWidth(GetSpeedString());
+	float curStrWidth = Sexier::FONT_HOUSEOFTERROR16->StringWidth(GetSpeedString());
 
 	float aScale = 1.0f;
 	if (mQECounter == 0)
 	{
-		TodDrawString(g, GetSpeedString(), aPosX - curStrWidth / 2, aPosY, Sexy::FONT_HOUSEOFTERROR16, Color(237, 241, 170), DrawStringJustification::DS_ALIGN_CENTER);
+		TodDrawString(g, GetSpeedString(), aPosX - curStrWidth / 2, aPosY, Sexier::FONT_HOUSEOFTERROR16, Color(237, 241, 170), DrawStringJustification::DS_ALIGN_CENTER);
 	}
 	else
 	{
 		aScale = TodAnimateCurveFloat(35, 0, mQECounter, 1.0f, 1.2f, TodCurves::CURVE_BOUNCE);
 
-		SexyTransform2D aMatrix;
+		SexierTransform2D aMatrix;
 		TodScaleTransformMatrix(aMatrix, aPosX - curStrWidth + mApp->mDDInterface->mWideScreenOffsetX, aPosY + mApp->mDDInterface->mWideScreenOffsetY, aScale, aScale);
-		TodDrawStringMatrix(g, Sexy::FONT_HOUSEOFTERROR16, aMatrix, aSpeedStr, Color(237, 241, 170));
+		TodDrawStringMatrix(g, Sexier::FONT_HOUSEOFTERROR16, aMatrix, aSpeedStr, Color(237, 241, 170));
 	}
 
 }
@@ -8387,11 +8386,11 @@ void Board::DrawZenWheelBarrowButton(Graphics* g, int theOffsetY)
 	{
 		if (mChallenge->mChallengeState == ChallengeState::STATECHALLENGE_ZEN_FADING)
 		{
-			g->DrawImage(Sexy::IMAGE_ZEN_WHEELBARROW, aButtonRect.mX - 7, aButtonRect.mY + theOffsetY - 3);
+			g->DrawImage(Sexier::IMAGE_ZEN_WHEELBARROW, aButtonRect.mX - 7, aButtonRect.mY + theOffsetY - 3);
 		}
 		else
 		{
-			g->DrawImage(Sexy::IMAGE_ZEN_WHEELBARROW, aButtonRect.mX - 7, aButtonRect.mY + theOffsetY + 4);
+			g->DrawImage(Sexier::IMAGE_ZEN_WHEELBARROW, aButtonRect.mX - 7, aButtonRect.mY + theOffsetY + 4);
 		}
 
 		if (aPlant->mPlantAge == PottedPlantAge::PLANTAGE_SMALL)
@@ -8409,7 +8408,7 @@ void Board::DrawZenWheelBarrowButton(Graphics* g, int theOffsetY)
 	}
 	else
 	{
-		g->DrawImage(Sexy::IMAGE_ZEN_WHEELBARROW, aButtonRect.mX - 7, aButtonRect.mY + theOffsetY - 3);
+		g->DrawImage(Sexier::IMAGE_ZEN_WHEELBARROW, aButtonRect.mX - 7, aButtonRect.mY + theOffsetY - 3);
 	}
 }
 
@@ -8434,13 +8433,13 @@ void Board::DrawZenButtons(Graphics* g)
 			aButtonRect.mX = 564;
 			if (!mMenuButton->mDisabled)                          
 			{
-				g->DrawImage(Sexy::IMAGE_ZEN_NEXTGARDEN, aButtonRect.mX + 2, aButtonRect.mY + aOffsetY);
+				g->DrawImage(Sexier::IMAGE_ZEN_NEXTGARDEN, aButtonRect.mX + 2, aButtonRect.mY + aOffsetY);
 			}
 		}
 		else
 		{
 			GetZenButtonRect(aTool, aButtonRect);
-			g->DrawImage(Sexy::IMAGE_SHOVELBANK, aButtonRect.mX, aButtonRect.mY + aOffsetY);
+			g->DrawImage(Sexier::IMAGE_SHOVELBANK, aButtonRect.mX, aButtonRect.mY + aOffsetY);
 			if ((int)mCursorObject->mCursorType == (int)CursorType::CURSOR_TYPE_WATERING_CAN + (int)aTool - 6)
 			{
 				continue;                                                  
@@ -8450,11 +8449,11 @@ void Board::DrawZenButtons(Graphics* g)
 			{
 				if (mApp->mPlayerInfo->mPurchases[(int)StoreItem::STORE_ITEM_GOLD_WATERINGCAN])
 				{
-					g->DrawImage(Sexy::IMAGE_WATERINGCANGOLD, aButtonRect.mX - 2, aButtonRect.mY + aOffsetY - 6);
+					g->DrawImage(Sexier::IMAGE_WATERINGCANGOLD, aButtonRect.mX - 2, aButtonRect.mY + aOffsetY - 6);
 				}
 				else
 				{
-					g->DrawImage(Sexy::IMAGE_WATERINGCAN, aButtonRect.mX - 2, aButtonRect.mY + aOffsetY - 6);
+					g->DrawImage(Sexier::IMAGE_WATERINGCAN, aButtonRect.mX - 2, aButtonRect.mY + aOffsetY - 6);
 				}
 			}
 			else if (aTool == GameObjectType::OBJECT_TYPE_FERTILIZER)
@@ -8470,11 +8469,11 @@ void Board::DrawZenButtons(Graphics* g)
 					g->SetColorizeImages(true);
 					g->SetColor(GetFlashingColor(mMainCounter, 75));
 				}
-				g->DrawImage(Sexy::IMAGE_FERTILIZER, aButtonRect.mX - 6, aButtonRect.mY + aOffsetY - 7);
+				g->DrawImage(Sexier::IMAGE_FERTILIZER, aButtonRect.mX - 6, aButtonRect.mY + aOffsetY - 7);
 				g->SetColorizeImages(false);
 
-				SexyString aChargeString = StrFormat(_S("x%d"), aCharges);
-				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexy::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
+				SexierString aChargeString = StrFormat(_S("x%d"), aCharges);
+				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
 			}
 			else if (aTool == GameObjectType::OBJECT_TYPE_BUG_SPRAY)
 			{
@@ -8484,15 +8483,15 @@ void Board::DrawZenButtons(Graphics* g)
 					g->SetColorizeImages(true);
 					g->SetColor(Color(128, 128, 128));
 				}
-				g->DrawImage(Sexy::IMAGE_BUG_SPRAY, aButtonRect.mX, aButtonRect.mY + aOffsetY - 1);
+				g->DrawImage(Sexier::IMAGE_BUG_SPRAY, aButtonRect.mX, aButtonRect.mY + aOffsetY - 1);
 				g->SetColorizeImages(false);
 
-				SexyString aChargeString = StrFormat(_S("x%d"), aCharges);
-				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexy::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
+				SexierString aChargeString = StrFormat(_S("x%d"), aCharges);
+				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
 			}
 			else if (aTool == GameObjectType::OBJECT_TYPE_PHONOGRAPH)
 			{
-				g->DrawImage(Sexy::IMAGE_PHONOGRAPH, aButtonRect.mX + 2, aButtonRect.mY + aOffsetY + 2);
+				g->DrawImage(Sexier::IMAGE_PHONOGRAPH, aButtonRect.mX + 2, aButtonRect.mY + aOffsetY + 2);
 			}
 			else if (aTool == GameObjectType::OBJECT_TYPE_CHOCOLATE)
 			{
@@ -8502,23 +8501,23 @@ void Board::DrawZenButtons(Graphics* g)
 					g->SetColorizeImages(true);
 					g->SetColor(Color(128, 128, 128));
 				}
-				g->DrawImage(Sexy::IMAGE_CHOCOLATE, aButtonRect.mX + 6, aButtonRect.mY + aOffsetY + 4);
+				g->DrawImage(Sexier::IMAGE_CHOCOLATE, aButtonRect.mX + 6, aButtonRect.mY + aOffsetY + 4);
 				g->SetColorizeImages(false);
 
-				SexyString aChargeString = StrFormat(_S("x%d"), aCharges);
-				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexy::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
+				SexierString aChargeString = StrFormat(_S("x%d"), aCharges);
+				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
 			}
 			else if (aTool == GameObjectType::OBJECT_TYPE_GLOVE)
 			{
 				if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE && 
 					mCursorObject->mCursorType != CursorType::CURSOR_TYPE_PLANT_FROM_WHEEL_BARROW)
 				{
-					g->DrawImage(Sexy::IMAGE_ZEN_GARDENGLOVE, aButtonRect.mX - 6, aButtonRect.mY + aOffsetY - 4);
+					g->DrawImage(Sexier::IMAGE_ZEN_GARDENGLOVE, aButtonRect.mX - 6, aButtonRect.mY + aOffsetY - 4);
 				}
 			}
 			else if (aTool == GameObjectType::OBJECT_TYPE_MONEY_SIGN)
 			{
-				g->DrawImage(Sexy::IMAGE_ZEN_MONEYSIGN, aButtonRect.mX - 5, aButtonRect.mY + aOffsetY - 4);
+				g->DrawImage(Sexier::IMAGE_ZEN_MONEYSIGN, aButtonRect.mX - 5, aButtonRect.mY + aOffsetY - 4);
 			}
 			else if (aTool == GameObjectType::OBJECT_TYPE_WHEELBARROW)
 			{
@@ -8538,11 +8537,11 @@ void Board::DrawZenButtons(Graphics* g)
 					g->SetColorizeImages(true);
 					g->SetColor(Color(128, 128, 128));
 				}
-				g->DrawImage(Sexy::IMAGE_TREEFOOD, aButtonRect.mX - 6, aButtonRect.mY + aOffsetY - 7);
+				g->DrawImage(Sexier::IMAGE_TREEFOOD, aButtonRect.mX - 6, aButtonRect.mY + aOffsetY - 7);
 				g->SetColorizeImages(false);
 
-				SexyString aChargeString = StrFormat(_S("x%d"), aCharges);
-				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexy::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
+				SexierString aChargeString = StrFormat(_S("x%d"), aCharges);
+				TodDrawString(g, aChargeString, aButtonRect.mX + 64, aButtonRect.mY + aOffsetY + 65, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
 			}
 		}
 	}
@@ -8556,7 +8555,7 @@ void Board::DrawShovel(Graphics* g)
 		if (mShowShovel)
 		{
 			Rect aShovelRect = GetShovelButtonRect();
-			g->DrawImage(Sexy::IMAGE_SHOVELBANK, aShovelRect.mX, aShovelRect.mY);
+			g->DrawImage(Sexier::IMAGE_SHOVELBANK, aShovelRect.mX, aShovelRect.mY);
 
 			if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_SHOVEL)
 			{
@@ -8565,7 +8564,7 @@ void Board::DrawShovel(Graphics* g)
 					g->SetColorizeImages(true);
 					g->SetColor(GetFlashingColor(mMainCounter, 75));
 				}
-				TodDrawImageScaledF(g, Sexy::IMAGE_SHOVEL_HI_RES, aShovelRect.mX + 5, aShovelRect.mY + 5, 0.5f, 0.5f);
+				TodDrawImageScaledF(g, Sexier::IMAGE_SHOVEL_HI_RES, aShovelRect.mX + 5, aShovelRect.mY + 5, 0.5f, 0.5f);
 				g->SetColorizeImages(false);
 			}
 		}
@@ -8580,7 +8579,7 @@ void Board::DrawShovel(Graphics* g)
           
 void Board::DrawDebugText(Graphics* g)
 {
-	SexyString aText;
+	SexierString aText;
 
 	switch (mDebugTextMode)
 	{
@@ -9026,14 +9025,14 @@ void Board::DrawUIBottom(Graphics* g)
 		g->mFastStretch = !mApp->Is3DAccelerated();
 		int aWaveTime = abs(mMainCounter / 8 % 22 - 11);
 		g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
-		g->DrawImageCel(Sexy::IMAGE_WAVESIDE, -240, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, -80, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 80, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 240, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 400, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 560, 40, aWaveTime);
-		g->DrawImageCel(Sexy::IMAGE_WAVECENTER, 720, 40, aWaveTime);
-		TodDrawImageCelScaled(g, Sexy::IMAGE_WAVESIDE, (1040) - Sexy::IMAGE_WAVESIDE->mWidth, 40, 0, aWaveTime, -1.0f, 1.0f);
+		g->DrawImageCel(Sexier::IMAGE_WAVESIDE, -240, 40, aWaveTime);
+		g->DrawImageCel(Sexier::IMAGE_WAVECENTER, -80, 40, aWaveTime);
+		g->DrawImageCel(Sexier::IMAGE_WAVECENTER, 80, 40, aWaveTime);
+		g->DrawImageCel(Sexier::IMAGE_WAVECENTER, 240, 40, aWaveTime);
+		g->DrawImageCel(Sexier::IMAGE_WAVECENTER, 400, 40, aWaveTime);
+		g->DrawImageCel(Sexier::IMAGE_WAVECENTER, 560, 40, aWaveTime);
+		g->DrawImageCel(Sexier::IMAGE_WAVECENTER, 720, 40, aWaveTime);
+		TodDrawImageCelScaled(g, Sexier::IMAGE_WAVESIDE, (1040) - Sexier::IMAGE_WAVESIDE->mWidth, 40, 0, aWaveTime, -1.0f, 1.0f);
 		g->PopState();
 
 	}
@@ -9061,14 +9060,14 @@ void Board::DrawUIBottom(Graphics* g)
 
 #ifdef _DS_MINIGAMES
 		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_HEAT_WAVE && mApp->mGameScene == SCENE_PLAYING) {
-			int aCelWidth = Sexy::IMAGE_FLAGMETER->GetCelWidth();
-			int aCelHeight = Sexy::IMAGE_FLAGMETER->GetCelHeight();
+			int aCelWidth = Sexier::IMAGE_FLAGMETER->GetCelWidth();
+			int aCelHeight = Sexier::IMAGE_FLAGMETER->GetCelHeight();
 			int posX = 340 - aCelWidth / 2, posY = 41;
 
 
 			g->PushState();
 
-			TodDrawImageCelScaled(g, Sexy::IMAGE_FLAGMETER, posX, posY, 0, 0, 1.65f, 1.0f);
+			TodDrawImageCelScaled(g, Sexier::IMAGE_FLAGMETER, posX, posY, 0, 0, 1.65f, 1.0f);
 
 			int aClipWidth = TodAnimateCurve(0, 2000, mChallenge->mChallengeStateCounter, 0, 143, TodCurves::CURVE_LINEAR);
 
@@ -9078,9 +9077,9 @@ void Board::DrawUIBottom(Graphics* g)
 			g->SetColorizeImages(true);
 			g->SetColor(Color(255, 0, 0));
 			g->SetClipRect(posX + 7, posY + 7, aCelWidth * 1.65f + 11, aCelHeight - 18);
-			g->DrawImage(Sexy::IMAGE_FLAGMETER, aDstRect, aSrcRect);
+			g->DrawImage(Sexier::IMAGE_FLAGMETER, aDstRect, aSrcRect);
 			g->SetDrawMode(Graphics::DRAWMODE_ADDITIVE);
-			g->DrawImage(Sexy::IMAGE_FLAGMETER, aDstRect, aSrcRect);
+			g->DrawImage(Sexier::IMAGE_FLAGMETER, aDstRect, aSrcRect);
 
 			g->PopState();
 
@@ -9097,7 +9096,7 @@ void Board::DrawUIBottom(Graphics* g)
 					}
 				}
 			}
-			if (shoutAllowed) TodDrawString(g, _S("[SHOUT_LABEL]"), posX + 5, posY - 3, Sexy::FONT_HOUSEOFTERROR20, Color(0xFF0000), DS_ALIGN_LEFT);
+			if (shoutAllowed) TodDrawString(g, _S("[SHOUT_LABEL]"), posX + 5, posY - 3, Sexier::FONT_HOUSEOFTERROR20, Color(0xFF0000), DS_ALIGN_LEFT);
 		}
 #endif
 
@@ -9107,12 +9106,12 @@ void Board::DrawUIBottom(Graphics* g)
 		{
 			float fX = (BOARD_WIDTH - IMAGE_BRAIN->GetWidth()) / 2.0f;
 			g->DrawImageF(IMAGE_BRAIN, fX, 0.0f);
-			SexyTransform2D aTransform;
+			SexierTransform2D aTransform;
 			aTransform.LoadIdentity();
 			aTransform.m02 = fX + 5 + g->mTransX;
 			aTransform.m12 = IMAGE_BRAIN->GetHeight() + g->mTransY;
-			TodDrawStringMatrix(g, Sexy::FONT_CONTINUUMBOLD14OUTLINE, aTransform, to_string(mChallenge->mZombieTrap.Brains()), Color::Black);
-			TodDrawStringMatrix(g, Sexy::FONT_CONTINUUMBOLD14, aTransform, to_string(mChallenge->mZombieTrap.Brains()), Color::White);
+			TodDrawStringMatrix(g, Sexier::FONT_CONTINUUMBOLD14OUTLINE, aTransform, to_string(mChallenge->mZombieTrap.Brains()), Color::Black);
+			TodDrawStringMatrix(g, Sexier::FONT_CONTINUUMBOLD14, aTransform, to_string(mChallenge->mZombieTrap.Brains()), Color::White);
 		}
 #endif
 
@@ -9140,7 +9139,7 @@ void Board::DrawUICoinBank(Graphics* g)
 		return;
 
 	int aPosX = 57;
-	int aPosY = 599 - Sexy::IMAGE_COINBANK->GetHeight();
+	int aPosY = 599 - Sexier::IMAGE_COINBANK->GetHeight();
 	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mCrazyDaveState != CrazyDaveState::CRAZY_DAVE_OFF)
 	{
 		aPosX = 450 - mX;
@@ -9149,12 +9148,12 @@ void Board::DrawUICoinBank(Graphics* g)
 	g->SetColorizeImages(true);
 	int anAlpha = ClampInt(255 * mCoinBankFadeCount / 15, 0, 255);
 	g->SetColor(Color(255, 255, 255, anAlpha));
-	g->DrawImage(Sexy::IMAGE_COINBANK, aPosX, aPosY);
+	g->DrawImage(Sexier::IMAGE_COINBANK, aPosX, aPosY);
 
 	g->SetColor(Color(180, 255, 90, anAlpha));
-	g->SetFont(Sexy::FONT_CONTINUUMBOLD14);
-	SexyString aCoinLabel = mApp->GetMoneyString(mApp->mPlayerInfo->mCoins);
-	g->DrawString(aCoinLabel, aPosX + 116 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), aPosY + 24);
+	g->SetFont(Sexier::FONT_CONTINUUMBOLD14);
+	SexierString aCoinLabel = mApp->GetMoneyString(mApp->mPlayerInfo->mCoins);
+	g->DrawString(aCoinLabel, aPosX + 116 - Sexier::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), aPosY + 24);
 	g->SetColorizeImages(false);
 }
 
@@ -9261,7 +9260,7 @@ void Board::UpdateFog()
           
 void Board::DrawFog(Graphics* g)
 {
-	Image* aImageFog = mApp->Is3DAccelerated() ? Sexy::IMAGE_FOG : Sexy::IMAGE_FOG_SOFTWARE;
+	Image* aImageFog = mApp->Is3DAccelerated() ? Sexier::IMAGE_FOG : Sexier::IMAGE_FOG_SOFTWARE;
 	for (int x = 0; x < MAX_GRID_SIZE_X + 4; x++)
 	{
 		for (int y = 0; y < MAX_GRID_SIZE_Y + 1; y++)
@@ -9292,7 +9291,7 @@ void Board::DrawFog(Graphics* g)
 			{
 				aPosX += 10;
 				aPosY += 3;
-				aCelCol = aCelLook % Sexy::IMAGE_FOG_SOFTWARE->mNumCols;
+				aCelCol = aCelLook % Sexier::IMAGE_FOG_SOFTWARE->mNumCols;
 				aColorVariant = 255;
 				aLightnessVariant = 255;
 			}
@@ -9320,16 +9319,16 @@ void Board::DrawCover(Graphics* g)
 	switch (mBackground)
 	{
 	case BackgroundType::BACKGROUND_1_DAY:
-		g->DrawImage(Sexy::IMAGE_BACKGROUND1_COVER, 685, 557);
+		g->DrawImage(Sexier::IMAGE_BACKGROUND1_COVER, 685, 557);
 		break;
 	case BackgroundType::BACKGROUND_2_NIGHT:
-		g->DrawImage(Sexy::IMAGE_BACKGROUND2_COVER, 685, 557);
+		g->DrawImage(Sexier::IMAGE_BACKGROUND2_COVER, 685, 557);
 		break;
 	case BackgroundType::BACKGROUND_3_POOL:
-		g->DrawImage(Sexy::IMAGE_BACKGROUND3_COVER, 671, 613);
+		g->DrawImage(Sexier::IMAGE_BACKGROUND3_COVER, 671, 613);
 		break;
 	case BackgroundType::BACKGROUND_4_FOG:
-		g->DrawImage(Sexy::IMAGE_BACKGROUND4_COVER, 671, 613);
+		g->DrawImage(Sexier::IMAGE_BACKGROUND4_COVER, 671, 613);
 		break;
 	}
 	g->PopState();
@@ -9340,12 +9339,12 @@ void Board::DrawForeGround(Graphics* g)
 	switch (mBackground)
 	{
 		case BackgroundType::BACKGROUND_5_ROOF:
-			g->DrawImageF(Sexy::IMAGE_TREES, mTreeX, WIDESCREEN_OFFSETY);
-			g->DrawImageF(Sexy::IMAGE_POLE, mPoleX, WIDESCREEN_OFFSETY);
+			g->DrawImageF(Sexier::IMAGE_TREES, mTreeX, WIDESCREEN_OFFSETY);
+			g->DrawImageF(Sexier::IMAGE_POLE, mPoleX, WIDESCREEN_OFFSETY);
 			break;
 		case BackgroundType::BACKGROUND_6_BOSS:
-			g->DrawImageF(Sexy::IMAGE_NIGHT_TREES, mTreeX, WIDESCREEN_OFFSETY);
-			g->DrawImageF(Sexy::IMAGE_NIGHT_POLE, mPoleX, WIDESCREEN_OFFSETY);
+			g->DrawImageF(Sexier::IMAGE_NIGHT_TREES, mTreeX, WIDESCREEN_OFFSETY);
+			g->DrawImageF(Sexier::IMAGE_NIGHT_POLE, mPoleX, WIDESCREEN_OFFSETY);
 			break;
 	}
 }
@@ -9784,34 +9783,34 @@ void Board::DrawUITop(Graphics* g)
 		g->PushState();
 		g->mTransX = TodAnimateCurveFloat(0, 150, mMainCounter % 150, -5, 5, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 5, -5, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetY;
-		g->DrawImageF(Sexy::IMAGE_LENSEFLARE, 522, 129);
+		g->DrawImageF(Sexier::IMAGE_LENSEFLARE, 522, 129);
 		g->mTransX = TodAnimateCurveFloat(0, 150, mMainCounter % 150, -5, 2, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 5, -2, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetY;
-		g->DrawImageF(Sexy::IMAGE_LENSEFLARE2, 602, 113);
+		g->DrawImageF(Sexier::IMAGE_LENSEFLARE2, 602, 113);
 		g->mTransX = TodAnimateCurveFloat(0, 150, mMainCounter % 150, -5, 4, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 5, -4, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetY;
-		g->DrawImageF(Sexy::IMAGE_LENSEFLARE3, 626, 115);
+		g->DrawImageF(Sexier::IMAGE_LENSEFLARE3, 626, 115);
 		g->mTransX = TodAnimateCurveFloat(0, 150, mMainCounter % 150, -5, 5, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 5, -5, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetY;
-		g->DrawImageF(Sexy::IMAGE_LENSEFLARE4, 691, 109);
+		g->DrawImageF(Sexier::IMAGE_LENSEFLARE4, 691, 109);
 		g->mTransX = TodAnimateCurveFloat(0, 150, mMainCounter % 150, -5, 8, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 5, -8, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetY;
-		g->DrawImageF(Sexy::IMAGE_LENSEFLARE5, 691, 122);
+		g->DrawImageF(Sexier::IMAGE_LENSEFLARE5, 691, 122);
 		g->mTransX = TodAnimateCurveFloat(0, 150, mMainCounter % 150, -5, 5, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 2, -2, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetY;
-		g->DrawImageF(Sexy::IMAGE_LENSEFLARE6, 686, 69);
+		g->DrawImageF(Sexier::IMAGE_LENSEFLARE6, 686, 69);
 		g->mTransX = TodAnimateCurveFloat(0, 150, mMainCounter % 150, -5, 5, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 5, -5, TodCurves::CURVE_BOUNCE) + mApp->mDDInterface->mWideScreenOffsetY;
-		g->DrawImageF(Sexy::IMAGE_LENSEFLARE7, 681, 16);
+		g->DrawImageF(Sexier::IMAGE_LENSEFLARE7, 681, 16);
 		g->mTransX = mApp->mDDInterface->mWideScreenOffsetX;
 		g->mTransY = mApp->mDDInterface->mWideScreenOffsetY;
 		g->SetColorizeImages(true);
 		g->SetColor(Color::White);
 		g->mColor.mAlpha = TodAnimateCurveFloat(0, 150, mMainCounter % 150, 191, 255, TodCurves::CURVE_BOUNCE);
 		const float scaleXY = 3.2f;
-		const float offsetX = (Sexy::IMAGE_AWARDPICKUPGLOW->GetWidth() * scaleXY - Sexy::IMAGE_AWARDPICKUPGLOW->GetWidth()) / 2;
-		const float offsetY = (Sexy::IMAGE_AWARDPICKUPGLOW->GetHeight() * scaleXY - Sexy::IMAGE_AWARDPICKUPGLOW->GetHeight()) / 2;
-		TodDrawImageScaledF(g, Sexy::IMAGE_AWARDPICKUPGLOW, 727 - offsetX, -86 - offsetY, scaleXY, scaleXY);
+		const float offsetX = (Sexier::IMAGE_AWARDPICKUPGLOW->GetWidth() * scaleXY - Sexier::IMAGE_AWARDPICKUPGLOW->GetWidth()) / 2;
+		const float offsetY = (Sexier::IMAGE_AWARDPICKUPGLOW->GetHeight() * scaleXY - Sexier::IMAGE_AWARDPICKUPGLOW->GetHeight()) / 2;
+		TodDrawImageScaledF(g, Sexier::IMAGE_AWARDPICKUPGLOW, 727 - offsetX, -86 - offsetY, scaleXY, scaleXY);
 		g->PopState();
 	}
 #endif
@@ -9853,9 +9852,9 @@ void Board::DrawUITop(Graphics* g)
 	}
 
 	if (mApp->ChallengeHasScores(mApp->mGameMode) && mApp->mGameScene == GameScenes::SCENE_PLAYING) {
-		g->DrawImageMirror(Sexy::IMAGE_SEEDBANK, Rect(681, 42, 223, 54), Rect(0, 0, 446, 87), true);
-		TodDrawString(g, _S("[SCORE_LABEL]"), 691, 66, Sexy::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_LEFT);
-		TodDrawString(g, StrFormat(_S("%d"), mChallenge->mChallengePoints).c_str(), 725, 85, Sexy::FONT_HOUSEOFTERROR16, Color::White, DrawStringJustification::DS_ALIGN_LEFT);
+		g->DrawImageMirror(Sexier::IMAGE_SEEDBANK, Rect(681, 42, 223, 54), Rect(0, 0, 446, 87), true);
+		TodDrawString(g, _S("[SCORE_LABEL]"), 691, 66, Sexier::FONT_HOUSEOFTERROR16, Color(224, 187, 98), DrawStringJustification::DS_ALIGN_LEFT);
+		TodDrawString(g, StrFormat(_S("%d"), mChallenge->mChallengePoints).c_str(), 725, 85, Sexier::FONT_HOUSEOFTERROR16, Color::White, DrawStringJustification::DS_ALIGN_LEFT);
 	}
 
 	if (mAdvice->mMessageStyle != MessageStyle::MESSAGE_STYLE_SLOT_MACHINE)
@@ -9930,7 +9929,7 @@ void Board::SetMustacheMode(bool theEnableMustache)
           
 void Board::SetFutureMode(bool theEnableFuture)
 {
-	mApp->PlaySample(Sexy::SOUND_BOING);
+	mApp->PlaySample(Sexier::SOUND_BOING);
 	mFutureMode = theEnableFuture;
 	mApp->mFutureMode = theEnableFuture;
 
@@ -9989,7 +9988,7 @@ void Board::SetDaisyMode(bool theEnableDaisy)
 
 void Board::SetSukhbirMode(bool theEnableSukhbir)
 {
-	mApp->PlaySample(Sexy::SOUND_SUKHBIR);
+	mApp->PlaySample(Sexier::SOUND_SUKHBIR);
 	mSukhbirMode = theEnableSukhbir;
 	mApp->mSukhbirMode = theEnableSukhbir;
 }
@@ -10030,7 +10029,7 @@ void Board::DoTypingCheck(KeyCode theKey)
 			{
 				DisplayAdvice(_S("[CANT_USE_CODE]"), MessageStyle::MESSAGE_STYLE_BIG_MIDDLE_FAST, AdviceType::ADVICE_NONE);
 			}
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 			return;
 		}
 	}
@@ -10047,7 +10046,7 @@ void Board::DoTypingCheck(KeyCode theKey)
 			{
 				DisplayAdvice(_S("[CANT_USE_CODE]"), MessageStyle::MESSAGE_STYLE_BIG_MIDDLE_FAST, AdviceType::ADVICE_NONE);
 			}
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 			return;
 		}
 	}
@@ -10064,7 +10063,7 @@ void Board::DoTypingCheck(KeyCode theKey)
 			{
 				DisplayAdvice(_S("[CANT_USE_CODE]"), MessageStyle::MESSAGE_STYLE_BIG_MIDDLE_FAST, AdviceType::ADVICE_NONE);
 			}
-			mApp->PlaySample(Sexy::SOUND_BUZZER);
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
 			return;
 		}
 	}
@@ -10106,7 +10105,7 @@ void Board::KeyDown(KeyCode theKey)
 		}
 		else if (theKey == KeyCode::KEYCODE_SPACE && mApp->CanPauseNow())
 		{
-			mApp->PlaySample(Sexy::SOUND_PAUSE);
+			mApp->PlaySample(Sexier::SOUND_PAUSE);
 			mApp->DoPauseDialog();
 		}
 	}
@@ -10134,7 +10133,7 @@ static void TodCrash()
 }
 
                                
-void Board::KeyChar(SexyChar theChar)
+void Board::KeyChar(SexierChar theChar)
 {
 #ifdef _REPLANTED_SPEED_CONTROL
 	if (!mApp->mDebugKeysEnabled && mAllowSpeedMod && !mLevelAwardSpawned && mApp->mGameScene == GameScenes::SCENE_PLAYING)
@@ -10985,7 +10984,7 @@ bool Board::TakeSunMoney(int theAmount)
 		return true;
 	}
 
-	mApp->PlaySample(Sexy::SOUND_BUZZER);
+	mApp->PlaySample(Sexier::SOUND_BUZZER);
 	mOutOfMoneyCounter = 70;
 	return false;
 }
@@ -11088,6 +11087,7 @@ bool Board::HasConveyorBeltSeedBank()
 int Board::GetNumSeedsInBank()
 {
     if (mApp->mLocalCoop) return HasConveyorBeltSeedBank() ? 12 : 8;
+    if (mApp->IsFirstTimeAdventureMode() && mLevel >= 1 && mLevel <= 4) return mLevel;
 	if (mApp->IsScaryPotterLevel())
 	{
 		return 1;
@@ -12521,8 +12521,8 @@ void Board::ButtonDepress(int theId)
 	}
 	else if (theId == Board::PAUSE)
 	{
-		mPauseButton->mButtonImage = Sexy::IMAGE_PAUSE_BUTTON_PRESSED;
-		mApp->PlaySample(Sexy::SOUND_PAUSE);
+		mPauseButton->mButtonImage = Sexier::IMAGE_PAUSE_BUTTON_PRESSED;
+		mApp->PlaySample(Sexier::SOUND_PAUSE);
 		mApp->DoPauseDialog();
 	}
 	else if (theId == Board::SPEEDUP)

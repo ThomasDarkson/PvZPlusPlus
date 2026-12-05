@@ -1,142 +1,143 @@
+#include <filesystem>
 #include "../../GameConstants.h"
 #ifdef _HAS_ZOMBATAR
 #include "ZombatarScreen.h"
 #include "../../Resources.h"
 #include "../../LawnApp.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 #include "GameSelector.h"
 #include "GameButton.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../SexyAppFramework/MemoryImage.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../SexierAppFramework/MemoryImage.h"
 #include "../../GameConstants.h"
-#include "../../Sexy.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/Reanimator.h"
 #include "../Zombie.h"
-#include "../../Sexy.TodLib/Attachment.h"
-#include "../../SexyAppFramework/Font.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/Attachment.h"
+#include "../../SexierAppFramework/Font.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
 #include "../System/PlayerInfo.h"
-#include "../../SexyAppFramework/Buffer.h"
+#include "../../SexierAppFramework/Buffer.h"
 
 ZombatarDefinition gZombatarDefinitions[] = {
-	{ZombatarItem::ZOMBATAR_BACKGROUND_CRAZYDAVE,	nullptr,							&Sexy::IMAGE_ZOMBATAR_BACKGROUND_CRAZYDAVE,	ZombatarCategory::ZombatarCategory_Backdrops,	  0, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_BACKGROUND_MENU,	    nullptr,							&Sexy::IMAGE_ZOMBATAR_BACKGROUND_MENU,		ZombatarCategory::ZombatarCategory_Backdrops,	  1, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_BACKGROUND_MENU_DOS,    nullptr,							&Sexy::IMAGE_ZOMBATAR_BACKGROUND_MENU_DOS,  ZombatarCategory::ZombatarCategory_Backdrops,	  2, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_BACKGROUND_ROOF,	    nullptr,							&Sexy::IMAGE_ZOMBATAR_BACKGROUND_ROOF,		ZombatarCategory::ZombatarCategory_Backdrops,	  3, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_BACKGROUND_BLANK,		nullptr,							&Sexy::IMAGE_ZOMBATAR_BACKGROUND_BLANK,		ZombatarCategory::ZombatarCategory_Backdrops,	  4, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_1,					&Sexy::IMAGE_ZOMBATAR_HAIR_1,		&Sexy::IMAGE_ZOMBATAR_HAIR_1_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  0, 0,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_2,					&Sexy::IMAGE_ZOMBATAR_HAIR_2,		&Sexy::IMAGE_ZOMBATAR_HAIR_2_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  1, 0,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_3,					&Sexy::IMAGE_ZOMBATAR_HAIR_3,		nullptr,									ZombatarCategory::ZombatarCategory_Hairs,		  2, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_HAIR_4,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_4,				ZombatarCategory::ZombatarCategory_Hairs,		  3, 0,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_5,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_5,				ZombatarCategory::ZombatarCategory_Hairs,		  4, 0,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_6,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_6,				ZombatarCategory::ZombatarCategory_Hairs,		  5, 0,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_7,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_7,				ZombatarCategory::ZombatarCategory_Hairs,		  0, 1,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_8,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_8,				ZombatarCategory::ZombatarCategory_Hairs,		  1, 1,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_9,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_9,				ZombatarCategory::ZombatarCategory_Hairs,		  2, 1,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_10,				nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_10,				ZombatarCategory::ZombatarCategory_Hairs,		  3, 1,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_11,				&Sexy::IMAGE_ZOMBATAR_HAIR_11,		&Sexy::IMAGE_ZOMBATAR_HAIR_11_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  4, 1,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_12,				&Sexy::IMAGE_ZOMBATAR_HAIR_12,		&Sexy::IMAGE_ZOMBATAR_HAIR_12_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  5, 1,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_13,				&Sexy::IMAGE_ZOMBATAR_HAIR_13,		&Sexy::IMAGE_ZOMBATAR_HAIR_13_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  0, 2,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_14,				&Sexy::IMAGE_ZOMBATAR_HAIR_14,		&Sexy::IMAGE_ZOMBATAR_HAIR_14_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  1, 2,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_15,				&Sexy::IMAGE_ZOMBATAR_HAIR_15,		&Sexy::IMAGE_ZOMBATAR_HAIR_15_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  2, 2,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_HAIR_16,				nullptr,							&Sexy::IMAGE_ZOMBATAR_HAIR_16,				ZombatarCategory::ZombatarCategory_Hairs,		  3, 2,		gZombatarDimPalletes},
-	{ZombatarItem::ZOMBATAR_TIDBIT_1,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_1,			ZombatarCategory::ZombatarCategory_Tidbits,		  0, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_TIDBIT_2,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_2,			ZombatarCategory::ZombatarCategory_Tidbits,		  1, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_TIDBIT_3,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_3,			ZombatarCategory::ZombatarCategory_Tidbits,		  2, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_TIDBIT_4,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_4,			ZombatarCategory::ZombatarCategory_Tidbits,		  3, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_5,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_5,			ZombatarCategory::ZombatarCategory_Tidbits,		  4, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_6,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_6,			ZombatarCategory::ZombatarCategory_Tidbits,		  5, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_7,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_7,			ZombatarCategory::ZombatarCategory_Tidbits,		  0, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_8,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_8,			ZombatarCategory::ZombatarCategory_Tidbits,		  1, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_9,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_9,			ZombatarCategory::ZombatarCategory_Tidbits,		  2, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_10,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_10,			ZombatarCategory::ZombatarCategory_Tidbits,		  3, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_11,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_11,			ZombatarCategory::ZombatarCategory_Tidbits,		  4, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_12,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_12,			ZombatarCategory::ZombatarCategory_Tidbits,		  5, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_13,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_13,			ZombatarCategory::ZombatarCategory_Tidbits,		  0, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_TIDBIT_14,				nullptr,							&Sexy::IMAGE_ZOMBATAR_TIDBITS_14,			ZombatarCategory::ZombatarCategory_Tidbits,		  1, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_1,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_1,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_1_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  0, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_2,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_2,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_2_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  1, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_3,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_3,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_3_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  2, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_4,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_4,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_4_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  3, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_5,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_5,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_5_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  4, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_6,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_6,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_6_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  5, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_7,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_7,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_7_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  0, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_8,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_8,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_8_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  1, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_9,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_9,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_9_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  2, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_10,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_10,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_10_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  3, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_11,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_11,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_11_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  4, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_12,				&Sexy::IMAGE_ZOMBATAR_EYEWEAR_12,	&Sexy::IMAGE_ZOMBATAR_EYEWEAR_12_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  5, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_13,				nullptr,							&Sexy::IMAGE_ZOMBATAR_EYEWEAR_13,			ZombatarCategory::ZombatarCategory_EyeWears,	  0, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_14,				nullptr,							&Sexy::IMAGE_ZOMBATAR_EYEWEAR_14,			ZombatarCategory::ZombatarCategory_EyeWears,	  1, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_15,				nullptr,							&Sexy::IMAGE_ZOMBATAR_EYEWEAR_15,			ZombatarCategory::ZombatarCategory_EyeWears,	  2, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_EYEWEAR_16,				nullptr,							&Sexy::IMAGE_ZOMBATAR_EYEWEAR_16,			ZombatarCategory::ZombatarCategory_EyeWears,	  3, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_1,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_1,			ZombatarCategory::ZombatarCategory_Clothes,		  0, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_2,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_2,			ZombatarCategory::ZombatarCategory_Clothes,		  1, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_3,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_3,			ZombatarCategory::ZombatarCategory_Clothes,		  2, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_4,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_4,			ZombatarCategory::ZombatarCategory_Clothes,		  3, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_5,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_5,			ZombatarCategory::ZombatarCategory_Clothes,		  4, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_6,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_6,			ZombatarCategory::ZombatarCategory_Clothes,		  5, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_7,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_7,			ZombatarCategory::ZombatarCategory_Clothes,		  0, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_8,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_8,			ZombatarCategory::ZombatarCategory_Clothes,		  1, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_9,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_9,			ZombatarCategory::ZombatarCategory_Clothes,		  2, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_10,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_10,			ZombatarCategory::ZombatarCategory_Clothes,		  3, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_11,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_11,			ZombatarCategory::ZombatarCategory_Clothes,		  4, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_CLOTHE_12,				nullptr,							&Sexy::IMAGE_ZOMBATAR_CLOTHES_12,			ZombatarCategory::ZombatarCategory_Clothes,		  5, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_1,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_1,			ZombatarCategory::ZombatarCategory_Accessories,	  0, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_2,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_2,			ZombatarCategory::ZombatarCategory_Accessories,	  1, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_3,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_3,			ZombatarCategory::ZombatarCategory_Accessories,	  2, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_4,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_4,			ZombatarCategory::ZombatarCategory_Accessories,	  3, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_5,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_5,			ZombatarCategory::ZombatarCategory_Accessories,	  4, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_6,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_6,			ZombatarCategory::ZombatarCategory_Accessories,	  5, 0,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_7,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_8,			ZombatarCategory::ZombatarCategory_Accessories,	  0, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_8,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_9,			ZombatarCategory::ZombatarCategory_Accessories,	  1, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_9,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_10,			ZombatarCategory::ZombatarCategory_Accessories,	  2, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_10,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_11,			ZombatarCategory::ZombatarCategory_Accessories,	  3, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_11,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_12,			ZombatarCategory::ZombatarCategory_Accessories,	  4, 1,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_12,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_13,			ZombatarCategory::ZombatarCategory_Accessories,	  5, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_13,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_14,			ZombatarCategory::ZombatarCategory_Accessories,	  0, 2,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_14,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_15,			ZombatarCategory::ZombatarCategory_Accessories,	  1, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_ACCESSORY_15,			nullptr,							&Sexy::IMAGE_ZOMBATAR_ACCESSORY_16,			ZombatarCategory::ZombatarCategory_Accessories,	  2, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_HAT_1,					&Sexy::IMAGE_ZOMBATAR_HATS_1,		&Sexy::IMAGE_ZOMBATAR_HATS_1_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  0, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_2,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HATS_2,				ZombatarCategory::ZombatarCategory_Hats,		  1, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_3,					&Sexy::IMAGE_ZOMBATAR_HATS_3,		&Sexy::IMAGE_ZOMBATAR_HATS_3_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  2, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_4,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HATS_4,				ZombatarCategory::ZombatarCategory_Hats,		  3, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_5,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HATS_5,				ZombatarCategory::ZombatarCategory_Hats,		  4, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_6,					&Sexy::IMAGE_ZOMBATAR_HATS_6,		&Sexy::IMAGE_ZOMBATAR_HATS_6_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  5, 0,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_7,					&Sexy::IMAGE_ZOMBATAR_HATS_7,		&Sexy::IMAGE_ZOMBATAR_HATS_7_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  0, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_8,					&Sexy::IMAGE_ZOMBATAR_HATS_8,		&Sexy::IMAGE_ZOMBATAR_HATS_8_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  1, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_9,					&Sexy::IMAGE_ZOMBATAR_HATS_9,		&Sexy::IMAGE_ZOMBATAR_HATS_9_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  2, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_10,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HATS_10,				ZombatarCategory::ZombatarCategory_Hats,		  3, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_11,					&Sexy::IMAGE_ZOMBATAR_HATS_11,		&Sexy::IMAGE_ZOMBATAR_HATS_11_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  4, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_12,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HATS_12,				ZombatarCategory::ZombatarCategory_Hats,		  5, 1,		gZombatarBrightPalletes},
-	{ZombatarItem::ZOMBATAR_HAT_13,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HATS_13,				ZombatarCategory::ZombatarCategory_Hats,		  0, 2,		nullptr},
-	{ZombatarItem::ZOMBATAR_HAT_14,					nullptr,							&Sexy::IMAGE_ZOMBATAR_HATS_14,				ZombatarCategory::ZombatarCategory_Hats,		  1, 2,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_BACKGROUND_CRAZYDAVE,	nullptr,							&Sexier::IMAGE_ZOMBATAR_BACKGROUND_CRAZYDAVE,	ZombatarCategory::ZombatarCategory_Backdrops,	  0, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_BACKGROUND_MENU,	    nullptr,							&Sexier::IMAGE_ZOMBATAR_BACKGROUND_MENU,		ZombatarCategory::ZombatarCategory_Backdrops,	  1, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_BACKGROUND_MENU_DOS,    nullptr,							&Sexier::IMAGE_ZOMBATAR_BACKGROUND_MENU_DOS,  ZombatarCategory::ZombatarCategory_Backdrops,	  2, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_BACKGROUND_ROOF,	    nullptr,							&Sexier::IMAGE_ZOMBATAR_BACKGROUND_ROOF,		ZombatarCategory::ZombatarCategory_Backdrops,	  3, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_BACKGROUND_BLANK,		nullptr,							&Sexier::IMAGE_ZOMBATAR_BACKGROUND_BLANK,		ZombatarCategory::ZombatarCategory_Backdrops,	  4, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_1,					&Sexier::IMAGE_ZOMBATAR_HAIR_1,		&Sexier::IMAGE_ZOMBATAR_HAIR_1_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  0, 0,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_2,					&Sexier::IMAGE_ZOMBATAR_HAIR_2,		&Sexier::IMAGE_ZOMBATAR_HAIR_2_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  1, 0,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_3,					&Sexier::IMAGE_ZOMBATAR_HAIR_3,		nullptr,									ZombatarCategory::ZombatarCategory_Hairs,		  2, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_HAIR_4,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_4,				ZombatarCategory::ZombatarCategory_Hairs,		  3, 0,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_5,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_5,				ZombatarCategory::ZombatarCategory_Hairs,		  4, 0,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_6,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_6,				ZombatarCategory::ZombatarCategory_Hairs,		  5, 0,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_7,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_7,				ZombatarCategory::ZombatarCategory_Hairs,		  0, 1,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_8,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_8,				ZombatarCategory::ZombatarCategory_Hairs,		  1, 1,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_9,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_9,				ZombatarCategory::ZombatarCategory_Hairs,		  2, 1,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_10,				nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_10,				ZombatarCategory::ZombatarCategory_Hairs,		  3, 1,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_11,				&Sexier::IMAGE_ZOMBATAR_HAIR_11,		&Sexier::IMAGE_ZOMBATAR_HAIR_11_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  4, 1,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_12,				&Sexier::IMAGE_ZOMBATAR_HAIR_12,		&Sexier::IMAGE_ZOMBATAR_HAIR_12_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  5, 1,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_13,				&Sexier::IMAGE_ZOMBATAR_HAIR_13,		&Sexier::IMAGE_ZOMBATAR_HAIR_13_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  0, 2,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_14,				&Sexier::IMAGE_ZOMBATAR_HAIR_14,		&Sexier::IMAGE_ZOMBATAR_HAIR_14_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  1, 2,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_15,				&Sexier::IMAGE_ZOMBATAR_HAIR_15,		&Sexier::IMAGE_ZOMBATAR_HAIR_15_MASK,			ZombatarCategory::ZombatarCategory_Hairs,		  2, 2,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_HAIR_16,				nullptr,							&Sexier::IMAGE_ZOMBATAR_HAIR_16,				ZombatarCategory::ZombatarCategory_Hairs,		  3, 2,		gZombatarDimPalletes},
+	{ZombatarItem::ZOMBATAR_TIDBIT_1,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_1,			ZombatarCategory::ZombatarCategory_Tidbits,		  0, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_TIDBIT_2,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_2,			ZombatarCategory::ZombatarCategory_Tidbits,		  1, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_TIDBIT_3,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_3,			ZombatarCategory::ZombatarCategory_Tidbits,		  2, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_TIDBIT_4,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_4,			ZombatarCategory::ZombatarCategory_Tidbits,		  3, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_5,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_5,			ZombatarCategory::ZombatarCategory_Tidbits,		  4, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_6,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_6,			ZombatarCategory::ZombatarCategory_Tidbits,		  5, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_7,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_7,			ZombatarCategory::ZombatarCategory_Tidbits,		  0, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_8,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_8,			ZombatarCategory::ZombatarCategory_Tidbits,		  1, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_9,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_9,			ZombatarCategory::ZombatarCategory_Tidbits,		  2, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_10,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_10,			ZombatarCategory::ZombatarCategory_Tidbits,		  3, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_11,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_11,			ZombatarCategory::ZombatarCategory_Tidbits,		  4, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_12,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_12,			ZombatarCategory::ZombatarCategory_Tidbits,		  5, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_13,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_13,			ZombatarCategory::ZombatarCategory_Tidbits,		  0, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_TIDBIT_14,				nullptr,							&Sexier::IMAGE_ZOMBATAR_TIDBITS_14,			ZombatarCategory::ZombatarCategory_Tidbits,		  1, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_1,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_1,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_1_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  0, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_2,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_2,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_2_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  1, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_3,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_3,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_3_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  2, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_4,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_4,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_4_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  3, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_5,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_5,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_5_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  4, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_6,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_6,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_6_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  5, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_7,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_7,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_7_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  0, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_8,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_8,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_8_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  1, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_9,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_9,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_9_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  2, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_10,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_10,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_10_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  3, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_11,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_11,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_11_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  4, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_12,				&Sexier::IMAGE_ZOMBATAR_EYEWEAR_12,	&Sexier::IMAGE_ZOMBATAR_EYEWEAR_12_MASK,		ZombatarCategory::ZombatarCategory_EyeWears,	  5, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_13,				nullptr,							&Sexier::IMAGE_ZOMBATAR_EYEWEAR_13,			ZombatarCategory::ZombatarCategory_EyeWears,	  0, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_14,				nullptr,							&Sexier::IMAGE_ZOMBATAR_EYEWEAR_14,			ZombatarCategory::ZombatarCategory_EyeWears,	  1, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_15,				nullptr,							&Sexier::IMAGE_ZOMBATAR_EYEWEAR_15,			ZombatarCategory::ZombatarCategory_EyeWears,	  2, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_EYEWEAR_16,				nullptr,							&Sexier::IMAGE_ZOMBATAR_EYEWEAR_16,			ZombatarCategory::ZombatarCategory_EyeWears,	  3, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_1,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_1,			ZombatarCategory::ZombatarCategory_Clothes,		  0, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_2,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_2,			ZombatarCategory::ZombatarCategory_Clothes,		  1, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_3,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_3,			ZombatarCategory::ZombatarCategory_Clothes,		  2, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_4,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_4,			ZombatarCategory::ZombatarCategory_Clothes,		  3, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_5,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_5,			ZombatarCategory::ZombatarCategory_Clothes,		  4, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_6,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_6,			ZombatarCategory::ZombatarCategory_Clothes,		  5, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_7,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_7,			ZombatarCategory::ZombatarCategory_Clothes,		  0, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_8,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_8,			ZombatarCategory::ZombatarCategory_Clothes,		  1, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_9,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_9,			ZombatarCategory::ZombatarCategory_Clothes,		  2, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_10,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_10,			ZombatarCategory::ZombatarCategory_Clothes,		  3, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_11,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_11,			ZombatarCategory::ZombatarCategory_Clothes,		  4, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_CLOTHE_12,				nullptr,							&Sexier::IMAGE_ZOMBATAR_CLOTHES_12,			ZombatarCategory::ZombatarCategory_Clothes,		  5, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_1,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_1,			ZombatarCategory::ZombatarCategory_Accessories,	  0, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_2,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_2,			ZombatarCategory::ZombatarCategory_Accessories,	  1, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_3,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_3,			ZombatarCategory::ZombatarCategory_Accessories,	  2, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_4,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_4,			ZombatarCategory::ZombatarCategory_Accessories,	  3, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_5,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_5,			ZombatarCategory::ZombatarCategory_Accessories,	  4, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_6,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_6,			ZombatarCategory::ZombatarCategory_Accessories,	  5, 0,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_7,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_8,			ZombatarCategory::ZombatarCategory_Accessories,	  0, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_8,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_9,			ZombatarCategory::ZombatarCategory_Accessories,	  1, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_9,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_10,			ZombatarCategory::ZombatarCategory_Accessories,	  2, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_10,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_11,			ZombatarCategory::ZombatarCategory_Accessories,	  3, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_11,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_12,			ZombatarCategory::ZombatarCategory_Accessories,	  4, 1,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_12,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_13,			ZombatarCategory::ZombatarCategory_Accessories,	  5, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_13,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_14,			ZombatarCategory::ZombatarCategory_Accessories,	  0, 2,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_14,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_15,			ZombatarCategory::ZombatarCategory_Accessories,	  1, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_ACCESSORY_15,			nullptr,							&Sexier::IMAGE_ZOMBATAR_ACCESSORY_16,			ZombatarCategory::ZombatarCategory_Accessories,	  2, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_HAT_1,					&Sexier::IMAGE_ZOMBATAR_HATS_1,		&Sexier::IMAGE_ZOMBATAR_HATS_1_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  0, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_2,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HATS_2,				ZombatarCategory::ZombatarCategory_Hats,		  1, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_3,					&Sexier::IMAGE_ZOMBATAR_HATS_3,		&Sexier::IMAGE_ZOMBATAR_HATS_3_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  2, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_4,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HATS_4,				ZombatarCategory::ZombatarCategory_Hats,		  3, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_5,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HATS_5,				ZombatarCategory::ZombatarCategory_Hats,		  4, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_6,					&Sexier::IMAGE_ZOMBATAR_HATS_6,		&Sexier::IMAGE_ZOMBATAR_HATS_6_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  5, 0,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_7,					&Sexier::IMAGE_ZOMBATAR_HATS_7,		&Sexier::IMAGE_ZOMBATAR_HATS_7_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  0, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_8,					&Sexier::IMAGE_ZOMBATAR_HATS_8,		&Sexier::IMAGE_ZOMBATAR_HATS_8_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  1, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_9,					&Sexier::IMAGE_ZOMBATAR_HATS_9,		&Sexier::IMAGE_ZOMBATAR_HATS_9_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  2, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_10,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HATS_10,				ZombatarCategory::ZombatarCategory_Hats,		  3, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_11,					&Sexier::IMAGE_ZOMBATAR_HATS_11,		&Sexier::IMAGE_ZOMBATAR_HATS_11_MASK,			ZombatarCategory::ZombatarCategory_Hats,		  4, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_12,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HATS_12,				ZombatarCategory::ZombatarCategory_Hats,		  5, 1,		gZombatarBrightPalletes},
+	{ZombatarItem::ZOMBATAR_HAT_13,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HATS_13,				ZombatarCategory::ZombatarCategory_Hats,		  0, 2,		nullptr},
+	{ZombatarItem::ZOMBATAR_HAT_14,					nullptr,							&Sexier::IMAGE_ZOMBATAR_HATS_14,				ZombatarCategory::ZombatarCategory_Hats,		  1, 2,		gZombatarBrightPalletes},
 
-	{ZOMBATAR_FACIALHAIR_1, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_1, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_1_MASK, ZombatarCategory_FacialHair, 0, 0, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_2, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_2, ZombatarCategory_FacialHair, 1, 0, nullptr},
-	{ZOMBATAR_FACIALHAIR_3, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_3, ZombatarCategory_FacialHair, 2, 0, nullptr},
-	{ZOMBATAR_FACIALHAIR_4, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_4, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_4_MASK, ZombatarCategory_FacialHair, 3, 0, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_5, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_5, ZombatarCategory_FacialHair, 4, 0, nullptr},
-	{ZOMBATAR_FACIALHAIR_6, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_6, ZombatarCategory_FacialHair, 5, 0, nullptr},
-	{ZOMBATAR_FACIALHAIR_7, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_7, ZombatarCategory_FacialHair, 6, 0, nullptr},
-	{ZOMBATAR_FACIALHAIR_8, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_8, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_8_MASK, ZombatarCategory_FacialHair, 0, 1, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_9, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_9, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_9_MASK, ZombatarCategory_FacialHair, 1, 1, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_10, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_10, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_10_MASK, ZombatarCategory_FacialHair, 2, 1, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_11, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_11, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_11_MASK, ZombatarCategory_FacialHair, 3, 1, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_12, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_12, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_12_MASK, ZombatarCategory_FacialHair, 4, 1, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_13, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_13, ZombatarCategory_FacialHair, 5, 1, nullptr},
-	{ZOMBATAR_FACIALHAIR_14, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_14, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_14_MASK, ZombatarCategory_FacialHair, 6, 1, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_15, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_15, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_15_MASK, ZombatarCategory_FacialHair, 0, 2, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_16, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_16, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_16_MASK, ZombatarCategory_FacialHair, 1, 2, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_17, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_17, ZombatarCategory_FacialHair, 2, 2, nullptr},
-	{ZOMBATAR_FACIALHAIR_18, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_18, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_18_MASK, ZombatarCategory_FacialHair, 3, 2, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_19, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_19, ZombatarCategory_FacialHair, 4, 2, nullptr},
-	{ZOMBATAR_FACIALHAIR_20, nullptr, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_20, ZombatarCategory_FacialHair, 5, 2, nullptr},
-	{ZOMBATAR_FACIALHAIR_21, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_21, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_21_MASK, ZombatarCategory_FacialHair, 6, 2, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_22, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_22, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_22_MASK, ZombatarCategory_FacialHair, 0, 3, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_23, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_23, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_23_MASK, ZombatarCategory_FacialHair, 1, 3, gZombatarDimPalletes},
-	{ZOMBATAR_FACIALHAIR_24, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_24, &Sexy::IMAGE_ZOMBATAR_FACIALHAIR_24_MASK, ZombatarCategory_FacialHair, 2, 3, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_1, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_1, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_1_MASK, ZombatarCategory_FacialHair, 0, 0, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_2, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_2, ZombatarCategory_FacialHair, 1, 0, nullptr},
+	{ZOMBATAR_FACIALHAIR_3, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_3, ZombatarCategory_FacialHair, 2, 0, nullptr},
+	{ZOMBATAR_FACIALHAIR_4, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_4, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_4_MASK, ZombatarCategory_FacialHair, 3, 0, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_5, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_5, ZombatarCategory_FacialHair, 4, 0, nullptr},
+	{ZOMBATAR_FACIALHAIR_6, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_6, ZombatarCategory_FacialHair, 5, 0, nullptr},
+	{ZOMBATAR_FACIALHAIR_7, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_7, ZombatarCategory_FacialHair, 6, 0, nullptr},
+	{ZOMBATAR_FACIALHAIR_8, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_8, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_8_MASK, ZombatarCategory_FacialHair, 0, 1, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_9, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_9, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_9_MASK, ZombatarCategory_FacialHair, 1, 1, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_10, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_10, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_10_MASK, ZombatarCategory_FacialHair, 2, 1, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_11, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_11, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_11_MASK, ZombatarCategory_FacialHair, 3, 1, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_12, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_12, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_12_MASK, ZombatarCategory_FacialHair, 4, 1, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_13, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_13, ZombatarCategory_FacialHair, 5, 1, nullptr},
+	{ZOMBATAR_FACIALHAIR_14, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_14, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_14_MASK, ZombatarCategory_FacialHair, 6, 1, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_15, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_15, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_15_MASK, ZombatarCategory_FacialHair, 0, 2, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_16, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_16, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_16_MASK, ZombatarCategory_FacialHair, 1, 2, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_17, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_17, ZombatarCategory_FacialHair, 2, 2, nullptr},
+	{ZOMBATAR_FACIALHAIR_18, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_18, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_18_MASK, ZombatarCategory_FacialHair, 3, 2, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_19, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_19, ZombatarCategory_FacialHair, 4, 2, nullptr},
+	{ZOMBATAR_FACIALHAIR_20, nullptr, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_20, ZombatarCategory_FacialHair, 5, 2, nullptr},
+	{ZOMBATAR_FACIALHAIR_21, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_21, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_21_MASK, ZombatarCategory_FacialHair, 6, 2, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_22, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_22, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_22_MASK, ZombatarCategory_FacialHair, 0, 3, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_23, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_23, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_23_MASK, ZombatarCategory_FacialHair, 1, 3, gZombatarDimPalletes},
+	{ZOMBATAR_FACIALHAIR_24, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_24, &Sexier::IMAGE_ZOMBATAR_FACIALHAIR_24_MASK, ZombatarCategory_FacialHair, 2, 3, gZombatarDimPalletes},
 
 };
 
@@ -250,11 +251,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_BLANK,
-		Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT,
-		Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT,
+		Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT
 	);
-	mBackButton->Resize(278, 528.5f, Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mHeight);
+	mBackButton->Resize(278, 528.5f, Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_HIGHLIGHT->mHeight);
 	mBackButton->mClip = false;
 	mBackButton->mTranslateX = 0;
 	mBackButton->mTranslateY = 0;
@@ -264,9 +265,9 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		"",
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_FINISHED_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_FINISHED_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_ZOMBATAR_FINISHED_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_FINISHED_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_FINISHED_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_ZOMBATAR_FINISHED_BUTTON_HIGHLIGHT
 	);
 	mFinishButton->Resize(445, 472, IMAGE_ZOMBATAR_FINISHED_BUTTON_HIGHLIGHT->mWidth, IMAGE_ZOMBATAR_FINISHED_BUTTON_HIGHLIGHT->mHeight);
 	mFinishButton->mClip = false;
@@ -299,11 +300,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_SKIN_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_SKIN_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_SKIN_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_SKIN_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_SKIN_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_SKIN_BUTTON_HIGHLIGHT
 	);
-	mSkinButton->Resize(58, 128, Sexy::IMAGE_ZOMBATAR_SKIN_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_SKIN_BUTTON_HIGHLIGHT->mHeight);
+	mSkinButton->Resize(58, 128, Sexier::IMAGE_ZOMBATAR_SKIN_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_SKIN_BUTTON_HIGHLIGHT->mHeight);
 	mSkinButton->mClip = false;
 	mSkinButton->mTranslateX = 0;
 	mSkinButton->mTranslateY = 0;
@@ -313,11 +314,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_HAIR_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_HAIR_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_HAIR_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_HAIR_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_HAIR_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_HAIR_BUTTON_HIGHLIGHT
 	);
-	mHairButton->Resize(58, 164, Sexy::IMAGE_ZOMBATAR_HAIR_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_HAIR_BUTTON_HIGHLIGHT->mHeight);
+	mHairButton->Resize(58, 164, Sexier::IMAGE_ZOMBATAR_HAIR_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_HAIR_BUTTON_HIGHLIGHT->mHeight);
 	mHairButton->mClip = false;
 	mHairButton->mTranslateX = 0;
 	mHairButton->mTranslateY = 0;
@@ -327,11 +328,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_HIGHLIGHT
 	);
-	mFacialHairButton->Resize(58, 200, Sexy::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_HIGHLIGHT->mHeight);
+	mFacialHairButton->Resize(58, 200, Sexier::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_FACIAL_HAIR_BUTTON_HIGHLIGHT->mHeight);
 	mFacialHairButton->mClip = false;
 	mFacialHairButton->mTranslateX = 0;
 	mFacialHairButton->mTranslateY = 0;
@@ -341,11 +342,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_TIDBITS_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_TIDBITS_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_TIDBITS_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_TIDBITS_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_TIDBITS_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_TIDBITS_BUTTON_HIGHLIGHT
 	);
-	mTidbitsButton->Resize(58, 236, Sexy::IMAGE_ZOMBATAR_TIDBITS_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_TIDBITS_BUTTON_HIGHLIGHT->mHeight);
+	mTidbitsButton->Resize(58, 236, Sexier::IMAGE_ZOMBATAR_TIDBITS_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_TIDBITS_BUTTON_HIGHLIGHT->mHeight);
 	mTidbitsButton->mClip = false;
 	mTidbitsButton->mTranslateX = 0;
 	mTidbitsButton->mTranslateY = 0;
@@ -355,11 +356,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_EYEWEAR_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_EYEWEAR_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_HIGHLIGHT
 	);
-	mEyeWearButton->Resize(58, 272, Sexy::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_HIGHLIGHT->mHeight);
+	mEyeWearButton->Resize(58, 272, Sexier::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_EYEWEAR_BUTTON_HIGHLIGHT->mHeight);
 	mEyeWearButton->mClip = false;
 	mEyeWearButton->mTranslateX = 0;
 	mEyeWearButton->mTranslateY = 0;
@@ -369,11 +370,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_CLOTHES_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_CLOTHES_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_CLOTHES_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_CLOTHES_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_CLOTHES_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_CLOTHES_BUTTON_HIGHLIGHT
 	);
-	mClothesButton->Resize(58, 308, Sexy::IMAGE_ZOMBATAR_CLOTHES_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_CLOTHES_BUTTON_HIGHLIGHT->mHeight);
+	mClothesButton->Resize(58, 308, Sexier::IMAGE_ZOMBATAR_CLOTHES_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_CLOTHES_BUTTON_HIGHLIGHT->mHeight);
 	mClothesButton->mClip = false;
 	mClothesButton->mTranslateX = 0;
 	mClothesButton->mTranslateY = 0;
@@ -383,11 +384,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_ACCESSORY_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_ACCESSORY_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_HIGHLIGHT
 	);
-	mAccessoryButton->Resize(58, 344, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_HIGHLIGHT->mHeight);
+	mAccessoryButton->Resize(58, 344, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BUTTON_HIGHLIGHT->mHeight);
 	mAccessoryButton->mClip = false;
 	mAccessoryButton->mTranslateX = 0;
 	mAccessoryButton->mTranslateY = 0;
@@ -397,11 +398,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_HATS_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_HATS_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_HATS_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_HATS_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_HATS_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_HATS_BUTTON_HIGHLIGHT
 	);
-	mHatsButton->Resize(58, 380, Sexy::IMAGE_ZOMBATAR_HATS_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_HATS_BUTTON_HIGHLIGHT->mHeight);
+	mHatsButton->Resize(58, 380, Sexier::IMAGE_ZOMBATAR_HATS_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_HATS_BUTTON_HIGHLIGHT->mHeight);
 	mHatsButton->mClip = false;
 	mHatsButton->mTranslateX = 0;
 	mHatsButton->mTranslateY = 0;
@@ -411,11 +412,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		this,
 		_S(""),
 		nullptr,
-		Sexy::IMAGE_ZOMBATAR_BACKDROPS_BUTTON,
-		Sexy::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_OVER,
-		Sexy::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_HIGHLIGHT
+		Sexier::IMAGE_ZOMBATAR_BACKDROPS_BUTTON,
+		Sexier::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_OVER,
+		Sexier::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_HIGHLIGHT
 	);
-	mBackdropsButton->Resize(58, 416, Sexy::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_HIGHLIGHT->mHeight);
+	mBackdropsButton->Resize(58, 416, Sexier::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_ZOMBATAR_BACKDROPS_BUTTON_HIGHLIGHT->mHeight);
 	mBackdropsButton->mClip = false;
 	mBackdropsButton->mTranslateX = 0;
 	mBackdropsButton->mTranslateY = 0;
@@ -428,11 +429,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 			this,
 			_S(""),
 			nullptr,
-			Sexy::IMAGE_BLANK,
-			Sexy::IMAGE_BLANK,
-			Sexy::IMAGE_BLANK
+			Sexier::IMAGE_BLANK,
+			Sexier::IMAGE_BLANK,
+			Sexier::IMAGE_BLANK
 		);
-		aZombatarItem->Resize(166 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * aDef.mColumn, 138 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * aDef.mRow, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+		aZombatarItem->Resize(166 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * aDef.mColumn, 138 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * aDef.mRow, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 		if (aDef.mCategory == ZombatarCategory_FacialHair)
 		{
 			const auto cell = ZombatarFacialHairCell((i - ZOMBATAR_FACIALHAIR_1) % ZOMBATAR_FACIAL_HAIR_PAGE_SIZE);
@@ -451,11 +452,11 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 				this,
 				_S(""),
 				nullptr,
-				Sexy::IMAGE_BLANK,
-				Sexy::IMAGE_BLANK,
-				Sexy::IMAGE_BLANK
+				Sexier::IMAGE_BLANK,
+				Sexier::IMAGE_BLANK,
+				Sexier::IMAGE_BLANK
 			);
-			mColorPallete->Resize(238 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * x, 367 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight) * y, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
+			mColorPallete->Resize(238 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * x, 367 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight) * y, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
 			mColorPallete->mClip = false;
 			mColorPallete->mTranslateX = 0;
 			mColorPallete->mTranslateY = 0;
@@ -463,14 +464,14 @@ ZombatarWidget::ZombatarWidget(LawnApp* theApp) {
 		}
 	}
 
-	mClearPickButton = MakeNewButton(ZombatarWidget::ZombatarScreen_ClearPick, this, _S(""), nullptr, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK);
-	mClearPickButton->Resize(0, 0, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+	mClearPickButton = MakeNewButton(ZombatarWidget::ZombatarScreen_ClearPick, this, _S(""), nullptr, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK);
+	mClearPickButton->Resize(0, 0, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 	mClearPickButton->mClip = false;
 	mClearPickButton->mTranslateX = 0;
 	mClearPickButton->mTranslateY = 0;
 
-	mClearPalleteButton = MakeNewButton(ZombatarWidget::ZombatarScreen_ClearPallete, this, _S(""), nullptr, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK);
-	mClearPalleteButton->Resize(0, 0, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
+	mClearPalleteButton = MakeNewButton(ZombatarWidget::ZombatarScreen_ClearPallete, this, _S(""), nullptr, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK);
+	mClearPalleteButton->Resize(0, 0, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
 	mClearPalleteButton->mClip = false;
 	mClearPalleteButton->mTranslateX = 0;
 	mClearPalleteButton->mTranslateY = 0;
@@ -510,33 +511,33 @@ void ZombatarWidget::SetCategory(ZombatarCategory theCategory) {
 
 	if (theCategory == ZombatarCategory_Hairs) {
 		mClearPickButton->SetDisabled(false);
-		mClearPickButton->Resize(166 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 4, 138 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+		mClearPickButton->Resize(166 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 4, 138 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 	} else if (theCategory == ZombatarCategory_FacialHair) {
 		mClearPickButton->SetDisabled(false);
 		const auto cell = ZombatarFacialHairCell(ZombatarFacialHairCount(mFacialHairPage));
 		mClearPickButton->Resize(cell.mX, cell.mY, cell.mWidth, cell.mHeight);
 	} else if (theCategory == ZombatarCategory_Tidbits) {
 		mClearPickButton->SetDisabled(false);
-		mClearPickButton->Resize(166 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 2, 138 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+		mClearPickButton->Resize(166 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 2, 138 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 	} else if (theCategory == ZombatarCategory_EyeWears) {
 		mClearPickButton->SetDisabled(false);
-		mClearPickButton->Resize(166 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 4, 138 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+		mClearPickButton->Resize(166 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 4, 138 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 	} else if (theCategory == ZombatarCategory_Clothes) {
 		mClearPickButton->SetDisabled(false);
-		mClearPickButton->Resize(166, 138 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+		mClearPickButton->Resize(166, 138 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 	} else if (theCategory == ZombatarCategory_Accessories) {
 		mClearPickButton->SetDisabled(false);
-		mClearPickButton->Resize(166 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 3, 138 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+		mClearPickButton->Resize(166 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 3, 138 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 	} else if (theCategory == ZombatarCategory_Hats) {
 		mClearPickButton->SetDisabled(false);
-		mClearPickButton->Resize(166 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 2, 138 + (Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexy::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
+		mClearPickButton->Resize(166 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth - 4) * 2, 138 + (Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight - 4) * 2, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mWidth, Sexier::IMAGE_ZOMBATAR_ACCESSORY_BG->mHeight);
 	}
 
 	if (theCategory == ZombatarCategory::ZombatarCategory_Skin) {
 		for (int x = 0; x < 6; x++) {
 			for (int y = 0; y < 2; y++) {
 				NewLawnButton* mColorPallete = mColorPalletes[x + y * 6];
-				mColorPallete->Resize(274 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * x, 362 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight) * y, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
+				mColorPallete->Resize(274 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * x, 362 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight) * y, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
 			}
 		}
 	}
@@ -545,12 +546,12 @@ void ZombatarWidget::SetCategory(ZombatarCategory theCategory) {
 			for (int y = 0; y < 2; y++) {
 				if (x + y * 9 == 17) break;                                        
 				NewLawnButton* mColorPallete = mColorPalletes[x + y * 9];
-				mColorPallete->Resize(238 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * x, 367 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight) * y, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
+				mColorPallete->Resize(238 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * x, 367 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight) * y, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
 			}
 		}
 
 		mClearPalleteButton->SetDisabled(false);
-		mClearPalleteButton->Resize(238 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * 8, 367 + (4 + Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight), Sexy::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexy::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
+		mClearPalleteButton->Resize(238 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth) * 8, 367 + (4 + Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight), Sexier::IMAGE_ZOMBATAR_COLORPICKER->mWidth, Sexier::IMAGE_ZOMBATAR_COLORPICKER->mHeight);
 	}
 }
 
@@ -845,7 +846,7 @@ void ZombatarWidget::DrawFinishView(Graphics* g)
 		mFinishFlowButtons[3]->mIsOver ? Color(255, 215, 30) : Color::White, DS_ALIGN_CENTER);
 }
 
-static SexyString ZombatarProfilePath(const PlayerInfo& profile)
+static SexierString ZombatarProfilePath(const PlayerInfo& profile)
 {
 	return GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat"), profile.mId);
 }
@@ -916,7 +917,7 @@ static bool WriteZombatarCollection(LawnApp* app, const std::vector<ZombatarAppe
 	MkDir(GetAppDataFolder() + _S("userdata"));
 	const auto path = ZombatarProfilePath(*app->mPlayerInfo);
 	const auto temp = path + _S(".tmp");
-	FILE* file = sexyfopen(temp.c_str(), _S("wb"));
+	FILE* file = sexierfopen(temp.c_str(), _S("wb"));
 	if (!file) return false;
 	const auto length = static_cast<size_t>(data.GetDataLen());
 	const bool written = fwrite(data.GetDataPtr(), 1, length, file) == length;
@@ -926,7 +927,11 @@ static bool WriteZombatarCollection(LawnApp* app, const std::vector<ZombatarAppe
 		app->EraseFile(temp);
 		return false;
 	}
-#ifdef _USE_WIDE_STRING
+#ifndef _WIN32
+    std::error_code ec;
+    std::filesystem::rename(temp, path, ec);
+    const bool replaced = !ec;
+#elif defined(_USE_WIDE_STRING)
 	const bool replaced = MoveFileExW(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
 #else
 	const bool replaced = MoveFileExA(temp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
@@ -969,7 +974,7 @@ void ZombatarWidget::MouseUp(int x, int y, int theClickCount)
 		if (!ZombatarPageArrowRect(next, arrow ? arrow : highlight).Contains(x, y)) continue;
 		mFacialHairPage = page;
 		SetCategory(mCurCategory);
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 		MarkDirty();
 		return;
 	}
@@ -1021,7 +1026,7 @@ void ZombatarWidget::ButtonDepress(int theId)
 		if (aPage != mCurCategory)
 		{
 			SetCategory(aPage);
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 		}
 
 		return;
@@ -1043,7 +1048,7 @@ void ZombatarWidget::ButtonDepress(int theId)
 		if (aTargetPallete && aPallete != *aTargetPallete)
 		{
 			SetZombatarRef(aTargetPallete, aPallete);
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 			UpdateZombieAvatar();
 		}
 		return;
@@ -1067,7 +1072,7 @@ void ZombatarWidget::ButtonDepress(int theId)
 		{
 			SetZombatarRef(aTargetItem, aItem);
 			UpdatePalletes();
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 			UpdateZombieAvatar();
 		}
 		return;
@@ -1089,7 +1094,7 @@ void ZombatarWidget::ButtonDepress(int theId)
 		{
 			SetZombatarRef(aTargetItem, aItem);
 			UpdatePalletes();
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 			UpdateZombieAvatar();
 		}
 	}
@@ -1109,7 +1114,7 @@ void ZombatarWidget::ButtonDepress(int theId)
 		if (aTargetPallete && aPallete != *aTargetPallete)
 		{
 			SetZombatarRef(aTargetPallete, aPallete);
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 			UpdateZombieAvatar();
 		}
 		return;
@@ -1123,9 +1128,9 @@ void ZombatarWidget::ButtonDepress(int theId)
 		case ZombatarWidget::ZombatarScreen_Back:
 		{
 			mBackButton->SetDisabled(true);
-			mBackButton->mButtonImage = Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED;
-			mBackButton->mDownImage = Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED;
-			mBackButton->mOverImage = Sexy::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED;
+			mBackButton->mButtonImage = Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED;
+			mBackButton->mDownImage = Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED;
+			mBackButton->mOverImage = Sexier::IMAGE_ZOMBATAR_MAINMENUBACK_PRESSED;
 			mApp->mGameSelector->SlideTo(0, 0);
 			mApp->mGameSelector->mWidgetManager->SetFocus(mApp->mGameSelector);
 			mApp->mGameSelector->mAdventureButton->SetDisabled(false);
@@ -1152,7 +1157,7 @@ void ZombatarWidget::ButtonDepress(int theId)
 		}
 	}
 
-	mApp->PlaySample(Sexy::SOUND_TAP);
+	mApp->PlaySample(Sexier::SOUND_TAP);
 }
 
 void ZombatarWidget::ButtonMouseEnter(int theId)
@@ -1239,7 +1244,7 @@ void ZombatarWidget::DrawColorPalletes(Graphics* g)
 			ZombatarDefinition& aDef = gZombatarDefinitions[*aTargetItem];
 			if (aDef.mColorGroup == nullptr) aLabel = _S("[ZOMBATAR_COLOR_NOT_APPLICABLE]");
 		}
-		TodDrawString(g, aLabel, 221.5f + IMAGE_ZOMBATAR_COLORS_BG->GetWidth() / 2, 395, Sexy::FONT_BRIANNETOD12, Color::White, DrawStringJustification::DS_ALIGN_CENTER);
+		TodDrawString(g, aLabel, 221.5f + IMAGE_ZOMBATAR_COLORS_BG->GetWidth() / 2, 395, Sexier::FONT_BRIANNETOD12, Color::White, DrawStringJustification::DS_ALIGN_CENTER);
 	}
 	else
 	{
@@ -1553,7 +1558,7 @@ void ZombatarWidget::DrawZombatarItems(Graphics* g)
 
 	if (mCurCategory == ZombatarCategory::ZombatarCategory_Skin)
 	{
-		TodDrawStringWrapped(g, TodStringTranslate(_S("[ZOMBATAR_START_TEXT]")), Rect(142.5f, 180, IMAGE_ZOMBATAR_WIDGET_INNER_BG->GetWidth() + 18, 175), Sexy::FONT_DWARVENTODCRAFT15, Color(208, 190, 44, 255), DrawStringJustification::DS_ALIGN_CENTER);
+		TodDrawStringWrapped(g, TodStringTranslate(_S("[ZOMBATAR_START_TEXT]")), Rect(142.5f, 180, IMAGE_ZOMBATAR_WIDGET_INNER_BG->GetWidth() + 18, 175), Sexier::FONT_DWARVENTODCRAFT15, Color(208, 190, 44, 255), DrawStringJustification::DS_ALIGN_CENTER);
 	}
 	else
 	{
@@ -2769,25 +2774,28 @@ void ZombatarWidget::CreateZombatarClothes() {
 		int aBitsCount = theImage->mWidth * theImage->mHeight;
 		aImage->mWidth = theImage->mWidth;
 		aImage->mHeight = theImage->mHeight;
-		aImage->mBits = new unsigned long[aBitsCount + 1];
+		aImage->mBits = new Pixel32[aBitsCount + 1];
 		aImage->mHasTrans = true;
 		aImage->mHasAlpha = true;
-		memset(aImage->mBits, 0, aBitsCount * sizeof(unsigned long));
-		aImage->mBits[aBitsCount] = Sexy::MEMORYCHECK_ID;
+		memset(aImage->mBits, 0, aBitsCount * sizeof(Pixel32));
+		aImage->mBits[aBitsCount] = Sexier::MEMORYCHECK_ID;
 
 		SDL_Texture* oldRenderTarget = SDL_GetRenderTarget(LawnApp::mSDLRenderer);
 		SDL_SetRenderTarget(LawnApp::mSDLRenderer, (SDL_Texture*)theImage->mD3DData);
 
-		SDL_Surface* surface = SDL_RenderReadPixels(LawnApp::mSDLRenderer, NULL);
-		uint8_t* srcBytes = static_cast<uint8_t*>(surface->pixels);
-
-		for (int y = 0; y < theImage->mHeight; ++y)
-		{
-			memcpy(aImage->mBits + y * theImage->mWidth, srcBytes + y * surface->pitch, theImage->mWidth * 4);
-		}
-
+		SDL_Surface* raw = SDL_RenderReadPixels(LawnApp::mSDLRenderer, NULL);
+		SDL_Surface* surface = raw ? SDL_ConvertSurface(raw, SDL_PIXELFORMAT_ARGB8888) : nullptr;
+		if (raw) SDL_DestroySurface(raw);
 		SDL_SetRenderTarget(LawnApp::mSDLRenderer, oldRenderTarget);
-		SDL_DestroySurface(surface);
+		if (surface)
+		{
+		    const auto* srcBytes = static_cast<const uint8_t*>(surface->pixels);
+		    const int width = std::min(theImage->mWidth, surface->w);
+		    const int height = std::min(theImage->mHeight, surface->h);
+		    for (int y = 0; y < height; ++y)
+		        memcpy(aImage->mBits + y * theImage->mWidth, srcBytes + y * surface->pitch, width * sizeof(Pixel32));
+		    SDL_DestroySurface(surface);
+		}
 
 		gZombatarClothes[clotheNum] = aImage;
 		delete theImage;

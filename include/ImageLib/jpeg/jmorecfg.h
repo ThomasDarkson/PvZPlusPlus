@@ -184,8 +184,8 @@ typedef unsigned int JDIMENSION;
 /* a function used only in its module: */
 #define LOCAL(type)		static type
 
-#if !defined(_VISUALC_)
-#	error Something is very very wrong. This header must only be used under Visual C++.
+#if defined(_WIN32) && !defined(_VISUALC_)
+#	error Windows JPEG build requires _VISUALC_.
 #endif
 /**
  * Under VISUALC we have single threaded static libraries, or

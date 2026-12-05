@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "Coin.h"
 #include "Board.h"
 #include "Cutscene.h"
@@ -10,12 +11,12 @@
 #include "MessageWidget.h"
 #include "../GameConstants.h"
 #include "System/PlayerInfo.h"
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../Sexy.TodLib/TodDebug.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/Attachment.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/TodDebug.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/Attachment.h"
 #include "Widget/AchievementsScreen.h"
-#include "../Sexy.TodLib/FilterEffect.h"
+#include "../Sexier.TodLib/FilterEffect.h"
 
 Coin::Coin()
 {
