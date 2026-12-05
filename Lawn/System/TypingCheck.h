@@ -2,7 +2,7 @@
 #define __TYPINGCHECK_H__
 
 #include <string>
-#include "../../SexyAppFramework/KeyCodes.h"
+#include "../../SexierAppFramework/KeyCodes.h"
 
 class TypingCheck
 {
@@ -15,10 +15,10 @@ public:
 	TypingCheck(const std::string& thePhrase);
 
 	void			SetPhrase(const std::string& thePhrase);
-	           void	AddKeyCode(Sexy::KeyCode theKeyCode);
+	           void	AddKeyCode(Sexier::KeyCode theKeyCode);
 	void			AddChar(char theChar);
 	           bool	Check();
-	bool			Check(Sexy::KeyCode theKeyCode);
+	bool			Check(Sexier::KeyCode theKeyCode);
 };
 
 #endif

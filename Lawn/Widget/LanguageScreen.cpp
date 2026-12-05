@@ -3,7 +3,7 @@
 #include "../../LawnApp.h"
 #include "../../GameConstants.h"
 #include "../System/Music.h"
-#include "../../Sexy.TodLib/TodCommon.h"
+#include "../../Sexier.TodLib/TodCommon.h"
 
 LanguageWidget::LanguageWidget(LawnApp* theApp) {
 	mApp = theApp;
@@ -13,15 +13,15 @@ LanguageWidget::LanguageWidget(LawnApp* theApp) {
 
 	TodLoadResources("DelayLoad_Credits");
 
-	mBackButton = MakeNewButton(LanguageWidget::Langauge_Back, this, _S("[BACK]"), Sexy::FONT_BRIANNETOD32, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK);
+	mBackButton = MakeNewButton(LanguageWidget::Langauge_Back, this, _S("[BACK]"), Sexier::FONT_BRIANNETOD32, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK);
 	mBackButton->mTextDownOffsetX = 0;
 	mBackButton->mTextDownOffsetY = 0;
 	mBackButton->mColors[ButtonWidget::COLOR_LABEL] = Color::White;
 	mBackButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(32, 205, 32);
 	mBackButton->Resize(679, 526, 111, 64);
 
-	mLanguageButtons[0] = MakeNewButton(LanguageWidget::Language_English, this, _S("English"), Sexy::FONT_BRIANNETOD32, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK);
-	mLanguageButtons[1] = MakeNewButton(LanguageWidget::Language_English, this, _S("Filipino"), Sexy::FONT_BRIANNETOD32, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK, Sexy::IMAGE_BLANK);
+	mLanguageButtons[0] = MakeNewButton(LanguageWidget::Language_English, this, _S("English"), Sexier::FONT_BRIANNETOD32, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK);
+	mLanguageButtons[1] = MakeNewButton(LanguageWidget::Language_English, this, _S("Filipino"), Sexier::FONT_BRIANNETOD32, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK, Sexier::IMAGE_BLANK);
 
 
 	int row = 1;
@@ -48,7 +48,7 @@ void LanguageWidget::Draw(Graphics* g) {
 	g->SetColor(Color::Black);
 	g->FillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 
-	TodDrawString(g, _S("[SELECT_LANGUAGE]"), 400, 64, Sexy::FONT_BRIANNETOD32, Color::White, DrawStringJustification::DS_ALIGN_CENTER);
+	TodDrawString(g, _S("[SELECT_LANGUAGE]"), 400, 64, Sexier::FONT_BRIANNETOD32, Color::White, DrawStringJustification::DS_ALIGN_CENTER);
 
 	Graphics* clipG(g);
 	

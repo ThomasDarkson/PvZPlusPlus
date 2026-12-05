@@ -1,4 +1,5 @@
 #include <time.h>
+#include <vector>
 #include "../Coin.h"
 #include "../Board.h"
 #include "../Plant.h"
@@ -13,13 +14,13 @@
 #include "SeedChooserScreen.h"
 #include "../../GameConstants.h"
 #include "../System/PopDRMComm.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../SexyAppFramework/Debug.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/ImageFont.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../SexierAppFramework/Debug.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/ImageFont.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 #include "AchievementsScreen.h"
 
 static StoreItem gStoreItemSpots[NUM_STORE_PAGES][MAX_PAGE_SPOTS] =
@@ -31,7 +32,9 @@ static StoreItem gStoreItemSpots[NUM_STORE_PAGES][MAX_PAGE_SPOTS] =
     { STORE_ITEM_POTTED_MARIGOLD_1, STORE_ITEM_POTTED_MARIGOLD_2,   STORE_ITEM_POTTED_MARIGOLD_3,   STORE_ITEM_GOLD_WATERINGCAN,
       STORE_ITEM_FERTILIZER,        STORE_ITEM_BUG_SPRAY,           STORE_ITEM_PHONOGRAPH,          STORE_ITEM_GARDENING_GLOVE },
     { STORE_ITEM_MUSHROOM_GARDEN,   STORE_ITEM_AQUARIUM_GARDEN,     STORE_ITEM_WHEEL_BARROW,        STORE_ITEM_STINKY_THE_SNAIL,
-      STORE_ITEM_TREE_OF_WISDOM,    STORE_ITEM_TREE_FOOD,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID }
+      STORE_ITEM_TREE_OF_WISDOM,    STORE_ITEM_TREE_FOOD,           STORE_ITEM_INVALID,             STORE_ITEM_INVALID },
+    { STORE_ITEM_MYSTERY_SPROUT,    STORE_ITEM_BRONZE_SPROUT,        STORE_ITEM_SILVER_SPROUT,       STORE_ITEM_GOLD_SPROUT,
+      STORE_ITEM_INVALID,           STORE_ITEM_INVALID,              STORE_ITEM_INVALID,             STORE_ITEM_INVALID }
 };
 
 StoreScreenOverlay::StoreScreenOverlay(StoreScreen* theParent)
@@ -75,11 +78,11 @@ StoreScreen::StoreScreen(LawnApp* theApp) : Dialog(nullptr, nullptr, DIALOG_STOR
     mBackButton = new NewLawnButton(nullptr, StoreScreen::StoreScreen_Back, this);
     mBackButton->mDoFinger = true;
     mBackButton->SetLabel(_S("[STORE_MAIN_MENU_BUTTON]"));
-    Image* aMenuImage = Sexy::IMAGE_STORE_MAINMENUBUTTON;
+    Image* aMenuImage = Sexier::IMAGE_STORE_MAINMENUBUTTON;
     mBackButton->mButtonImage = aMenuImage;
-    mBackButton->mOverImage = Sexy::IMAGE_STORE_MAINMENUBUTTONHIGHLIGHT;
-    mBackButton->mDownImage = Sexy::IMAGE_STORE_MAINMENUBUTTONDOWN;
-    mBackButton->SetFont(Sexy::FONT_HOUSEOFTERROR20);
+    mBackButton->mOverImage = Sexier::IMAGE_STORE_MAINMENUBUTTONHIGHLIGHT;
+    mBackButton->mDownImage = Sexier::IMAGE_STORE_MAINMENUBUTTONDOWN;
+    mBackButton->SetFont(Sexier::FONT_HOUSEOFTERROR20);
     mBackButton->mColors[ButtonWidget::COLOR_LABEL] = Color(98, 153, 235);
     mBackButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(167, 192, 235);
     mBackButton->Resize(366, 512, aMenuImage->mWidth, aMenuImage->mHeight);
@@ -92,10 +95,10 @@ StoreScreen::StoreScreen(LawnApp* theApp) : Dialog(nullptr, nullptr, DIALOG_STOR
     mPrevButton = new NewLawnButton(nullptr, StoreScreen::StoreScreen_Prev, this);
     mPrevButton->mDoFinger = true;
     mPrevButton->SetLabel(_S(""));
-    Image* aPrevImage = Sexy::IMAGE_STORE_PREVBUTTON;
+    Image* aPrevImage = Sexier::IMAGE_STORE_PREVBUTTON;
     mPrevButton->mButtonImage = aPrevImage;
-    mPrevButton->mOverImage = Sexy::IMAGE_STORE_PREVBUTTONHIGHLIGHT;
-    mPrevButton->mDownImage = Sexy::IMAGE_STORE_PREVBUTTONHIGHLIGHT;
+    mPrevButton->mOverImage = Sexier::IMAGE_STORE_PREVBUTTONHIGHLIGHT;
+    mPrevButton->mDownImage = Sexier::IMAGE_STORE_PREVBUTTONHIGHLIGHT;
     mPrevButton->mColors[ButtonWidget::COLOR_LABEL] = Color(255, 240, 0);
     mPrevButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(200, 200, 255);
     mPrevButton->Resize(252, 402, aPrevImage->mWidth, aPrevImage->mHeight);
@@ -104,10 +107,10 @@ StoreScreen::StoreScreen(LawnApp* theApp) : Dialog(nullptr, nullptr, DIALOG_STOR
     mNextButton = new NewLawnButton(nullptr, StoreScreen::StoreScreen_Next, this);
     mNextButton->mDoFinger = true;
     mNextButton->SetLabel(_S(""));
-    Image* aNextImage = Sexy::IMAGE_STORE_NEXTBUTTON;
+    Image* aNextImage = Sexier::IMAGE_STORE_NEXTBUTTON;
     mNextButton->mButtonImage = aNextImage;
-    mNextButton->mOverImage = Sexy::IMAGE_STORE_NEXTBUTTONHIGHLIGHT;
-    mNextButton->mDownImage = Sexy::IMAGE_STORE_NEXTBUTTONHIGHLIGHT;
+    mNextButton->mOverImage = Sexier::IMAGE_STORE_NEXTBUTTONHIGHLIGHT;
+    mNextButton->mDownImage = Sexier::IMAGE_STORE_NEXTBUTTONHIGHLIGHT;
     mNextButton->mColors[ButtonWidget::COLOR_LABEL] = Color(255, 240, 0);
     mNextButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(200, 200, 255);
     mNextButton->Resize(596, 402, aNextImage->mWidth, aNextImage->mHeight);
@@ -118,9 +121,9 @@ StoreScreen::StoreScreen(LawnApp* theApp) : Dialog(nullptr, nullptr, DIALOG_STOR
 
     if (!IsPageShown(STORE_PAGE_PLANT_UPGRADES))
     {
-        mPrevButton->mDisabledImage = Sexy::IMAGE_STORE_PREVBUTTONDISABLED;
+        mPrevButton->mDisabledImage = Sexier::IMAGE_STORE_PREVBUTTONDISABLED;
         mPrevButton->SetDisabled(true);
-        mNextButton->mDisabledImage = Sexy::IMAGE_STORE_NEXTBUTTONDISABLED;
+        mNextButton->mDisabledImage = Sexier::IMAGE_STORE_NEXTBUTTONDISABLED;
         mNextButton->SetDisabled(true);
     }
     mDrawnOnce = false;
@@ -188,7 +191,12 @@ bool StoreScreen::IsComingSoon(StoreItem theStoreItem)
     return false;
 }
 
-          
+static bool IsSproutRewardEligible(int theSeed)
+{
+    return theSeed >= SEED_PEASHOOTER && theSeed <= SEED_MELONPULT &&
+        theSeed != SEED_MARIGOLD && theSeed != SEED_FLOWERPOT;
+}
+
 bool StoreScreen::IsItemSoldOut(StoreItem theStoreItem)
 {
     PlayerInfo* aPlayer = mApp->mPlayerInfo;
@@ -204,6 +212,48 @@ bool StoreScreen::IsItemSoldOut(StoreItem theStoreItem)
         return aPlayer->mPurchases[STORE_ITEM_BONUS_LAWN_MOWER] >= 2;
     else if (IsPottedPlant(theStoreItem))
         return mApp->mZenGarden->IsZenGardenFull(true) || aPlayer->mPurchases[theStoreItem] == GetCurrentDaysSince2000();
+    else if (theStoreItem >= STORE_ITEM_MYSTERY_SPROUT && theStoreItem <= STORE_ITEM_GOLD_SPROUT)
+    {
+        const bool aMainGardenHasRoom = !mApp->mZenGarden->IsZenGardenFull(true);
+        const bool aMushroomGardenHasRoom =
+            mApp->mPlayerInfo->mPurchases[STORE_ITEM_MUSHROOM_GARDEN] &&
+            !mApp->mZenGarden->IsGardenFull(GardenType::GARDEN_MUSHROOM);
+        const bool anAquariumHasRoom =
+            mApp->mPlayerInfo->mPurchases[STORE_ITEM_AQUARIUM_GARDEN] &&
+            !mApp->mZenGarden->IsGardenFull(GardenType::GARDEN_AQUARIUM);
+        if (!aMainGardenHasRoom && !aMushroomGardenHasRoom && !anAquariumHasRoom)
+            return true;
+        if (theStoreItem == STORE_ITEM_GOLD_SPROUT)
+        {
+            bool hasUnownedPlant = false;
+            for (int aSeed = SEED_PEASHOOTER; aSeed <= SEED_MELONPULT; ++aSeed)
+            {
+                if (!IsSproutRewardEligible(aSeed))
+                    continue;
+                const SeedType aType = (SeedType)aSeed;
+                bool alreadyInGarden = false;
+                for (int aPlantIndex = 0; aPlantIndex < mApp->mPlayerInfo->mNumPottedPlants; ++aPlantIndex)
+                {
+                    const SeedType aOwnedType = mApp->mPlayerInfo->mPottedPlant[aPlantIndex].mSeedType;
+                    if (aOwnedType == aType ||
+                        (aType == SEED_REPEATER && aOwnedType == SEED_LEFTPEATER) ||
+                        (aType == SEED_LEFTPEATER && aOwnedType == SEED_REPEATER))
+                    {
+                        alreadyInGarden = true;
+                        break;
+                    }
+                }
+                if (!alreadyInGarden)
+                {
+                    hasUnownedPlant = true;
+                    break;
+                }
+            }
+            if (!hasUnownedPlant)
+                return true;
+        }
+        return false;
+    }
     else return aPlayer->mPurchases[theStoreItem];
 }
 
@@ -238,6 +288,18 @@ bool StoreScreen::IsItemUnavailable(StoreItem theStoreItem)
                                                      
                                             
       
+
+    if (theStoreItem >= STORE_ITEM_MYSTERY_SPROUT && theStoreItem <= STORE_ITEM_GOLD_SPROUT)
+    {
+        const bool aMainGardenHasRoom = !mApp->mZenGarden->IsZenGardenFull(true);
+        const bool aMushroomGardenHasRoom =
+            mApp->mPlayerInfo->mPurchases[STORE_ITEM_MUSHROOM_GARDEN] &&
+            !mApp->mZenGarden->IsGardenFull(GardenType::GARDEN_MUSHROOM);
+        const bool anAquariumHasRoom =
+            mApp->mPlayerInfo->mPurchases[STORE_ITEM_AQUARIUM_GARDEN] &&
+            !mApp->mZenGarden->IsGardenFull(GardenType::GARDEN_AQUARIUM);
+        return !aMainGardenHasRoom && !aMushroomGardenHasRoom && !anAquariumHasRoom;
+    }
 
     if (theStoreItem == STORE_ITEM_ROOF_CLEANER)
     {
@@ -296,86 +358,112 @@ void StoreScreen::DrawItemIcon(Graphics* g, int theItemPosition, StoreItem theIt
     if (theItemType == STORE_ITEM_PACKET_UPGRADE)
     {
         g->SetColor(Color(255, 255, 255, 32));
-        g->DrawImage(Sexy::IMAGE_STORE_PACKETUPGRADE, aPosX - 7, aPosY + 7);
+        g->DrawImage(Sexier::IMAGE_STORE_PACKETUPGRADE, aPosX - 7, aPosY + 7);
         if (theIsForHighlight)
         {
             g->SetDrawMode(Graphics::DRAWMODE_NORMAL);
             g->SetColorizeImages(false);
         }
 
-        SexyString aSlotText = TodReplaceNumberString(_S("[STORE_UPGRADE_SLOTS]"), _S("{SLOTS}"), pvz_min(mApp->mPlayerInfo->mPurchases[STORE_ITEM_PACKET_UPGRADE] + 7, 10));
+        SexierString aSlotText = TodReplaceNumberString(_S("[STORE_UPGRADE_SLOTS]"), _S("{SLOTS}"), pvz_min(mApp->mPlayerInfo->mPurchases[STORE_ITEM_PACKET_UPGRADE] + 7, 10));
         Rect aRect(aPosX, aPosY + 6, 55, 70);
-        TodDrawStringWrapped(g, aSlotText, aRect, Sexy::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+        TodDrawStringWrapped(g, aSlotText, aRect, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_CENTER_VERTICAL_MIDDLE);
     }
     else if (theItemType == STORE_ITEM_POOL_CLEANER)
     {
-        g->DrawImage(Sexy::IMAGE_ICON_POOLCLEANER, aPosX + 1, aPosY + 7);
+        g->DrawImage(Sexier::IMAGE_ICON_POOLCLEANER, aPosX + 1, aPosY + 7);
     }
     else if (theItemType == STORE_ITEM_RAKE)
     {
-        g->DrawImage(Sexy::IMAGE_ICON_RAKE, aPosX - 5, aPosY + 10);
+        g->DrawImage(Sexier::IMAGE_ICON_RAKE, aPosX - 5, aPosY + 10);
     }
     else if (theItemType == STORE_ITEM_ROOF_CLEANER)
     {
-        g->DrawImage(Sexy::IMAGE_ICON_ROOFCLEANER, aPosX, aPosY + 28);
+        g->DrawImage(Sexier::IMAGE_ICON_ROOFCLEANER, aPosX, aPosY + 28);
     }
     else if (theItemType == STORE_ITEM_PLANT_IMITATER)
     {
-        g->DrawImage(Sexy::IMAGE_IMITATERSEED, aPosX, aPosY);
+        g->DrawImage(Sexier::IMAGE_IMITATERSEED, aPosX, aPosY);
     }
     else if (theItemType == STORE_ITEM_MUSHROOM_GARDEN)
     {
-        g->DrawImage(Sexy::IMAGE_STORE_MUSHROOMGARDENICON, aPosX - 8, aPosY + 2);
+        g->DrawImage(Sexier::IMAGE_STORE_MUSHROOMGARDENICON, aPosX - 8, aPosY + 2);
     }
     else if (theItemType == STORE_ITEM_AQUARIUM_GARDEN)
     {
-        g->DrawImage(Sexy::IMAGE_STORE_AQUARIUMGARDENICON, aPosX - 8, aPosY + 2);
+        g->DrawImage(Sexier::IMAGE_STORE_AQUARIUMGARDENICON, aPosX - 8, aPosY + 2);
     }
     else if (theItemType == STORE_ITEM_TREE_OF_WISDOM)
     {
-        g->DrawImage(Sexy::IMAGE_STORE_TREEOFWISDOMICON, aPosX - 8, aPosY + 2);
+        g->DrawImage(Sexier::IMAGE_STORE_TREEOFWISDOMICON, aPosX - 8, aPosY + 2);
     }
     else if (theItemType == STORE_ITEM_FIRSTAID)
     {
-        g->DrawImage(Sexy::IMAGE_STORE_FIRSTAIDWALLNUTICON, aPosX - 1, aPosY + 13);
+        g->DrawImage(Sexier::IMAGE_STORE_FIRSTAIDWALLNUTICON, aPosX - 1, aPosY + 13);
     }
     else if (theItemType == STORE_ITEM_PVZ)
     {
-        g->DrawImage(Sexy::IMAGE_STORE_PVZICON, aPosX, aPosY - 9);
+        g->DrawImage(Sexier::IMAGE_STORE_PVZICON, aPosX, aPosY - 9);
     }
     else if (theItemType == STORE_ITEM_TREE_FOOD)
     {
-        g->DrawImage(Sexy::IMAGE_TREEFOOD, aPosX - 8, aPosY - 2);
+        g->DrawImage(Sexier::IMAGE_TREEFOOD, aPosX - 8, aPosY - 2);
     }
     else if (theItemType == STORE_ITEM_STINKY_THE_SNAIL)
     {
-        g->DrawImage(Sexy::IMAGE_REANIM_STINKY_TURN3, aPosX - 24, aPosY + 14);
+        g->DrawImage(Sexier::IMAGE_REANIM_STINKY_TURN3, aPosX - 24, aPosY + 14);
     }
     else if (theItemType == STORE_ITEM_GOLD_WATERINGCAN)
     {
-        g->DrawImage(Sexy::IMAGE_WATERINGCANGOLD, aPosX - 14, aPosY - 4);
+        g->DrawImage(Sexier::IMAGE_WATERINGCANGOLD, aPosX - 14, aPosY - 4);
     }
     else if (theItemType == STORE_ITEM_FERTILIZER)
     {
-        g->DrawImage(Sexy::IMAGE_FERTILIZER, aPosX - 11, aPosY - 2);
-        TodDrawString(g, _S("x5"), aPosX + 56, aPosY + 62, Sexy::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
+        g->DrawImage(Sexier::IMAGE_FERTILIZER, aPosX - 11, aPosY - 2);
+        TodDrawString(g, _S("x5"), aPosX + 56, aPosY + 62, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
     }
     else if (theItemType == STORE_ITEM_PHONOGRAPH)
     {
-        g->DrawImage(Sexy::IMAGE_PHONOGRAPH, aPosX - 12, aPosY + 3);
+        g->DrawImage(Sexier::IMAGE_PHONOGRAPH, aPosX - 12, aPosY + 3);
     }
     else if (theItemType == STORE_ITEM_BUG_SPRAY)
     {
-        g->DrawImage(Sexy::IMAGE_BUG_SPRAY, aPosX - 12, aPosY + 3);
-        TodDrawString(g, _S("x5"), aPosX + 56, aPosY + 62, Sexy::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
+        g->DrawImage(Sexier::IMAGE_BUG_SPRAY, aPosX - 12, aPosY + 3);
+        TodDrawString(g, _S("x5"), aPosX + 56, aPosY + 62, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
     }
     else if (theItemType == STORE_ITEM_GARDENING_GLOVE)
     {
-        g->DrawImage(Sexy::IMAGE_ZEN_GARDENGLOVE, aPosX - 12, aPosY + 3);
+        g->DrawImage(Sexier::IMAGE_ZEN_GARDENGLOVE, aPosX - 12, aPosY + 3);
     }
     else if (theItemType == STORE_ITEM_WHEEL_BARROW)
     {
-        g->DrawImage(Sexy::IMAGE_ZEN_WHEELBARROW, aPosX - 12, aPosY + 3);
+        g->DrawImage(Sexier::IMAGE_ZEN_WHEELBARROW, aPosX - 12, aPosY + 3);
+    }
+    else if (theItemType >= STORE_ITEM_MYSTERY_SPROUT && theItemType <= STORE_ITEM_GOLD_SPROUT)
+    {
+        Image* aPresentImage = Sexier::IMAGE_PRESENT;
+        if (theItemType == STORE_ITEM_BRONZE_SPROUT)
+        {
+            static Image* aBronzePresent = nullptr;
+            if (!aBronzePresent)
+                aBronzePresent = mApp->GetImage(_S("../widescreen-assets/menu/bronze_present"), false);
+            if (aBronzePresent) aPresentImage = aBronzePresent;
+        }
+        else if (theItemType == STORE_ITEM_SILVER_SPROUT)
+        {
+            static Image* aSilverPresent = nullptr;
+            if (!aSilverPresent)
+                aSilverPresent = mApp->GetImage(_S("../widescreen-assets/menu/silver_present"), false);
+            if (aSilverPresent) aPresentImage = aSilverPresent;
+        }
+        else if (theItemType == STORE_ITEM_GOLD_SPROUT)
+        {
+            static Image* aGoldenPresent = nullptr;
+            if (!aGoldenPresent)
+                aGoldenPresent = mApp->GetImage(_S("../widescreen-assets/menu/golden_present"), false);
+            if (aGoldenPresent) aPresentImage = aGoldenPresent;
+        }
+        g->DrawImage(aPresentImage, aPosX - 12, aPosY + 3);
     }
     else if (IsPottedPlant(theItemType))
     {
@@ -402,9 +490,9 @@ void StoreScreen::DrawItem(Graphics* g, int theItemPosition, StoreItem theItemTy
     GetStorePosition(theItemPosition, aPosX, aPosY);
     if (theItemType != STORE_ITEM_PVZ)
     {
-        g->DrawImage(Sexy::IMAGE_STORE_PRICETAG, aPosX - 3, aPosY + 70);
-        SexyString aCostString = LawnApp::GetMoneyString(GetItemCost(theItemType));
-        TodDrawString(g, aCostString, aPosX + 23, aPosY + 85, Sexy::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
+        g->DrawImage(Sexier::IMAGE_STORE_PRICETAG, aPosX - 3, aPosY + 70);
+        SexierString aCostString = LawnApp::GetMoneyString(GetItemCost(theItemType));
+        TodDrawString(g, aCostString, aPosX + 23, aPosY + 85, Sexier::FONT_BRIANNETOD12, Color::Black, DS_ALIGN_CENTER);
     }
     if (IsComingSoon(theItemType))
     {
@@ -413,18 +501,18 @@ void StoreScreen::DrawItem(Graphics* g, int theItemPosition, StoreItem theItemTy
         {
             aRect.mX -= 4;
         }
-        TodDrawStringWrapped(g, _S("[COMING_SOON]"), aRect, Sexy::FONT_HOUSEOFTERROR16, Color(255, 0, 0), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+        TodDrawStringWrapped(g, _S("[COMING_SOON]"), aRect, Sexier::FONT_HOUSEOFTERROR16, Color(255, 0, 0), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
     }
     else if (IsItemSoldOut(theItemType))
     {
         Rect aRect(aPosX, aPosY, 50, 70);
-        TodDrawStringWrapped(g, _S("[SOLD_OUT]"), aRect, Sexy::FONT_HOUSEOFTERROR16, Color(255, 0, 0), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+        TodDrawStringWrapped(g, _S("[SOLD_OUT]"), aRect, Sexier::FONT_HOUSEOFTERROR16, Color(255, 0, 0), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
     }
     else if (mMouseOverItem == theItemType)
     {
         if (theItemType >= 0 && theItemType <= 8)
         {
-            g->DrawImage(Sexy::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
+            g->DrawImage(Sexier::IMAGE_SEEDPACKETFLASH, aPosX, aPosY);
         }
         else
         {
@@ -445,7 +533,7 @@ void StoreScreen::Draw(Graphics* g)
 #ifdef OPENFL_HOST
         pvz_host_draw_background(g, "Store_BackgroundNight");
 #else
-        g->DrawImage(Sexy::IMAGE_STORE_BACKGROUNDNIGHT, 0, 0);
+        g->DrawImage(Sexier::IMAGE_STORE_BACKGROUNDNIGHT, 0, 0);
 #endif
     }
     else
@@ -453,7 +541,7 @@ void StoreScreen::Draw(Graphics* g)
 #ifdef OPENFL_HOST
         pvz_host_draw_background(g, "Store_Background");
 #else
-        g->DrawImage(Sexy::IMAGE_STORE_BACKGROUND, 0, 0);
+        g->DrawImage(Sexier::IMAGE_STORE_BACKGROUND, 0, 0);
 #endif
     }
 
@@ -471,23 +559,23 @@ void StoreScreen::Draw(Graphics* g)
 #else
     if (!mHatchTimer && mHatchOpen)
     {
-        g->DrawImage(Sexy::IMAGE_STORE_CAR, mShakeX + 196, mShakeY + 138);
-        g->DrawImage(Sexy::IMAGE_STORE_HATCHBACKOPEN, mShakeX + 299, mShakeY);
+        g->DrawImage(Sexier::IMAGE_STORE_CAR, mShakeX + 196, mShakeY + 138);
+        g->DrawImage(Sexier::IMAGE_STORE_HATCHBACKOPEN, mShakeX + 299, mShakeY);
         if (mApp->IsNight())
         {
-            g->DrawImage(Sexy::IMAGE_STORE_CAR_NIGHT, mShakeX + 688 - 20, mShakeY + 193);
+            g->DrawImage(Sexier::IMAGE_STORE_CAR_NIGHT, mShakeX + 688 - 20, mShakeY + 193);
         }
     }
     else
     {
-        g->DrawImage(Sexy::IMAGE_STORE_CARCLOSED, mShakeX + 196, mShakeY + 138);
+        g->DrawImage(Sexier::IMAGE_STORE_CARCLOSED, mShakeX + 196, mShakeY + 138);
         if (mApp->IsNight())
         {
-            g->DrawImage(Sexy::IMAGE_STORE_CAR_NIGHT, mShakeX + 688 - 20, mShakeY + 193);
-            g->DrawImage(Sexy::IMAGE_STORE_CARCLOSED_NIGHT, mShakeX + 337, mShakeY + 187);
+            g->DrawImage(Sexier::IMAGE_STORE_CAR_NIGHT, mShakeX + 688 - 20, mShakeY + 193);
+            g->DrawImage(Sexier::IMAGE_STORE_CARCLOSED_NIGHT, mShakeX + 337, mShakeY + 187);
         }
     }
-    g->DrawImage(Sexy::IMAGE_STORE_SIGN, 285, aStoreSignPosY);
+    g->DrawImage(Sexier::IMAGE_STORE_SIGN, 285, aStoreSignPosY);
 
 #endif
 
@@ -518,11 +606,11 @@ void StoreScreen::Draw(Graphics* g)
         }
     }
 
-    g->DrawImage(Sexy::IMAGE_COINBANK, STORESCREEN_COINBANK_X, STORESCREEN_COINBANK_Y);
+    g->DrawImage(Sexier::IMAGE_COINBANK, STORESCREEN_COINBANK_X, STORESCREEN_COINBANK_Y);
     g->SetColor(Color(180, 255, 90));
-    g->SetFont(Sexy::FONT_CONTINUUMBOLD14);
-    SexyString aCoinLabel = mApp->GetMoneyString(mApp->mPlayerInfo->mCoins);
-    g->DrawString(aCoinLabel, STORESCREEN_COINBANK_X + 7 + 111 - Sexy::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), STORESCREEN_COINBANK_Y + 24);
+    g->SetFont(Sexier::FONT_CONTINUUMBOLD14);
+    SexierString aCoinLabel = mApp->GetMoneyString(mApp->mPlayerInfo->mCoins);
+    g->DrawString(aCoinLabel, STORESCREEN_COINBANK_X + 7 + 111 - Sexier::FONT_CONTINUUMBOLD14->StringWidth(aCoinLabel), STORESCREEN_COINBANK_Y + 24);
 
     if (!mPrevButton->mDisabled)
     {
@@ -535,8 +623,8 @@ void StoreScreen::Draw(Graphics* g)
             }
         }
 
-        SexyString aPageString = TodReplaceNumberString(TodReplaceNumberString(_S("[STORE_PAGE]"), _S("{PAGE}"), mPage + 1), _S("{NUM_PAGES}"), aNumPages);
-        TodDrawString(g, aPageString, STORESCREEN_PAGESTRING_X, STORESCREEN_COINBANK_Y - 60, Sexy::FONT_BRIANNETOD12, Color(125, 125, 125), DS_ALIGN_CENTER);
+        SexierString aPageString = TodReplaceNumberString(TodReplaceNumberString(_S("[STORE_PAGE]"), _S("{PAGE}"), mPage + 1), _S("{NUM_PAGES}"), aNumPages);
+        TodDrawString(g, aPageString, STORESCREEN_PAGESTRING_X, STORESCREEN_COINBANK_Y - 60, Sexier::FONT_BRIANNETOD12, Color(125, 125, 125), DS_ALIGN_CENTER);
     }
 
     Graphics gCrazyDave = Graphics(*g);
@@ -572,8 +660,31 @@ void StoreScreen::SetBubbleText(int theCrazyDaveMessage, int theTime, bool theCl
 void StoreScreen::UpdateMouse()
 {
     mMouseOverItem = STORE_ITEM_INVALID;
-    if (mStoreTime < 120 || mBubbleClickToContinue || mHatchTimer > 0 || mWaitForDialog || mCrazyDaveLastTalkIndex != -1) return;
+    if (mStoreTime < 120 || mHatchTimer > 0 || mWaitForDialog) return;
     int aMouseX = mApp->mWidgetManager->mLastMouseX - mX, aMouseY = mApp->mWidgetManager->mLastMouseY - mY;
+
+    if (mBubbleClickToContinue)
+    {
+        bool hoveringSprout = false;
+        for (int aItemPos = 0; aItemPos < MAX_PAGE_SPOTS; ++aItemPos)
+        {
+            StoreItem aItemType = GetStoreItemType(aItemPos);
+            if (aItemType < STORE_ITEM_MYSTERY_SPROUT || aItemType > STORE_ITEM_GOLD_SPROUT)
+                continue;
+            int aItemX, aItemY;
+            GetStorePosition(aItemPos, aItemX, aItemY);
+            if (Rect(aItemX, aItemY, 50, 87).Contains(aMouseX, aMouseY))
+            {
+                hoveringSprout = true;
+                break;
+            }
+        }
+        if (!hoveringSprout)
+            return;
+        mBubbleClickToContinue = false;
+        mCrazyDaveLastTalkIndex = -1;
+    }
+    if (mCrazyDaveLastTalkIndex != -1) return;
     bool aShowFinger = false;
     for (int aItemPos = 0; aItemPos < MAX_PAGE_SPOTS; aItemPos++)
     {
@@ -623,11 +734,19 @@ void StoreScreen::UpdateMouse()
                 case STORE_ITEM_TREE_FOOD:              aMessageIndex = 2031;                           break;
                 case STORE_ITEM_FIRSTAID:               aMessageIndex = 2033;                           break;
                 case STORE_ITEM_PVZ:                    aMessageIndex = 2034;                           break;
+                case STORE_ITEM_MYSTERY_SPROUT:         aMessageIndex = 2035;                           break;
+                case STORE_ITEM_BRONZE_SPROUT:          aMessageIndex = 2036;                           break;
+                case STORE_ITEM_SILVER_SPROUT:          aMessageIndex = 2037;                           break;
+                case STORE_ITEM_GOLD_SPROUT:            aMessageIndex = 2038;                           break;
                 default:                                TOD_ASSERT();                                   break;
                 }
                 if (mApp->mCrazyDaveMessageIndex != aMessageIndex)
                     SetBubbleText(aMessageIndex, 100, false);
-                else mBubbleCountDown = 100;
+                else
+                {
+                    mBubbleCountDown = 100;
+                    mBubbleClickToContinue = false;
+                }
                 if (IsFullVersionOnly(aItemType) || (!IsItemSoldOut(aItemType) && !IsItemUnavailable(aItemType) && !IsComingSoon(aItemType)))
                     aShowFinger = true;
                 break;
@@ -863,12 +982,23 @@ void StoreScreen::RemovedFromManager(WidgetManager* theWidgetManager)
 void StoreScreen::ButtonPress(int theId)
 {
     if (theId != StoreScreen::StoreScreen_Prev && theId != StoreScreen::StoreScreen_Next)
-        mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+        mApp->PlaySample(Sexier::SOUND_BUTTONCLICK);
 }
 
           
 bool StoreScreen::IsPageShown(StorePages thePage)
 {
+    if (thePage == STORE_PAGE_SPROUTS)
+    {
+        const bool aHasMushroomRoom =
+            mApp->mPlayerInfo->mPurchases[STORE_ITEM_MUSHROOM_GARDEN] &&
+            !mApp->mZenGarden->IsGardenFull(GardenType::GARDEN_MUSHROOM);
+        const bool aHasAquariumRoom =
+            mApp->mPlayerInfo->mPurchases[STORE_ITEM_AQUARIUM_GARDEN] &&
+            !mApp->mZenGarden->IsGardenFull(GardenType::GARDEN_AQUARIUM);
+        return aHasMushroomRoom || aHasAquariumRoom || !mApp->mZenGarden->IsZenGardenFull(true);
+    }
+
                                            
     if (mApp->IsTrialStageLocked()) return thePage == STORE_PAGE_SLOT_UPGRADES;
                                               
@@ -889,7 +1019,7 @@ void StoreScreen::ButtonDepress(int theId)
     else if (theId == StoreScreen::StoreScreen_Prev || theId == StoreScreen::StoreScreen_Next)
     {
         mHatchTimer = 50;
-        mApp->PlaySample(Sexy::SOUND_HATCHBACK_CLOSE);
+        mApp->PlaySample(Sexier::SOUND_HATCHBACK_CLOSE);
         mBubbleCountDown = 0;
         mApp->CrazyDaveStopTalking();
         EnableButtons(false);
@@ -900,7 +1030,7 @@ void StoreScreen::ButtonDepress(int theId)
                 mPage = (StorePages)(mPage - 1);
                 if (mPage < STORE_PAGE_SLOT_UPGRADES)
                 {
-                    mPage = STORE_PAGE_ZEN2;
+                    mPage = (StorePages)(NUM_STORE_PAGES - 1);
                 }
             }
             else
@@ -959,6 +1089,10 @@ int StoreScreen::GetItemCost(StoreItem theStoreItem)
     case STORE_ITEM_TREE_OF_WISDOM:                     return 1000;
     case STORE_ITEM_TREE_FOOD:                          return 250;
     case STORE_ITEM_FIRSTAID:                           return 200;
+    case STORE_ITEM_MYSTERY_SPROUT:                     return 250;
+    case STORE_ITEM_BRONZE_SPROUT:                       return 500;
+    case STORE_ITEM_SILVER_SPROUT:                       return 750;
+    case STORE_ITEM_GOLD_SPROUT:                         return 1000;
     default: TOD_ASSERT();                              return 0;
     }
 }
@@ -1042,7 +1176,7 @@ void StoreScreen::PurchaseItem(StoreItem theStoreItem)
             if (theStoreItem == STORE_ITEM_PACKET_UPGRADE)
             {
                 ++mApp->mPlayerInfo->mPurchases[theStoreItem];
-                SexyString aDialogLines = StrFormat(_S("Now you can choose to take %d seeds with you per level!"), 6 + mApp->mPlayerInfo->mPurchases[theStoreItem]);
+                SexierString aDialogLines = StrFormat(_S("Now you can choose to take %d seeds with you per level!"), 6 + mApp->mPlayerInfo->mPurchases[theStoreItem]);
                 Dialog* aDialog = mApp->DoDialog(DIALOG_UPGRADED, true, _S("More slots!"                ), aDialogLines, _S("[DIALOG_BUTTON_OK]"), BUTTONS_FOOTER);
 
                 mWaitForDialog = true;
@@ -1069,7 +1203,7 @@ void StoreScreen::PurchaseItem(StoreItem theStoreItem)
             }
             else if (theStoreItem == STORE_ITEM_STINKY_THE_SNAIL)
             {
-                mApp->mPlayerInfo->mPurchases[theStoreItem] = _time32(nullptr);
+                mApp->mPlayerInfo->mPurchases[theStoreItem] = static_cast<long>(std::time(nullptr));
             }
             else if (theStoreItem == STORE_ITEM_FERTILIZER || theStoreItem == STORE_ITEM_BUG_SPRAY)
             {
@@ -1117,6 +1251,51 @@ void StoreScreen::PurchaseItem(StoreItem theStoreItem)
                     mResult = aResult;
                 }
 #endif
+            }
+            else if (theStoreItem >= STORE_ITEM_MYSTERY_SPROUT && theStoreItem <= STORE_ITEM_GOLD_SPROUT)
+            {
+                std::vector<SeedType> aCandidates;
+                std::vector<SeedType> anUnowned;
+                for (int aSeed = SEED_PEASHOOTER; aSeed <= SEED_MELONPULT; ++aSeed)
+                {
+                    if (!IsSproutRewardEligible(aSeed))
+                        continue;
+                    GardenType aHomeGarden;
+                    if (mApp->mZenGarden->IsZenGardenFull(true) && !mApp->mZenGarden->GetSideGardenForSeed((SeedType)aSeed, aHomeGarden))
+                        continue;
+                    const SeedType aType = (SeedType)aSeed;
+                    aCandidates.push_back(aType);
+                    bool alreadyInGarden = false;
+                    for (int aPlantIndex = 0; aPlantIndex < mApp->mPlayerInfo->mNumPottedPlants; ++aPlantIndex)
+                    {
+                        const SeedType aOwnedType = mApp->mPlayerInfo->mPottedPlant[aPlantIndex].mSeedType;
+                        if (aOwnedType == aType ||
+                            (aType == SEED_REPEATER && aOwnedType == SEED_LEFTPEATER) ||
+                            (aType == SEED_LEFTPEATER && aOwnedType == SEED_REPEATER))
+                        {
+                            alreadyInGarden = true;
+                            break;
+                        }
+                    }
+                    if (!alreadyInGarden)
+                        anUnowned.push_back(aType);
+                }
+
+                bool aPreferUnowned = theStoreItem == STORE_ITEM_GOLD_SPROUT;
+                if (theStoreItem == STORE_ITEM_BRONZE_SPROUT)
+                    aPreferUnowned = !anUnowned.empty() && RandRangeInt(0, 99) < 25;
+                else if (theStoreItem == STORE_ITEM_SILVER_SPROUT)
+                    aPreferUnowned = !anUnowned.empty() && RandRangeInt(0, 99) < 50;
+
+                const std::vector<SeedType>& aPool =
+                    (theStoreItem == STORE_ITEM_GOLD_SPROUT) ? anUnowned :
+                    ((aPreferUnowned && !anUnowned.empty()) ? anUnowned : aCandidates);
+                if (!aPool.empty())
+                {
+                    const SeedType aSproutType = aPool[RandRangeInt(0, (int)aPool.size() - 1)];
+                    mPottedPlantSpecs.InitializePottedPlant(aSproutType);
+                    mApp->mZenGarden->AddPottedPlant(&mPottedPlantSpecs);
+                }
             }
             else if (IsPottedPlant(theStoreItem))
             {
@@ -1181,7 +1360,7 @@ void StoreScreen::AdvanceCrazyDaveDialog()
     {
         mHatchTimer = 150;
         mHatchOpen = true;
-        mApp->PlaySample(Sexy::SOUND_HATCHBACK_OPEN);
+        mApp->PlaySample(Sexier::SOUND_HATCHBACK_OPEN);
     }
     if (!mApp->AdvanceCrazyDaveText())
     {
@@ -1203,13 +1382,13 @@ void StoreScreen::AdvanceCrazyDaveDialog()
     {
         mHatchTimer = 150;
         mHatchOpen = true;
-        mApp->PlaySample(Sexy::SOUND_HATCHBACK_OPEN);
+        mApp->PlaySample(Sexier::SOUND_HATCHBACK_OPEN);
     }
     else if (aMessage == 603)
     {
         mApp->mPlayerInfo->mNeedsMagicTacoReward = false;
         mApp->WriteCurrentUserConfig();
-        mApp->PlaySample(Sexy::SOUND_DIAMOND);
+        mApp->PlaySample(Sexier::SOUND_DIAMOND);
         Coin* aCoin = mCoins.DataArrayAlloc();
         aCoin->CoinInitialize(80, 520, COIN_DIAMOND, COIN_MOTION_FROM_PRESENT);
         aCoin->mVelX = 0;

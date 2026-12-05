@@ -38,6 +38,9 @@ class Main extends Sprite
     var importButton:Sprite;
     var jit:Cpp;
     var frameFn:CppFunction;
+    var sceneFn:CppFunction;
+    var shutdownFn:CppFunction;
+    var updateWarningFn:CppFunction;
     var pixelsFn:CppFunction;
     var frameWidthFn:CppFunction;
     var viewScale = 1.0;
@@ -139,7 +142,11 @@ class Main extends Sprite
         stage.addEventListener(Event.DEACTIVATE, deactivate);
         stage.addEventListener(Event.ACTIVATE, activate);
                                                                                   
+        #if linux
+        stage.addEventListener(Event.ENTER_FRAME, linuxFramePump);
+        #else
         Lib.application.window.onRender.add(tick, false, 100);
+        #end
         Lib.application.window.onRender.add(applyVSync);
         Lib.application.window.onRenderContextLost.add(function()
         {
@@ -147,7 +154,7 @@ class Main extends Sprite
         });
         Lib.application.window.onRenderContextRestored.add(function(_) vsyncPending = true);
         Lib.application.onExit.add(shutdown);
-        resize();
+        applyWindowSize();
         show(currentStatus);
         Timer.delay(boot, 150);
     }
@@ -247,11 +254,19 @@ class Main extends Sprite
             for (directory in ["ImageLib", "sdl3", "sdl3_ttf", "bass", "portaudio", "tinyfiledialogs", "zlib"])
                 flags.push("-I" + Path.join([src, "include", directory]));
                                                                                                                  
+            #if windows
             flags.push("-idirafter");
-            flags.push(Path.join([src, "include/dx8sdk"]));      
+            flags.push(Path.join([src, "include/dx8sdk"]));
+            #end      
                                                                                   
-            jit = new Cpp(flags);
+            #if linux
+            flags.push("-DPVZ_LINUX_JIT_SDL_BINDINGS=1");
+            #end
+            #if linux
+            var dlls = ["libSDL3.so.0", "libSDL3_ttf.so.0", "libportaudio.so.2", "libpvz_codecs.so", "libbass.so"];
+            #else
             var dlls = ["SDL3.dll", "SDL3_ttf.dll", "portaudio_x64.dll", "pvz_codecs.dll", "bass.dll"];
+            #end
             if (FileSystem.exists("dlls_are_here.json") && !FileSystem.isDirectory("dlls_are_here.json")) {
                 try {
                     var content = File.getContent("dlls_are_here.json");
@@ -261,23 +276,32 @@ class Main extends Sprite
                 }
                 catch (e) {}
             }
-            for (library in dlls)
-            {
-                log("Loading library: " + library);
-                jit.loadLibrary(Path.join([baseDir, "pvz-runtime", library]));
-            }
+            var libraryPaths = [for (library in dlls) Path.join([baseDir, "pvz-runtime", library])];
             show("Compiling PvZ. The first launch may take a few minutes...");
-            var cache = Path.join([baseDir, "cache/pvzscriptablea0dot1-split-core"]);
-            log("Loading or compiling PvZ core");
+            var cache = Path.join([baseDir, "cache/pvzplusplus2point0point0"]);
             var began = Timer.stamp();
+            #if !linux
             if (FileSystem.exists(Path.join([baseDir, "disable-jit-cache.txt"])))
             {
+                jit = new Cpp(flags);
+                for (i in 0...dlls.length) {
+                    log("Loading library: " + dlls[i]);
+                    jit.loadLibrary(libraryPaths[i]);
+                }
+                log("Loading or compiling PvZ core");
+                began = Timer.stamp();
                 jit.eval(Path.join([bridge, "core.cpp"]), true);
             }
             else
+            #end
             {
                 var units = [
-                    "windows-imports.cpp", "board.cpp", "challenge.cpp", "plants.cpp",
+                    #if linux
+                    "linux-imports.cpp",
+                    #else
+                    "windows-imports.cpp",
+                    #end
+                    "board.cpp", "challenge.cpp", "plants.cpp",
                     "zombies.cpp", "lawn-objects.cpp", "lawn-systems.cpp", "lawn-ui.cpp",
                     "lawn-app.cpp", "effects.cpp", "effects-raster.cpp", "effects-animation.cpp",
                     "graphics.cpp", "graphics-images.cpp",
@@ -287,7 +311,12 @@ class Main extends Sprite
                 var sources = [for (unit in units) Path.join([bridge, unit])];
                 var workers = nativeCompileWorkerLimit();
                 var compileFirst = "framework.cpp,effects-raster.cpp,graphics-raster.cpp";
-                log(jit.evalCachedFiles(sources, Path.join([bridge, "api.hpp"]), cache, workers, compileFirst));
+                for (library in dlls) log("Loading library: " + library);
+                log("Loading or compiling PvZ core");
+                jit = new Cpp(flags, {libraries: libraryPaths, sources: sources,
+                    declarations: Path.join([bridge, "api.hpp"]), cacheDirectory: cache,
+                    maxWorkers: workers, compileFirst: compileFirst});
+                log(jit.cacheStatus);
             }
             var elapsed = Std.int((Timer.stamp() - began) * 1000);
             log("Loaded in " + elapsed + " ms");
@@ -295,6 +324,11 @@ class Main extends Sprite
             if (imports != null && imports.length > 0) throw imports;
                                                                                  
             frameFn = jit.bind("pvz_frame");
+            #if linux
+            sceneFn = jit.bind("pvz_scene");
+            shutdownFn = jit.bind("pvz_shutdown");
+            updateWarningFn = jit.bind("pvz_update_warning");
+            #end
             pixelsFn = jit.bind("pvz_pixels");
             gpuOutputFrameFn = jit.bind("pvz_gpu_output_frame");
             gpuOutputEndFn = jit.bind("pvz_gpu_output_end");
@@ -400,7 +434,40 @@ class Main extends Sprite
                 catch (error:Dynamic) queue.add({kind: 2, message: Std.string(error)});
             });
         });
-        if (!importDialog.browse(FileDialogType.OPEN, "pak", Path.join([baseDir, "game-data/main.pak"]), "Choose Plants vs. Zombies GOTY main.pak"))
+        var initialPakPath = Path.join([baseDir, "game-data/main.pak"]);
+        #if windows
+        var steamDirectory = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Plants Vs Zombies";
+        try
+        {
+            var steamPak = steamDirectory + "\\main.pak";
+            if (FileSystem.exists(steamPak) && !FileSystem.isDirectory(steamPak))
+                initialPakPath = steamPak;
+        }
+        catch (_:Dynamic) {}
+        #elseif linux
+        var home = Sys.getEnv("HOME");
+        if (home != null && home != "")
+        {
+            var steamPakPaths = [
+                Path.join([home, ".steam/steam/steamapps/common/Plants Vs Zombies/main.pak"]),
+                Path.join([home, ".local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak"]),
+                Path.join([home, ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak"])
+            ];
+            for (steamPak in steamPakPaths)
+            {
+                try
+                {
+                    if (FileSystem.exists(steamPak) && !FileSystem.isDirectory(steamPak))
+                    {
+                        initialPakPath = steamPak;
+                        break;
+                    }
+                }
+                catch (_:Dynamic) {}
+            }
+        }
+        #end
+        if (!importDialog.browse(FileDialogType.OPEN, "pak", initialPakPath, "Choose Plants vs. Zombies GOTY main.pak"))
         {
             importing = false;
             show("The file picker is unavailable. Choose main.pak to retry.");
@@ -445,6 +512,13 @@ class Main extends Sprite
         }
     }
 
+    #if linux
+    function linuxFramePump(event:Event):Void
+    {
+        tick(null);
+        if (running && !closed) stage.invalidate();
+    }
+    #end
     function tick(context:RenderContext):Void
     {
         if (!running || closed) return;
@@ -470,9 +544,17 @@ class Main extends Sprite
                 Lib.application.window.close();
                 return;
             }
-            if (result == 3) return;
+            if (result == 3) {
+                return;
+            }
             if (versionCheck != null)
-                versionCheck.update(function() return jit.call("pvz_update_warning") == 1);
+                versionCheck.update(function() {
+                    #if linux
+                    return updateWarningFn.call() == 1;
+                    #else
+                    return jit.call("pvz_update_warning") == 1;
+                    #end
+                });
             var requestedSize:Int = cast windowSizeFn.call();
             if (requestedSize != windowSizeIndex && requestedSize >= 0 && requestedSize < WINDOW_SIZES.length)
             {
@@ -514,8 +596,13 @@ class Main extends Sprite
             var requestedFlags:Int = cast displayFlagsFn.call();
             if (requestedFlags != displayFlags)
             {
-                Lib.application.window.fullscreen = (requestedFlags & 1) != 0;
+                var fullscreenChanged = ((requestedFlags ^ displayFlags) & 1) != 0;
                 displayFlags = requestedFlags;
+                if (fullscreenChanged)
+                {
+                    Lib.application.window.fullscreen = (displayFlags & 1) != 0;
+                    if ((displayFlags & 1) == 0) applyWindowSize();
+                }
                 vsyncPending = true;
                 try
                 {
@@ -530,13 +617,20 @@ class Main extends Sprite
                 resize();
             }
             var frameWidth:Int = cast frameWidthFn.call();
+            #if windows
             if (!gpuProbeDone) probeGpuSharing();
+            #end
             if (!gpuSupported || !presentGpuFrame(frameWidth)) presentCpuFrame(frameWidth);
             frameCount++;
             frameMs += (Timer.stamp() - now) * 1000;
             if (now - sampleStart >= 1)
             {
-                var scene:String = cast jit.call("pvz_scene");
+                var scene:String = sceneName;
+                #if linux
+                try scene = cast sceneFn.call() catch (e:Dynamic) log("Nonfatal scene query: " + Std.string(e));
+                #else
+                scene = cast jit.call("pvz_scene");
+                #end
                 if (scene != sceneName) { 
                     sceneName = scene; 
                     log("Scene: " + scene); 
@@ -551,6 +645,9 @@ class Main extends Sprite
     }
     function applySharpness():Void
     {
+        #if pvz_software_host
+        screen.shader = null;
+        #else
         if (sharpness == 0)
         {
             screen.shader = null;
@@ -559,6 +656,7 @@ class Main extends Sprite
         if (sharpnessShader == null) sharpnessShader = new SharpnessShader();
         sharpnessShader.strength.value = [sharpness / 100.0];
         screen.shader = sharpnessShader;
+        #end
     }
 
     function saveSharpness():Void
@@ -581,8 +679,24 @@ class Main extends Sprite
         var pointer:CppPointer = cast pixelsFn.call();
         if (pointer == null || pointer.isNull()) throw Std.string(jit.call("pvz_error"));
         copyPixels(bytes, pointer.address);
+        #if linux
+        pixels = ByteArray.fromBytes(bytes);
+        pixels.endian = Endian.BIG_ENDIAN;
+        #end
         pixels.position = 0;
+        #if linux
         image.setPixels(bounds, pixels);
+        @:privateAccess screen.__setRenderDirty();
+        screen.visible = true;
+        screen.alpha = 1;
+        if (screen.parent == this && getChildIndex(screen) != numChildren - 1)
+            setChildIndex(screen, numChildren - 1);
+        #else
+        image.setPixels(bounds, pixels);
+        #end
+        #if linux
+        if (overlay.visible) overlay.visible = false;
+        #end
     }
 
     function presentGpuFrame(width:Int):Bool
@@ -734,7 +848,9 @@ class Main extends Sprite
             releaseButtons();
             for (key in keys.keys()) keyFn.call([2, key, 0]);
             keys.clear();
+            #if !linux
             focusFn.call([false]);
+            #end
         }
         catch (e:Dynamic) fail(Std.string(e));
     }
@@ -747,10 +863,35 @@ class Main extends Sprite
     }
     function applyWindowSize():Void
     {
-        var size = WINDOW_SIZES[windowSizeIndex];
-        Lib.application.window.fullscreen = false;
-        if (running) jit.call("pvz_set_display_flags", [displayFlags & 6]);
-        Lib.application.window.resize(size[0], size[1]);
+        var window = Lib.application.window;
+        if (!window.fullscreen && !window.maximized)
+        {
+            var size = WINDOW_SIZES[windowSizeIndex];
+            var maxWidth = window.width;
+            var maxHeight = window.height;
+            var display = window.display;
+            if (display != null && display.bounds != null && display.bounds.width > 0 && display.bounds.height > 0)
+            {
+                var area = display.bounds;
+                maxWidth = Std.int(Math.max(1, area.width - 32));
+                maxHeight = Std.int(Math.max(1, area.height - 96));
+            }
+            var scale = Math.min(1.0, Math.min(maxWidth / size[0], maxHeight / size[1]));
+            var width = Std.int(Math.max(1, Math.floor(size[0] * scale)));
+            var height = Std.int(Math.max(1, Math.floor(size[1] * scale)));
+            if (width != window.width || height != window.height) window.resize(width, height);
+            if (display != null && display.bounds != null && display.bounds.width > 0 && display.bounds.height > 0)
+            {
+                var area = display.bounds;
+                var minX = area.x + 16;
+                var minY = area.y + 48;
+                var maxX = Math.max(minX, area.x + area.width - window.width - 16);
+                var maxY = Math.max(minY, area.y + area.height - window.height - 48);
+                var x = Std.int(Math.max(minX, Math.min(maxX, window.x)));
+                var y = Std.int(Math.max(minY, Math.min(maxY, window.y)));
+                if (x != window.x || y != window.y) window.move(x, y);
+            }
+        }
         resize();
     }
     function resize(?event:Event):Void
@@ -832,8 +973,12 @@ class Main extends Sprite
         if (!vsyncPending || logPath == null) return;
         vsyncPending = false;
         var enabled = (displayFlags & 2) != 0;
+        #if linux
+        return;
+        #else
         if (!DisplayControls.setVSync(enabled))
             log("VSync failed: " + (enabled ? "on" : "off"));
+        #end
     }
     function show(message:String):Void
     {
@@ -990,7 +1135,13 @@ class Main extends Sprite
         if (jit != null)
         {
             if (gpuTexture != null) releaseGpuOutput();
-            try jit.call("pvz_shutdown") catch (e:Dynamic) log("Native shutdown: " + Std.string(e));
+            try {
+                #if linux
+                if (shutdownFn != null) shutdownFn.call();
+                #else
+                jit.call("pvz_shutdown");
+                #end
+            } catch (e:Dynamic) log("Native shutdown: " + Std.string(e));
             jit.dispose();
             jit = null;
         }

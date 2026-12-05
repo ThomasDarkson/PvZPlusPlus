@@ -4,8 +4,8 @@
 #include "../../Resources.h"
 #include "../System/ProfileMgr.h"
 #include "../System/PlayerInfo.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/ListWidget.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/ListWidget.h"
 
 static int gUserListWidgetColors[][3] = {            
     {  23,  24,  35 },
@@ -98,7 +98,7 @@ void UserDialog::RemovedFromManager(WidgetManager* theWidgetManager)
 }
 
           
-SexyString UserDialog::GetSelName()
+SexierString UserDialog::GetSelName()
 {
     if (mUserList->mSelectIdx < 0 || mUserList->mSelectIdx >= mNumUsers)
     {
@@ -130,7 +130,7 @@ void UserDialog::FinishDeleteUser()
     }
 }
 
-void UserDialog::FinishRenameUser(const SexyString& theNewName)
+void UserDialog::FinishRenameUser(const SexierString& theNewName)
 {
     if (mUserList->mSelectIdx < mNumUsers)
     {
@@ -165,7 +165,7 @@ void UserDialog::ListClicked(int theId, int theIdx, int theClickCount)
 void UserDialog::ButtonDepress(int theId)
 {
     LawnDialog::ButtonDepress(theId);
-    SexyString aSelName = GetSelName();
+    SexierString aSelName = GetSelName();
     if (!aSelName.empty())
     {
         switch (theId)
@@ -182,13 +182,13 @@ void UserDialog::ButtonDepress(int theId)
 }
 
           
-void UserDialog::EditWidgetText(int theId, const SexyString& theString)
+void UserDialog::EditWidgetText(int theId, const SexierString& theString)
 {
     mApp->ButtonDepress(mId + 2000);
 }
 
           
-bool UserDialog::AllowChar(int theId, SexyChar theChar)
+bool UserDialog::AllowChar(int theId, SexierChar theChar)
 {
     return isdigit(theChar);
 }

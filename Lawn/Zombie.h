@@ -3,7 +3,7 @@
 
 #include "GameObject.h"
 #include "../GameConstants.h"
-#include "../Sexy.TodLib/FilterEffect.h"
+#include "../Sexier.TodLib/FilterEffect.h"
 
 #define MAX_ZOMBIE_FOLLOWERS 4
 #define NUM_BOBSLED_FOLLOWERS 3
@@ -451,7 +451,7 @@ public:
     int                             mStartingLevel;
     int                             mFirstAllowedWave;
     int                             mPickWeight;
-    const SexyChar*                 mZombieName;
+    const SexierChar*                 mZombieName;
 };
 extern ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES];            
 

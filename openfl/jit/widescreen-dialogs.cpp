@@ -7,7 +7,7 @@ Image* pvz_host_dialog_image(const char* name)
 {
     auto found = OpenPVZDialogs::images.find(name);
     if (found != OpenPVZDialogs::images.end()) return found->second;
-    Image* image = gSexyAppBase->GetImage(std::string("../widescreen-assets/dialogs/") + name, false);
+    Image* image = gSexierAppBase->GetImage(std::string("../widescreen-assets/dialogs/") + name, false);
     if (!image) throw std::runtime_error(std::string("Missing widescreen dialog asset: ") + name);
     OpenPVZDialogs::images[name] = image;
     return image;

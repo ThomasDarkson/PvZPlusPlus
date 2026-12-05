@@ -28,7 +28,7 @@ class AlmanacDialog : public LawnDialog
     ContentPageSelector mContentPages;
     std::size_t mCustomPlantCount = 0;
     std::size_t mCustomZombieCount = 0;
-    void DrawEntryText(Graphics* g, const SexyString& text, const Rect& bounds, DrawStringJustification align);
+    void DrawEntryText(Graphics* g, const SexierString& text, const Rect& bounds, DrawStringJustification align);
 private:
 	enum
 	{

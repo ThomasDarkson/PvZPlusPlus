@@ -1,8 +1,8 @@
 #ifndef __LAWNDIALOG_H__
 #define __LAWNDIALOG_H__
 
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/Dialog.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/Dialog.h"
 
 constexpr const int DIALOG_HEADER_OFFSET = 45;
 
@@ -11,7 +11,7 @@ class LawnDialog;
 class Reanimation;
 class LawnStoneButton;
 class ReanimationWidget;
-namespace Sexy
+namespace Sexier
 {
 	class Checkbox;
 	class DialogButton;
@@ -19,7 +19,7 @@ namespace Sexy
 }
 
 using namespace std;
-using namespace Sexy;
+using namespace Sexier;
 
 class ReanimationWidget : public Widget
 {
@@ -53,7 +53,7 @@ public:
 	bool					mVerticalCenterText;	        
 
 public:
-	LawnDialog(LawnApp* theApp, int theId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode);
+	LawnDialog(LawnApp* theApp, int theId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode);
 	~LawnDialog();
 
 	int						GetLeft();
@@ -79,7 +79,7 @@ public:
 	DialogButton*			mMenuButton;
 
 public:
-	GameOverDialog(const SexyString& theMessage, bool theShowChallengeName);
+	GameOverDialog(const SexierString& theMessage, bool theShowChallengeName);
 	virtual ~GameOverDialog();
 
 	virtual void			ButtonDepress(int theId);

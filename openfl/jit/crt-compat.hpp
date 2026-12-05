@@ -1,4 +1,5 @@
 #pragma once
+#ifdef _WIN32
 #include <direct.h>
 #include <sys/stat.h>
 #include <cstring>
@@ -25,4 +26,14 @@ extern "C" unsigned __int64* __cdecl __local_stdio_printf_options(void)
         _CRT_INTERNAL_PRINTF_STANDARD_ROUNDING;
     return &options;
 }
+#endif
+
+#else
+#include <unistd.h>
+#include <strings.h>
+#include <sys/stat.h>
+#include <cstring>
+#define stricmp strcasecmp
+#define strcmpi strcasecmp
+#define strnicmp strncasecmp
 #endif

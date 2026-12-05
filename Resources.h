@@ -3,7 +3,7 @@
 
 extern bool gNeedRecalcVariableToIdMap;
 
-namespace Sexy
+namespace Sexier
 {
     class Font;
     class Image;
@@ -2088,8 +2088,8 @@ namespace Sexy
                                                             
                                                                  
 };
-extern bool (*gExtractResourcesByName)(Sexy::ResourceManager* theResourceManager, const char* theName);
+extern bool (*gExtractResourcesByName)(Sexier::ResourceManager* theResourceManager, const char* theName);
 
-extern void* gResources[(int)Sexy::ResourceId::RESOURCE_ID_MAX];
+extern void* gResources[(int)Sexier::ResourceId::RESOURCE_ID_MAX];
 
 #endif

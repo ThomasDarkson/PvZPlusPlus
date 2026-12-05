@@ -1,5 +1,6 @@
 package;
 
+#if (cpp && windows)
 @:cppFileCode('
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -252,6 +253,7 @@ static PvzGpuInterop pvzGpuProbe;
 static PvzGpuInterop pvzGpuOutput;
 
 ')
+#end
 class DisplayControls
 {
     public static function setVSync(enabled:Bool):Bool

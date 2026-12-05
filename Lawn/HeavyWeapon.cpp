@@ -11,14 +11,14 @@
 #include "Zombie.h"
 #include "../LawnApp.h"
 #include "../Resources.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../SexyAppFramework/WidgetManager.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../SexierAppFramework/WidgetManager.h"
 #include <algorithm>
 #include <cmath>
 
-using namespace Sexy;
+using namespace Sexier;
 
 namespace
 {
@@ -498,7 +498,7 @@ void HeavyWeapon::Draw(Graphics* g)
     if (auto* turret = app->ReanimationTryToGet(mTurret))
     {
         const float angle = std::atan2(mAimY, mAimX) + HeavyPi * 0.5f;
-        SexyTransform2D rotation;
+        SexierTransform2D rotation;
         rotation.Translate(-128, -58);
         rotation.RotateRad(-angle);
         rotation.Translate(MuzzleX(), MuzzleY());

@@ -1,5 +1,5 @@
 #include "TypingCheck.h"
-using namespace Sexy;
+using namespace Sexier;
 
           
 TypingCheck::TypingCheck(const std::string& thePhrase)
@@ -14,7 +14,7 @@ void TypingCheck::SetPhrase(const std::string& thePhrase)
 		AddChar(thePhrase[i]);
 }
 
-void TypingCheck::AddKeyCode(Sexy::KeyCode theKeyCode)
+void TypingCheck::AddKeyCode(Sexier::KeyCode theKeyCode)
 {
 	mPhrase.append(1, (char)theKeyCode);
 }
@@ -38,7 +38,7 @@ bool TypingCheck::Check()
 }
 
           
-bool TypingCheck::Check(Sexy::KeyCode theKeyCode)
+bool TypingCheck::Check(Sexier::KeyCode theKeyCode)
 {
 	mRecentTyping.append(1, (char)theKeyCode);
 	int aLength = mPhrase.size();

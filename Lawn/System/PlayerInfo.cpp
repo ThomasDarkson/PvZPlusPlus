@@ -2,10 +2,10 @@
 #include "PlayerInfo.h"
 #include "../LawnCommon.h"
 #include "../Widget/ChallengeScreen.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/Buffer.h"
-#include "../../SexyAppFramework/SexyAppBase.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/Buffer.h"
+#include "../../SexierAppFramework/SexierAppBase.h"
 #include "../Widget/AchievementsScreen.h"
 #include "../Plant.h"
 #include "../../GameConstants.h"
@@ -116,8 +116,8 @@ void PlayerInfo::LoadDetails()
 	try
 	{
 		Buffer aBuffer;
-		SexyString aFileName = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
-		if (!gSexyAppBase->ReadBufferFromFile(aFileName, &aBuffer, false))
+		SexierString aFileName = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
+		if (!gSexierAppBase->ReadBufferFromFile(aFileName, &aBuffer, false))
 		{
 			return;
 		}
@@ -150,29 +150,29 @@ void PlayerInfo::SaveDetails()
 	SyncDetails(aSync);
 
 	MkDir(GetAppDataFolder() + _S("userdata"));
-	SexyString aFileName = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
-	gSexyAppBase->WriteBytesToFile(aFileName, aWriter.GetDataPtr(), aWriter.GetDataLen());
+	SexierString aFileName = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
+	gSexierAppBase->WriteBytesToFile(aFileName, aWriter.GetDataPtr(), aWriter.GetDataLen());
 }
 
           
 void PlayerInfo::DeleteUserFiles()
 {
-	SexyString aFilename = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
-	gSexyAppBase->EraseFile(aFilename);
+	SexierString aFilename = GetAppDataFolder() + StrFormat(_S("userdata/user%d.dat"), mId);
+	gSexierAppBase->EraseFile(aFilename);
 #ifdef _HAS_ZOMBATAR
-	gSexyAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat"), mId));
-	gSexyAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat.tmp"), mId));
+	gSexierAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat"), mId));
+	gSexierAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/zombatar-user%d.dat.tmp"), mId));
 #endif
 
 #ifdef OPENFL_HOST
-    gSexyAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/scriptable-achievements-user%d.txt"), mId));
+    gSexierAppBase->EraseFile(GetAppDataFolder() + StrFormat(_S("userdata/scriptable-achievements-user%d.txt"), mId));
     if (gLawnApp && gLawnApp->mPlayerInfo == this) pvz_host_clear_achievements();
 #endif
 
 	for (int i = 0; i < (int)GameMode::NUM_GAME_MODES; i++)
 	{
-		SexyString aFileName = GetSavedGameName((GameMode)i, mId);
-		gSexyAppBase->EraseFile(aFileName);
+		SexierString aFileName = GetSavedGameName((GameMode)i, mId);
+		gSexierAppBase->EraseFile(aFileName);
 	}
 }
 

@@ -3,13 +3,13 @@
 #include "LawnMower.h"
 #include "../LawnApp.h"
 #include "System/ReanimationLawn.h"
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../Sexy.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/Reanimator.h"
 
           
 void LawnMower::LawnMowerInitialize(int theRow)
 {
-    mApp = (LawnApp*)gSexyAppBase;
+    mApp = (LawnApp*)gSexierAppBase;
     mRow = theRow;
     mPosX = -160.0f;
     mBoard = mApp->mBoard;

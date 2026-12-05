@@ -3,17 +3,17 @@
 
 #include "ConstEnums.h"
 #include <map>
-#include "SexyAppFramework/SexyApp.h"
+#include "SexierAppFramework/SexierApp.h"
 
 #include "portaudio.h"
-#include "SexyAppFramework/DDImage.h"
-#include "SexyAppFramework/SexyMatrix.h"
-#include "Sexy.TodLib/FilterEffect.h"
+#include "SexierAppFramework/DDImage.h"
+#include "SexierAppFramework/SexierMatrix.h"
+#include "Sexier.TodLib/FilterEffect.h"
 
-#include "SexyAppFramework/Common.h"
+#include "SexierAppFramework/Common.h"
 
 #include <SDL3/SDL.h>
-#include "SexyAppFramework/SDL3Image.h"
+#include "SexierAppFramework/SDL3Image.h"
 
 #define SAMPLE_RATE  44100
 #define FRAMES_PER_BUFFER 256
@@ -45,7 +45,7 @@ class StoreScreen;
 class AlmanacDialog;
 class TypingCheck;
 
-namespace Sexy
+namespace Sexier
 {
 	class Dialog;
 	class Graphics;
@@ -54,7 +54,7 @@ namespace Sexy
 
 enum FoleyType : int;
 
-using namespace Sexy;
+using namespace Sexier;
 
 typedef std::list<ButtonWidget*> ButtonList;
 typedef std::list<Image*> ImageList;
@@ -71,7 +71,7 @@ public:
 
 class Coin;
 
-class LawnApp : public SexyApp
+class LawnApp : public SexierApp
 {
 public:
 	static SDL_Window*				mSDLWindow;
@@ -126,9 +126,13 @@ public:
 	int								mCrazyDaveBlinkCounter;							        
 	ReanimationID					mCrazyDaveBlinkReanimID;						        
 	int								mCrazyDaveMessageIndex;							        
-	SexyString						mCrazyDaveMessageText;							        
+	SexierString						mCrazyDaveMessageText;							        
 	int								mAppRandSeed;									        
+#ifdef _WIN32
 	HICON							mBigArrowCursor;								        
+#else
+	AppCursor							mBigArrowCursor;								        
+#endif
 	PopDRMComm*						mDRM;											        
 	int								mSessionID;										        
 	int								mPlayTimeActiveSession;							        
@@ -204,14 +208,14 @@ public:
 	void							DoCheatDialog();
 	void							FinishCheatDialog(bool isYes);
 	void							FinishCreateUserDialog(bool isYes);
-	void							DoConfirmDeleteUserDialog(const SexyString& theName);
+	void							DoConfirmDeleteUserDialog(const SexierString& theName);
 	void							FinishConfirmDeleteUserDialog(bool isYes);
-	void							DoRenameUserDialog(const SexyString& theName);
+	void							DoRenameUserDialog(const SexierString& theName);
 	void							FinishRenameUserDialog(bool isYes);
 	void							FinishNameError(int theId);
 	void							FinishRestartConfirmDialog();
-	void							DoConfirmSellDialog(const SexyString& theMessage);
-	void							DoConfirmPurchaseDialog(const SexyString& theMessage);
+	void							DoConfirmSellDialog(const SexierString& theMessage);
+	void							DoConfirmPurchaseDialog(const SexierString& theMessage);
 	void							FinishTimesUpDialog();
 	void							KillBoard();
 	void							MakeNewBoard();
@@ -239,12 +243,12 @@ public:
 	void							DoContinueDialog();
 	void							DoPauseDialog();
 	void							FinishModelessDialogs();
-	virtual Dialog*					DoDialog(int theDialogId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode);
-	virtual Dialog*					DoDialogDelay(int theDialogId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode);
+	virtual Dialog*					DoDialog(int theDialogId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode);
+	virtual Dialog*					DoDialogDelay(int theDialogId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode);
 	virtual void					Shutdown();
 	virtual void					Init();
 	virtual void					Start();
-	virtual Dialog*					NewDialog(int theDialogId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode);
+	virtual Dialog*					NewDialog(int theDialogId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode);
 	virtual bool					KillDialog(int theDialogId);
 	virtual void					ModalOpen();
 	virtual void					ModalClose();
@@ -268,7 +272,7 @@ public:
 	void							PlayFoleyPitch(FoleyType theFoleyType, float thePitch);
 	void							PlaySample(int theSoundNum);
 	void							FastLoad(GameMode theGameMode);
-	static SexyString				GetStageString(int theLevel);
+	static SexierString				GetStageString(int theLevel);
 	           void					KillChallengeScreen();
 	void							ShowChallengeScreen(ChallengePage thePage);
 	ChallengeDefinition&			GetCurrentChallengeDef();
@@ -303,7 +307,7 @@ public:
 	           bool					IsFinalBossLevel();
 	           bool					IsBungeeBlitzLevel();
 	static            SeedType		GetAwardSeedForLevel(int theLevel);
-	SexyString						GetCrazyDaveText(int theMessageIndex);
+	SexierString						GetCrazyDaveText(int theMessageIndex);
 	           bool					CanShowAlmanac();
 	           bool					IsNight();
 	           bool					CanShowStore();
@@ -318,18 +322,18 @@ public:
 	void							CrazyDaveEnter();
 	void							UpdateCrazyDave();
 	void							CrazyDaveTalkIndex(int theMessageIndex);
-	void							CrazyDaveTalkMessage(const SexyString& theMessage);
+	void							CrazyDaveTalkMessage(const SexierString& theMessage);
 	void							CrazyDaveLeave();
 	void							DrawCrazyDave(Graphics* g);
 	void							CrazyDaveDie();
 	void							CrazyDaveStopTalking();
 	void							PreloadForUser();
 	int								GetNumPreloadingTasks();
-	int								LawnMessageBox(int theDialogId, const SexyChar* theHeaderName, const SexyChar* theLinesName, const SexyChar* theButton1Name, const SexyChar* theButton2Name, int theButtonMode);
+	int								LawnMessageBox(int theDialogId, const SexierChar* theHeaderName, const SexierChar* theLinesName, const SexierChar* theButton1Name, const SexierChar* theButton2Name, int theButtonMode);
 	virtual void					EnforceCursor();
 	void							ShowCreditScreen();
 	void							KillCreditScreen();
-	static SexyString				Pluralize(int theCount, const SexyChar* theSingular, const SexyChar* thePlural);
+	static SexierString				Pluralize(int theCount, const SexierChar* theSingular, const SexierChar* thePlural);
 	int								GetNumTrophies(ChallengePage thePage);
 	           bool					EarnedGoldTrophy();
 	inline bool						IsRegistered() { return false; }
@@ -340,7 +344,7 @@ public:
 	           bool					IsSquirrelLevel();
 	           bool					IsIZombieLevel();
 	           bool					CanShowZenGarden();
-	static SexyString				GetMoneyString(int theAmount);
+	static SexierString				GetMoneyString(int theAmount);
 	bool							AdvanceCrazyDaveText();
 	           bool					IsWhackAZombieLevel();
 	void							BetaSubmit(bool theAskForComments);
@@ -352,7 +356,7 @@ public:
 	           bool					IsChallengeMode();
 	static            bool			IsEndlessIZombie(GameMode theGameMode);
 	void							CrazyDaveDoneHanding();
-	inline SexyString				GetCurrentLevelName() { return _S("Unknown"); }
+	inline SexierString				GetCurrentLevelName() { return _S("Unknown"); }
 	           int					TrophiesNeedForGoldSunflower();
 	           int					GetCurrentChallengeIndex();
 	void							LoadGroup(const char* theGroupName, int theGroupAveMsToLoad);
@@ -392,14 +396,14 @@ public:
 	bool							PlayVideo(std::string url, bool isSkipable = false, Color bgColor = Color::White);
 };
 
-SexyString							LawnGetCurrentLevelName();
+SexierString							LawnGetCurrentLevelName();
 bool								LawnGetCloseRequest();
 bool								LawnHasUsedCheatKeys();
 void								BetaSubmitFunc();
 
 extern bool (*gAppCloseRequest)();				            
 extern bool (*gAppHasUsedCheatKeys)();			            
-extern SexyString (*gGetCurrentLevelName)();
+extern SexierString (*gGetCurrentLevelName)();
 
 extern bool gIsPartnerBuild;
 extern bool gFastMo;            

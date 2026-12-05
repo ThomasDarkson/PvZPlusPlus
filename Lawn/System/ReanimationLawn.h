@@ -2,14 +2,14 @@
 #define __REANIMATORCACHE_H__
 
 #include "../../ConstEnums.h"
-#include "../../Sexy.TodLib/TodList.h"
-#include "../../SexyAppFramework/SDL3Image.h"
-namespace Sexy
+#include "../../Sexier.TodLib/TodList.h"
+#include "../../SexierAppFramework/SDL3Image.h"
+namespace Sexier
 {
     class Graphics;
     class MemoryImage;
 };
-using namespace Sexy;
+using namespace Sexier;
 
 class LawnApp;
 class ReanimCacheImageVariation

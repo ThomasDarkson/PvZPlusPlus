@@ -8,17 +8,17 @@
 #include "../Resources.h"
 #include "MessageWidget.h"
 #include "System/ReanimationLawn.h"
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/TodParticle.h"
-#include "../SexyAppFramework/WidgetManager.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/TodParticle.h"
+#include "../SexierAppFramework/WidgetManager.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
           
 GridItem::GridItem()
 {
-    mApp = (LawnApp*)gSexyAppBase;
+    mApp = (LawnApp*)gSexierAppBase;
     mPosX = 0.0f;
     mPosY = 0.0f;
     mBoard = mApp->mBoard;

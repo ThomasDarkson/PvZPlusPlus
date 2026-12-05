@@ -10,13 +10,13 @@
 #include "../../Lawn/Widget/GameSelector.h"
 #include "../../Lawn/Widget/LawnDialog.h"
 #include "../../Lawn/Widget/StoreScreen.h"
-#include "../../SexyAppFramework/DDImage.h"
-#include "../../SexyAppFramework/DDInterface.h"
-#include "../../SexyAppFramework/WidgetManager.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../Sexy.TodLib/EffectSystem.h"
+#include "../../SexierAppFramework/DDImage.h"
+#include "../../SexierAppFramework/DDInterface.h"
+#include "../../SexierAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/EffectSystem.h"
 #include "../../include/ImageLib/ImageLib.h"
 #include "../../PakLib/PakInterface.h"
 #include "../../Lawn/ZenGarden.h"
@@ -25,15 +25,19 @@
 #include "../../Lawn/Widget/ChallengeScreen.h"
 #include "../../Lawn/Widget/CreditScreen.h"
 #include "../../Lawn/Widget/TitleScreen.h"
-#include "../../Sexy.TodLib/ReanimAtlas.h"
-#include "../../Sexy.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/ReanimAtlas.h"
+#include "../../Sexier.TodLib/TodFoley.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 namespace OpenPVZImports
 {
     std::string& errors();
+    #ifdef _WIN32
     FARPROC resolve(const char* dll, const char* symbol);
+    #else
+    void* resolve(const char* dll, const char* symbol);
+    #endif
 }
 
 #include "achievement-notifications.cpp"

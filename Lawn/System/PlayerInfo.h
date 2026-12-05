@@ -6,7 +6,7 @@
 
 #include <ctime>
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Common.h"
+#include "../../SexierAppFramework/Common.h"
 #include "../Widget/AchievementsScreen.h"
 #include "../Plant.h"
 
@@ -26,17 +26,17 @@ public:
     int                 mY;                               
     FacingDirection     mFacing;                           
 
-    __time64_t          mLastWateredTime;                  
+    std::int64_t          mLastWateredTime;                  
     DrawVariation       mDrawVariation;                    
     PottedPlantAge      mPlantAge;                         
     int                 mTimesFed;                         
     int                 mFeedingsPerGrow;                  
     PottedPlantNeed     mPlantNeed;                        
 
-    __time64_t          mLastNeedFulfilledTime;            
-    __time64_t          mLastFertilizedTime;               
-    __time64_t          mLastChocolateTime;                
-    __time64_t          mFutureAttribute[1];               
+    std::int64_t          mLastNeedFulfilledTime;            
+    std::int64_t          mLastFertilizedTime;               
+    std::int64_t          mLastChocolateTime;                
+    std::int64_t          mFutureAttribute[1];               
 
 public:
     void                InitializePottedPlant(SeedType theSeedType);
@@ -46,7 +46,7 @@ class DataSync;
 class PlayerInfo
 {
 public:
-    SexyString          mName;                                    
+    SexierString          mName;                                    
     ulong               mUseSeq;                                   
     ulong               mId;                                       
     int                 mLevel;                                    

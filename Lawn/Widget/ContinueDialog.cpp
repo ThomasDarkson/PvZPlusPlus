@@ -4,8 +4,8 @@
 #include "../../LawnApp.h"
 #include "ContinueDialog.h"
 #include "../../Resources.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
 
           
 ContinueDialog::ContinueDialog(LawnApp* theApp) : LawnDialog(
@@ -114,7 +114,7 @@ void ContinueDialog::ButtonDepress(int theId)
     {
         if (mApp->mBoard->mNextSurvivalStageCounter != 1)
         {
-            SexyString aFileName = GetSavedGameName(mApp->mGameMode, mApp->mPlayerInfo->mId);
+            SexierString aFileName = GetSavedGameName(mApp->mGameMode, mApp->mPlayerInfo->mId);
             mApp->EraseFile(aFileName);                             
         }
 

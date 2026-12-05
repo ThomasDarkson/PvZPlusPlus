@@ -1,7 +1,7 @@
 #ifndef __CUTSCENE_H__
 #define __CUTSCENE_H__
 
-using namespace Sexy;
+using namespace Sexier;
 class LawnApp;
 class Board;
 class ChallengeScreen;
@@ -48,6 +48,7 @@ public:
                bool             IsSurvivalRepick();
                bool             IsAfterSeedChooser();
     void                        AddFlowerPots();
+    void                        FinishPacketUpgrade(int theMessageIndex, int theResult);
     void                        UpdateZombiesWon();
     void                        StartZombiesWon();
                bool             ShowZombieWalking();

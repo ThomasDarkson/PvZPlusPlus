@@ -2,8 +2,8 @@
 #define __AWARDSCREEN_H__
 
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Widget.h"
-using namespace Sexy;
+#include "../../SexierAppFramework/Widget.h"
+using namespace Sexier;
 
 class LawnApp;
 class GameButton;
@@ -47,7 +47,7 @@ public:
 
 	           bool		IsPaperNote();
 	virtual void		Resize(int theX, int theY, int theWidth, int theHeight) { Widget::Resize(theX, theY, theWidth, theHeight); }
-	static void			DrawBottom(Graphics* g, const SexyString& theTitle, const SexyString& theAward, const SexyString& theMessage);
+	static void			DrawBottom(Graphics* g, const SexierString& theTitle, const SexierString& theAward, const SexierString& theMessage);
 	void				DrawAwardSeed(Graphics* g);
 	virtual void		Draw(Graphics* g);
 	virtual void		Update();

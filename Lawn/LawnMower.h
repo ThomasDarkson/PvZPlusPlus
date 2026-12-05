@@ -2,16 +2,16 @@
 #define __LAWNMOWER_H__
 
 #include "../ConstEnums.h"
-#include "../SexyAppFramework/Rect.h"
+#include "../SexierAppFramework/Rect.h"
 
 class LawnApp;
 class Board;
 class Zombie;
-namespace Sexy
+namespace Sexier
 {
     class Graphics;
 };
-using namespace Sexy;
+using namespace Sexier;
 
 class LawnMower
 {

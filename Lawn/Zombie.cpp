@@ -15,15 +15,15 @@
 #ifdef _HAS_ZOMBATAR
 #include "Widget/ZombatarScreen.h"
 #endif
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../Sexy.TodLib/TodDebug.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/Attachment.h"
-#include "../Sexy.TodLib/TodParticle.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/TodDebug.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/Attachment.h"
+#include "../Sexier.TodLib/TodParticle.h"
 #include "Widget/AchievementsScreen.h"
-#include "../Sexy.TodLib/EffectSystem.h"
-#include "../Sexy.TodLib/Definition.h"
+#include "../Sexier.TodLib/EffectSystem.h"
+#include "../Sexier.TodLib/Definition.h"
 
 ZombieDefinition gZombieDefs[NUM_ZOMBIE_TYPES] = {            
     { ZOMBIE_NORMAL,            REANIM_ZOMBIE,              1,      1,      1,      4000,   _S("ZOMBIE") },
@@ -6277,7 +6277,7 @@ void Zombie::UpdateReanim()
     {
         aMoweredReanim->Update();
 
-        SexyTransform2D aOverlayMatrix;
+        SexierTransform2D aOverlayMatrix;
         aMoweredReanim->GetAttachmentOverlayMatrix(0, aOverlayMatrix);
         aOverlayMatrix.m00 *= aBodyReanim->mOverlayMatrix.m00;
         aOverlayMatrix.m10 *= aBodyReanim->mOverlayMatrix.m00;
@@ -11417,6 +11417,16 @@ void Zombie::DrawShadow(Graphics* g)
     float aShadowOffsetX = aDrawPos.mImageOffsetX;
     float aShadowOffsetY = aDrawPos.mImageOffsetY + aDrawPos.mBodyY;
     float aScale = mScaleZombie;
+    if (mFromWave == ZOMBIE_WAVE_VERSUS_GRAVE)
+    {
+        const float kGraveShadowX = 0.0f;
+        const float kGraveShadowY = 68.0f;
+        Reanimation* aGraveReanim = mApp->ReanimationTryToGet(mBodyReanimID);
+        float aX = aDrawPos.mImageOffsetX + kGraveShadowX + (aGraveReanim ? aGraveReanim->mOffsetX : 0.0f);
+        float aY = aDrawPos.mImageOffsetY + aDrawPos.mBodyY + kGraveShadowY;
+        TodDrawImageCenterScaledF(g, (aShadowType == 0 ? IMAGE_PLANTSHADOW : IMAGE_PLANTSHADOW2), aX, aY, 1.2f, 1.2f);
+        return;
+    }
     aShadowOffsetX += mScaleZombie * 20.0f - 20.0f;
     if (IsOnBoard() && mBoard->StageIsNight())
     {
@@ -11631,7 +11641,7 @@ void Zombie::GetTrackPosition(const char* theTrackName, float& thePosX, float& t
     }
 
     int aTrackIndex = aBodyReanim->FindTrackIndex(theTrackName);
-    SexyTransform2D aMatrix;
+    SexierTransform2D aMatrix;
     aBodyReanim->GetTrackMatrix(aTrackIndex, aMatrix);
     thePosX = aMatrix.m02 + mPosX;
     thePosY = aMatrix.m12 + mPosY;

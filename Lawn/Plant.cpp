@@ -14,16 +14,16 @@
 #include "../GameConstants.h"
 #include "System/PlayerInfo.h"
 #include "System/ReanimationLawn.h"
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../Sexy.TodLib/TodDebug.h"
-#include "../Sexy.TodLib/Attachment.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/TodParticle.h"
-#include "../Sexy.TodLib/EffectSystem.h"
-#include "../Sexy.TodLib/TodStringFile.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/TodDebug.h"
+#include "../Sexier.TodLib/Attachment.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/TodParticle.h"
+#include "../Sexier.TodLib/EffectSystem.h"
+#include "../Sexier.TodLib/TodStringFile.h"
 #include "Widget/AchievementsScreen.h"
 #include "ToolTipWidget.h"
-#include "../Sexy.TodLib/FilterEffect.h"
+#include "../Sexier.TodLib/FilterEffect.h"
 
 PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {            
     { SeedType::SEED_PEASHOOTER,        nullptr, ReanimationType::REANIM_PEASHOOTER,    0,  100,    750,    PlantSubClass::SUBCLASS_SHOOTER,    150,    _S("PEASHOOTER") },
@@ -76,14 +76,14 @@ PlantDefinition gPlantDefs[SeedType::NUM_SEED_TYPES] = {
     { SeedType::SEED_COBCANNON,         nullptr, ReanimationType::REANIM_COBCANNON,     16, 500,    5000,   PlantSubClass::SUBCLASS_NORMAL,     600,    _S("COB_CANNON") },
     { SeedType::SEED_IMITATER,          nullptr, ReanimationType::REANIM_IMITATER,      33, 0,      750,    PlantSubClass::SUBCLASS_NORMAL,     0,      _S("IMITATER") },
 #ifdef _HAS_BLOOM_AND_DOOM_CONTENTS
-    { SeedType::SEED_TIMESTOPPER,       &Sexy::IMAGE_DUPLICATOR, ReanimationType::REANIM_NONE,  37, 50,     3000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("TIME_STOPPER") },
-    { SeedType::SEED_ICEBERGLETTUCE,    &Sexy::IMAGE_ICEBERG, ReanimationType::REANIM_NONE,     37, 200,    750,    PlantSubClass::SUBCLASS_SHOOTER,    300,    _S("ICEBERG_LETTUCE") },
-    { SeedType::SEED_CHERRYHOVERBOMB,   &Sexy::IMAGE_CHERRYBOMB, ReanimationType::REANIM_NONE,  3,  175,    5000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("CHERRY_HOVER_BOMB") },
-    { SeedType::SEED_STINGER,           &Sexy::IMAGE_STINGER, ReanimationType::REANIM_NONE,     37, 125,    750,    PlantSubClass::SUBCLASS_SHOOTER,    150,    _S("STINGER") },
-    { SeedType::SEED_DUPLICATORCYCLER,  &Sexy::IMAGE_DUPLICATOR, ReanimationType::REANIM_NONE,  37, 150,    5000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("DUPLICATOR_CYCLER") },
-    { SeedType::SEED_BEEHIVE,           &Sexy::IMAGE_BEEHIVE, ReanimationType::REANIM_NONE,     37, 250,    750,    PlantSubClass::SUBCLASS_SHOOTER,    150,    _S("BEEHIVE") },
-    { SeedType::SEED_YAMPOLINE,         &Sexy::IMAGE_YAMPOLINE, ReanimationType::REANIM_NONE,   37, 125,    3000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("YAMPOLINE") },
-    { SeedType::SEED_NUKECUMBER,        &Sexy::IMAGE_NUKECUMBER, ReanimationType::REANIM_NONE,  37, 500,    5000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("NUKECUMBER") },
+    { SeedType::SEED_TIMESTOPPER,       &Sexier::IMAGE_DUPLICATOR, ReanimationType::REANIM_NONE,  37, 50,     3000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("TIME_STOPPER") },
+    { SeedType::SEED_ICEBERGLETTUCE,    &Sexier::IMAGE_ICEBERG, ReanimationType::REANIM_NONE,     37, 200,    750,    PlantSubClass::SUBCLASS_SHOOTER,    300,    _S("ICEBERG_LETTUCE") },
+    { SeedType::SEED_CHERRYHOVERBOMB,   &Sexier::IMAGE_CHERRYBOMB, ReanimationType::REANIM_NONE,  3,  175,    5000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("CHERRY_HOVER_BOMB") },
+    { SeedType::SEED_STINGER,           &Sexier::IMAGE_STINGER, ReanimationType::REANIM_NONE,     37, 125,    750,    PlantSubClass::SUBCLASS_SHOOTER,    150,    _S("STINGER") },
+    { SeedType::SEED_DUPLICATORCYCLER,  &Sexier::IMAGE_DUPLICATOR, ReanimationType::REANIM_NONE,  37, 150,    5000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("DUPLICATOR_CYCLER") },
+    { SeedType::SEED_BEEHIVE,           &Sexier::IMAGE_BEEHIVE, ReanimationType::REANIM_NONE,     37, 250,    750,    PlantSubClass::SUBCLASS_SHOOTER,    150,    _S("BEEHIVE") },
+    { SeedType::SEED_YAMPOLINE,         &Sexier::IMAGE_YAMPOLINE, ReanimationType::REANIM_NONE,   37, 125,    3000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("YAMPOLINE") },
+    { SeedType::SEED_NUKECUMBER,        &Sexier::IMAGE_NUKECUMBER, ReanimationType::REANIM_NONE,  37, 500,    5000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("NUKECUMBER") },
 #endif
     { SeedType::SEED_EXPLODE_O_NUT,     nullptr, ReanimationType::REANIM_WALLNUT,       2,  50,     3000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("EXPLODE_O_NUT") },
     { SeedType::SEED_GIANT_WALLNUT,     nullptr, ReanimationType::REANIM_WALLNUT,       2,  400,    3000,   PlantSubClass::SUBCLASS_NORMAL,     0,      _S("GIANT_WALLNUT") },
@@ -222,7 +222,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 
         aBodyReanim->mIsAttachment = true;
         mBodyReanimID = mApp->ReanimationGetID(aBodyReanim);
-        mBlinkCountdown = 400 + Sexy::Rand(400);
+        mBlinkCountdown = 400 + Sexier::Rand(400);
 
 #ifdef _HAS_ROOF_SLOPE_ANGLE
         if (mBoard && mBoard->StageHasRoof())
@@ -387,21 +387,21 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
     }
     case SeedType::SEED_WALLNUT:
         mPlantHealth = 4000;
-        mBlinkCountdown = 1000 + Sexy::Rand(1000);
+        mBlinkCountdown = 1000 + Sexier::Rand(1000);
         break;
     case SeedType::SEED_EXPLODE_O_NUT:
         mPlantHealth = 4000;
-        mBlinkCountdown = 1000 + Sexy::Rand(1000);
+        mBlinkCountdown = 1000 + Sexier::Rand(1000);
         aBodyReanim->mColorOverride = Color(255, 64, 64);
         break;
     case SeedType::SEED_GIANT_WALLNUT:
         mPlantHealth = 12000;
-        mBlinkCountdown = 1000 + Sexy::Rand(1000);
+        mBlinkCountdown = 1000 + Sexier::Rand(1000);
         break;
     case SeedType::SEED_TALLNUT:
         mPlantHealth = 8000;
         mHeight = 80;
-        mBlinkCountdown = 1000 + Sexy::Rand(1000);
+        mBlinkCountdown = 1000 + Sexier::Rand(1000);
         break;
     case SeedType::SEED_GARLIC:
         TOD_ASSERT(aBodyReanim);
@@ -503,8 +503,8 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
 
         if (IsInPlay())
         {
-            mX += Sexy::Rand(10) - 5;
-            mY += Sexy::Rand(10) - 5;
+            mX += Sexier::Rand(10) - 5;
+            mY += Sexier::Rand(10) - 5;
         }
         else if (mIsAsleep)
         {
@@ -530,8 +530,8 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
     case SeedType::SEED_SEASHROOM:
         if (IsInPlay())
         {
-            mX += Sexy::Rand(10) - 5;
-            mY += Sexy::Rand(6) - 3;
+            mX += Sexier::Rand(10) - 5;
+            mY += Sexier::Rand(6) - 3;
         }
         break;
     case SeedType::SEED_PUMPKINSHELL:
@@ -556,7 +556,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
         }
         if (IsInPlay())
         {
-            mApp->PlaySample(Sexy::SOUND_PLANTERN);
+            mApp->PlaySample(Sexier::SOUND_PLANTERN);
         }
 
         break;
@@ -590,7 +590,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
         TOD_ASSERT(aBodyReanim);
         aBodyReanim->AssignRenderGroupToPrefix("Cornpult_butter", RENDER_GROUP_HIDDEN);
 #ifdef _HAS_KERNELPULT_BUTTER_IDLE
-        if (IsOnBoard() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && Sexy::Rand(4) == 0)
+        if (IsOnBoard() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && Sexier::Rand(4) == 0)
         {
             Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
             aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
@@ -686,7 +686,7 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
     
     if (
 #ifdef DO_FIX_BUGS
-        !((LawnApp*)gSexyAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) &&
+        !((LawnApp*)gSexierAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) &&
 #endif
         (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_BIG_TIME) &&
         (theSeedType == SeedType::SEED_WALLNUT || theSeedType == SeedType::SEED_SUNFLOWER || theSeedType == SeedType::SEED_MARIGOLD))
@@ -1131,7 +1131,7 @@ bool Plant::FindTargetAndFire(int theRow, PlantWeapon thePlantWeapon)
         case SeedType::SEED_KERNELPULT:
         {
 #ifndef _HAS_KERNELPULT_BUTTER_IDLE
-            if (Sexy::Rand(4) == 0)
+            if (Sexier::Rand(4) == 0)
             {
 
             
@@ -1298,7 +1298,7 @@ void Plant::UpdateShooter()
     mLaunchCounter--;
     if (mLaunchCounter <= 0)
     {
-        mLaunchCounter = mLaunchRate - Sexy::Rand(15);
+        mLaunchCounter = mLaunchRate - Sexier::Rand(15);
 #ifdef _MOBILE_MINIGAMES
         if (mState == PlantState::STATE_HEAT_WAVE_POWERED)
             mLaunchCounter = 26;
@@ -1440,7 +1440,7 @@ void Plant::UpdateProductionPlant()
         }
         else if (mSeedType == SeedType::SEED_MARIGOLD)
         {
-            Coin* aCoin = mBoard->AddCoin(mX, mY, (Sexy::Rand(100) < 10) ? CoinType::COIN_GOLD : CoinType::COIN_SILVER, CoinMotion::COIN_MOTION_COIN);
+            Coin* aCoin = mBoard->AddCoin(mX, mY, (Sexier::Rand(100) < 10) ? CoinType::COIN_GOLD : CoinType::COIN_SILVER, CoinMotion::COIN_MOTION_COIN);
             Reanimation* aCoinReanim = mApp->ReanimationTryToGet(aCoin->mReanimationID);
             Reanimation* aBodyReanim = mApp->ReanimationTryToGet(mBodyReanimID);
             if (aBodyReanim && aCoinReanim && aBodyReanim->mFilterEffect != FilterEffect::FILTER_EFFECT_NONE) {
@@ -1584,7 +1584,7 @@ void Plant::UpdatePotato()
                 aLightReanim->mFilterEffect = FilterEffect::FILTER_EFFECT_WASHED_OUT;
 
             mState = PlantState::STATE_POTATO_ARMED;
-            mBlinkCountdown = 400 + Sexy::Rand(4000);
+            mBlinkCountdown = 400 + Sexier::Rand(4000);
         }
     }
     else if (mState == PlantState::STATE_POTATO_ARMED)
@@ -2561,7 +2561,7 @@ bool Plant::DrawMagnetItemsOnTop()
                 MagnetItem* aMagnetItem = &mMagnetItems[i];
                 if (aMagnetItem->mItemType != MagnetItemType::MAGNET_ITEM_NONE)
                 {
-                    SexyVector2 aVectorToPlant(mX + aMagnetItem->mDestOffsetX - aMagnetItem->mPosX, mY + aMagnetItem->mDestOffsetY - aMagnetItem->mPosY);
+                    SexierVector2 aVectorToPlant(mX + aMagnetItem->mDestOffsetX - aMagnetItem->mPosX, mY + aMagnetItem->mDestOffsetY - aMagnetItem->mPosY);
                     if (aVectorToPlant.Magnitude() > 20.0f)
                     {
                         return true;
@@ -2583,7 +2583,7 @@ void Plant::UpdateMagnetShroom()
         MagnetItem* aMagnetItem = &mMagnetItems[i];
         if (aMagnetItem->mItemType != MagnetItemType::MAGNET_ITEM_NONE)
         {
-            SexyVector2 aVectorToPlant(mX + aMagnetItem->mDestOffsetX - aMagnetItem->mPosX, mY + aMagnetItem->mDestOffsetY - aMagnetItem->mPosY);
+            SexierVector2 aVectorToPlant(mX + aMagnetItem->mDestOffsetX - aMagnetItem->mPosX, mY + aMagnetItem->mDestOffsetY - aMagnetItem->mPosY);
             if (aVectorToPlant.Magnitude() > 20.0f)
             {
                 aMagnetItem->mPosX += aVectorToPlant.x * 0.05f;
@@ -2823,7 +2823,7 @@ void Plant::UpdateGoldMagnetShroom()
         MagnetItem* aMagnetItem = &mMagnetItems[i];
         if (aMagnetItem->mItemType != MagnetItemType::MAGNET_ITEM_NONE)
         {
-            SexyVector2 aVectorToPlant(mX + aMagnetItem->mDestOffsetX - aMagnetItem->mPosX, mY + aMagnetItem->mDestOffsetY - aMagnetItem->mPosY);
+            SexierVector2 aVectorToPlant(mX + aMagnetItem->mDestOffsetX - aMagnetItem->mPosX, mY + aMagnetItem->mDestOffsetY - aMagnetItem->mPosY);
             float aDistance = aVectorToPlant.Magnitude();
             if (aDistance < 20.0f)
             {
@@ -2880,7 +2880,7 @@ void Plant::UpdateGoldMagnetShroom()
             mStateCountdown = RandRangeInt(200, 300);
         }
     }
-    else if (!IsAGoldMagnetAboutToSuck() && Sexy::Rand(50) == 0 && FindGoldMagnetTarget())
+    else if (!IsAGoldMagnetAboutToSuck() && Sexier::Rand(50) == 0 && FindGoldMagnetTarget())
     {
         mBoard->ShowCoinBank();
         mState = PlantState::STATE_MAGNETSHROOM_SUCKING;
@@ -3103,7 +3103,7 @@ void Plant::UpdateBowling()
             }
             else
             {
-                aNewState = Sexy::Rand(2) ? PlantState::STATE_BOWLING_UP : PlantState::STATE_BOWLING_DOWN;
+                aNewState = Sexier::Rand(2) ? PlantState::STATE_BOWLING_UP : PlantState::STATE_BOWLING_DOWN;
             }
         }
     }
@@ -3591,7 +3591,7 @@ bool Plant::NotOnGround()
 Reanimation* Plant::AttachBlinkAnim(Reanimation* theReanimBody)
 {
     const PlantDefinition& aPlantDef = GetPlantDefinition(mSeedType);
-    LawnApp* aApp = (LawnApp*)gSexyAppBase;
+    LawnApp* aApp = (LawnApp*)gSexierAppBase;
     Reanimation* aAnimToAttach = theReanimBody;
     const char* aTrackToPlay = "anim_blink";
     const char* aTrackToAttach = nullptr;
@@ -4070,7 +4070,7 @@ void Plant::UpdateShooting()
                 aPlantWeapon = PlantWeapon::WEAPON_SECONDARY;
             }
 #ifdef _HAS_KERNELPULT_BUTTER_IDLE
-            if (Sexy::Rand(4) == 0)
+            if (Sexier::Rand(4) == 0)
             {
                 Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
                 aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
@@ -4656,7 +4656,7 @@ Image* Plant::GetImage(SeedType theSeedType)
 }
 
           
-void Plant::DrawShadow(Sexy::Graphics* g, float theOffsetX, float theOffsetY)
+void Plant::DrawShadow(Sexier::Graphics* g, float theOffsetX, float theOffsetY)
 {
     if (mSeedType == SeedType::SEED_LILYPAD || mSeedType == SeedType::SEED_STARFRUIT || mSeedType == SeedType::SEED_TANGLEKELP || 
         mSeedType == SeedType::SEED_SEASHROOM || mSeedType == SeedType::SEED_COBCANNON || mSeedType == SeedType::SEED_SPIKEWEED || 
@@ -4838,7 +4838,7 @@ void Plant::Draw(Graphics* g)
     }
 
 #ifdef _HAS_BLOOM_AND_DOOM_CONTENTS
-    if (!((LawnApp*)gSexyAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) && mSeedType == SeedType::SEED_STINGER)
+    if (!((LawnApp*)gSexierAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) && mSeedType == SeedType::SEED_STINGER)
     {
         aOffsetY -= 60.0f;
     }
@@ -5239,8 +5239,8 @@ void Plant::DrawSeedType(Graphics* g, SeedType theSeedType, SeedType theImitater
     }
     
 
-    if (!((LawnApp*)gSexyAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) &&
-        ((LawnApp*)gSexyAppBase)->mGameMode == GameMode::GAMEMODE_CHALLENGE_BIG_TIME &&
+    if (!((LawnApp*)gSexierAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) &&
+        ((LawnApp*)gSexierAppBase)->mGameMode == GameMode::GAMEMODE_CHALLENGE_BIG_TIME &&
         (aSeedType == SeedType::SEED_WALLNUT || aSeedType == SeedType::SEED_SUNFLOWER || aSeedType == SeedType::SEED_MARIGOLD))
     {
         g->mScaleX *= 1.5f;
@@ -5429,7 +5429,7 @@ void Plant::MouseDown(int x, int y, int theClickCount)
         }
         else if (!hasEnoughSuns && !mBoard->HasConveyorBeltSeedBank() && !mApp->IsSlotMachineLevel()) {
             mBoard->mToolTip->SetWarningText(_S("[NOT_ENOUGH_SUN]"));
-            mApp->PlaySample(Sexy::SOUND_BUZZER);
+            mApp->PlaySample(Sexier::SOUND_BUZZER);
             mBoard->mOutOfMoneyCounter = 70;
         }
         else if (!requirementsMet) {
@@ -6666,15 +6666,15 @@ int Plant::GetCost(SeedType theSeedType, SeedType theImitaterType)
 }
           
                          
-SexyString Plant::GetNameString(SeedType theSeedType, SeedType theImitaterType)
+SexierString Plant::GetNameString(SeedType theSeedType, SeedType theImitaterType)
 {
     const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
-    SexyString aName = StrFormat(_S("[%s]"), aPlantDef.mPlantName);
-    SexyString aTranslatedName = TodStringTranslate(aName);
+    SexierString aName = StrFormat(_S("[%s]"), aPlantDef.mPlantName);
+    SexierString aTranslatedName = TodStringTranslate(aName);
 
     if (theSeedType == SeedType::SEED_IMITATER && theImitaterType != SeedType::SEED_NONE)
     {
-        const SexyString aImitaterName = GetNameString(theImitaterType, SEED_NONE);
+        const SexierString aImitaterName = GetNameString(theImitaterType, SEED_NONE);
         return StrFormat(_S("%s %s"), aTranslatedName.c_str(), aImitaterName.c_str());
     }
 
@@ -6682,10 +6682,10 @@ SexyString Plant::GetNameString(SeedType theSeedType, SeedType theImitaterType)
 }
 
           
-SexyString Plant::GetToolTip(SeedType theSeedType)
+SexierString Plant::GetToolTip(SeedType theSeedType)
 {
     const PlantDefinition& aPlantDef = GetPlantDefinition(theSeedType);
-    SexyString aToolTip = StrFormat(_S("[%s_TOOLTIP]"), aPlantDef.mPlantName);
+    SexierString aToolTip = StrFormat(_S("[%s_TOOLTIP]"), aPlantDef.mPlantName);
     return TodStringTranslate(aToolTip);
 }
 

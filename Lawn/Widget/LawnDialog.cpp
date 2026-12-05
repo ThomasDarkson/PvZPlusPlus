@@ -5,15 +5,15 @@
 #include "../LawnCommon.h"
 #include "../../Resources.h"
 #include "ChallengeScreen.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../Sexy.TodLib/EffectSystem.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/ImageFont.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../Sexier.TodLib/EffectSystem.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/ImageFont.h"
 
 
           
-LawnDialog::LawnDialog(LawnApp* theApp, int theId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode) :
+LawnDialog::LawnDialog(LawnApp* theApp, int theId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode) :
 	Dialog(nullptr, nullptr, theId, isModal, theDialogHeader, theDialogLines, _S(""), BUTTONS_NONE)
 {
     mApp = theApp;
@@ -26,9 +26,9 @@ LawnDialog::LawnDialog(LawnApp* theApp, int theId, bool isModal, const SexyStrin
     mDialogHeader = TodStringTranslate(theDialogHeader);
     mDialogLines = TodStringTranslate(theDialogLines);
     SetColor(0, { 0xE0,0xBB,0x62 });
-    SetHeaderFont(Sexy::FONT_DWARVENTODCRAFT24);
+    SetHeaderFont(Sexier::FONT_DWARVENTODCRAFT24);
     SetColor(1, { 0xE0,0xBB,0x62 });
-    SetLinesFont(Sexy::FONT_DWARVENTODCRAFT15);
+    SetLinesFont(Sexier::FONT_DWARVENTODCRAFT15);
     
     mContentInsets = Insets(36, 35, 46, 36);
 
@@ -88,8 +88,8 @@ void LawnDialog::CalcSize(int theExtraX, int theExtraY)
                                                                 
     if (mDialogHeader.size() > 0) aWidth += mHeaderFont->StringWidth(mDialogHeader);
                                      
-    int aTopMidWidth = Sexy::IMAGE_DIALOG_TOPMIDDLE->mWidth;
-    int aImageWidth = Sexy::IMAGE_DIALOG_TOPLEFT->mWidth + Sexy::IMAGE_DIALOG_TOPRIGHT->mWidth + aTopMidWidth;
+    int aTopMidWidth = Sexier::IMAGE_DIALOG_TOPMIDDLE->mWidth;
+    int aImageWidth = Sexier::IMAGE_DIALOG_TOPLEFT->mWidth + Sexier::IMAGE_DIALOG_TOPRIGHT->mWidth + aTopMidWidth;
                             
     if (aWidth <= aImageWidth)
     {
@@ -123,8 +123,8 @@ void LawnDialog::CalcSize(int theExtraX, int theExtraY)
 
     aHeight += mButtonHeight;
                                      
-    int aBottomHeight = (mTallBottom ? Sexy::IMAGE_DIALOG_BIGBOTTOMLEFT : Sexy::IMAGE_DIALOG_BOTTOMLEFT)->mHeight;
-    int aImageHeight = Sexy::IMAGE_DIALOG_TOPLEFT->mHeight + aBottomHeight + DIALOG_HEADER_OFFSET;
+    int aBottomHeight = (mTallBottom ? Sexier::IMAGE_DIALOG_BIGBOTTOMLEFT : Sexier::IMAGE_DIALOG_BOTTOMLEFT)->mHeight;
+    int aImageHeight = Sexier::IMAGE_DIALOG_TOPLEFT->mHeight + aBottomHeight + DIALOG_HEADER_OFFSET;
                             
     if (aHeight < aImageHeight)
     {
@@ -132,7 +132,7 @@ void LawnDialog::CalcSize(int theExtraX, int theExtraY)
     }
     else
     {
-        int aCenterHeight = Sexy::IMAGE_DIALOG_CENTERLEFT->mHeight;
+        int aCenterHeight = Sexier::IMAGE_DIALOG_CENTERLEFT->mHeight;
         int anExtraHeight = (aHeight - aImageHeight) % aCenterHeight;
         if (anExtraHeight) aHeight += aCenterHeight - anExtraHeight;
     }
@@ -187,7 +187,7 @@ void LawnDialog::Update()
           
 void LawnDialog::ButtonPress(int theId)
 {
-    mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+    mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
 }
 
           
@@ -202,7 +202,7 @@ void LawnDialog::ButtonDepress(int theId)
           
 void LawnDialog::CheckboxChecked(int theId, bool theChecked)
 {
-    mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+    mApp->PlaySample(Sexier::SOUND_BUTTONCLICK);
 }
 
           
@@ -386,7 +386,7 @@ void LawnDialog::MouseWheel(int theDelta)
           
 ReanimationWidget::ReanimationWidget()
 {
-    mApp = (LawnApp*)gSexyAppBase;
+    mApp = (LawnApp*)gSexierAppBase;
     mPosX = 0.0f;
     mPosY = 0.0f;
     mReanim = nullptr;
@@ -456,7 +456,7 @@ void ReanimationWidget::Update()
 }
 
           
-GameOverDialog::GameOverDialog(const SexyString& theMessage, bool theShowChallengeName) : LawnDialog(
+GameOverDialog::GameOverDialog(const SexierString& theMessage, bool theShowChallengeName) : LawnDialog(
     gLawnApp, 
     Dialogs::DIALOG_GAME_OVER, 
     true, 

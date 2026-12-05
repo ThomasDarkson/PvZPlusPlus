@@ -7,21 +7,21 @@
 #include "GameConstants.h"
 #include "Lawn/Challenge.h"
 #include "Lawn/ZenGarden.h"
-#include "Sexy.TodLib/Trail.h"
+#include "Sexier.TodLib/Trail.h"
 #include "Lawn/System/Music.h"
 #include "Lawn/System/SaveGame.h"
-#include "Sexy.TodLib/TodDebug.h"
-#include "Sexy.TodLib/TodFoley.h"
-#include "Sexy.TodLib/Attachment.h"
+#include "Sexier.TodLib/TodDebug.h"
+#include "Sexier.TodLib/TodFoley.h"
+#include "Sexier.TodLib/Attachment.h"
 #include "Lawn/System/PlayerInfo.h"
 #include "Lawn/System/PoolEffect.h"
 #include "Lawn/System/ProfileMgr.h"
 #include "Lawn/System/PopDRMComm.h"
 #include "Lawn/Widget/GameButton.h"
-#include "Sexy.TodLib/Reanimator.h"
+#include "Sexier.TodLib/Reanimator.h"
 #include "Lawn/Widget/UserDialog.h"
 #include "Lawn/System/TypingCheck.h"
-#include "Sexy.TodLib/TodParticle.h"
+#include "Sexier.TodLib/TodParticle.h"
 #include "Lawn/Widget/AwardScreen.h"
 #include "Lawn/Widget/TitleScreen.h"
 #include "Lawn/Widget/StoreScreen.h"
@@ -31,10 +31,10 @@
 #include "Lawn/Widget/QuickplayScreen.h"
 #endif
 #include "Lawn/Widget/CreditScreen.h"
-#include "Sexy.TodLib/EffectSystem.h"
-#include "Sexy.TodLib/FilterEffect.h"
-#include "SexyAppFramework/Graphics.h"
-#include "Sexy.TodLib/TodStringFile.h"
+#include "Sexier.TodLib/EffectSystem.h"
+#include "Sexier.TodLib/FilterEffect.h"
+#include "SexierAppFramework/Graphics.h"
+#include "Sexier.TodLib/TodStringFile.h"
 #include "Lawn/Widget/AlmanacDialog.h"
 #include "Lawn/Widget/NewUserDialog.h"
 #include "Lawn/Widget/ContinueDialog.h"
@@ -44,27 +44,34 @@
 #include "Lawn/Widget/ChallengeScreen.h"
 #include "Lawn/Widget/NewOptionsDialog.h"
 #include "Lawn/Widget/SeedChooserScreen.h"
-#include "SexyAppFramework/WidgetManager.h"
-#include "SexyAppFramework/ResourceManager.h"
+#include "SexierAppFramework/WidgetManager.h"
+#include "SexierAppFramework/ResourceManager.h"
 
-#include "SexyAppFramework/Checkbox.h"
-#include "SexyAppFramework/BassMusicInterface.h"
-#include "SexyAppFramework/Dialog.h"
-#include "SexyAppFramework/resource.h"
+#include "SexierAppFramework/Checkbox.h"
+#include "SexierAppFramework/BassMusicInterface.h"
+#include "SexierAppFramework/Dialog.h"
+#include "SexierAppFramework/resource.h"
 
 #include "Lawn/SeedPacket.h"
 
-#include "Sexy.TodLib/Definition.h"
+#include "Sexier.TodLib/Definition.h"
+#if defined(OPENFL_HOST) && !defined(_WIN32)
+#include "PakLib/LinuxFileSystem.h"
+#endif
 
 #include "portaudio.h"
 
 #include "Editor/ParticleScreen.h"
-#include "SexyAppFramework/D3DInterface.h"
+#ifdef _WIN32
+#include "SexierAppFramework/D3DInterface.h"
+#endif
 
 #include "Lawn/Widget/MoreSettingsDialog.h"
 
+#ifdef _WIN32
 #include <windows.h>
 #include <windowsx.h>
+#endif
 
 bool gIsPartnerBuild = false;
 bool gSlowMo = false;            
@@ -72,10 +79,10 @@ bool gFastMo = false;
 LawnApp* gLawnApp = nullptr;            
 int gSlowMoCounter = 0;            
 
-#include "SexyAppFramework/Debug.h"
+#include "SexierAppFramework/Debug.h"
 
 #include <SDL3/SDL.h>
-#include "SexyAppFramework/SDL3Image.h"
+#include "SexierAppFramework/SDL3Image.h"
 SDL_Window* LawnApp::mSDLWindow = nullptr;
 SDL_Renderer* LawnApp::mSDLRenderer = nullptr;
 SDL_Cursor* LawnApp::mSDLPointerCursor = nullptr;
@@ -108,7 +115,7 @@ void LawnApp::MakeWindow()
 
 bool LawnApp::DrawDirtyStuff()
 {
-	return SexyAppBase::DrawDirtyStuff();
+	return SexierAppBase::DrawDirtyStuff();
 }
 
 void LawnApp::Redraw(Rect* theClipRect)
@@ -141,7 +148,7 @@ bool IsRealMouseMove(const SDL_Event& e)
 
 bool LawnApp::UpdateAppStep(bool* updated)
 {
-	return SexyAppBase::UpdateAppStep(updated);                                          
+	return SexierAppBase::UpdateAppStep(updated);                                          
 }
 
           
@@ -199,7 +206,7 @@ LawnApp::LawnApp()
 	mHeight = BOARD_HEIGHT;
 	mFullscreenBits = 32;
 	mAppCounter = 0;
-	mAppRandSeed = _time64(nullptr);
+	mAppRandSeed = static_cast<std::int64_t>(std::time(nullptr));
 	mTrialType = TrialType::TRIALTYPE_NONE;
 	mDebugTrialLocked = false;
 	mMuteSoundsForCutscene = false;
@@ -208,9 +215,9 @@ LawnApp::LawnApp()
 	mAutoStartLoadingThread = false;
 	mDebugKeysEnabled = false;
 	mProdName = "PlantsVsZombies";
-	SexyString aTitleName = _S("Plants vs. Zombies");
+	SexierString aTitleName = _S("Plants vs. Zombies");
 #ifdef _DEBUG
-	aTitleName += _S(" ") + StringToSexyString(mProductVersion);
+	aTitleName += _S(" ") + StringToSexierString(mProductVersion);
 	aTitleName += _S(" DEBUG");
 #endif
 	mTitle = aTitleName;
@@ -236,7 +243,11 @@ LawnApp::LawnApp()
 	mCrazyDaveBlinkCounter = 0;
 	mCrazyDaveBlinkReanimID = ReanimationID::REANIMATIONID_NULL;
 	mCrazyDaveMessageIndex = -1;
+#ifdef _WIN32
 	mBigArrowCursor = LoadCursor(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDC_CURSOR1));
+#else
+	mBigArrowCursor = nullptr; // Visible cursor is owned by OpenFL.
+#endif
 	mDRM = nullptr;
 	mShowHealthBar = false;
 	mVoiceVolume = 0.0f;
@@ -434,7 +445,7 @@ void LawnApp::Shutdown()
 			mPortAudioStream = nullptr;
 		}
 
-		SexyAppBase::Shutdown();
+		SexierAppBase::Shutdown();
 
 
 
@@ -455,6 +466,9 @@ void LawnApp::Shutdown()
           
 void LawnApp::KillBoard()
 {
+#ifdef OPENFL_HOST
+    if (GetDialog(Dialogs::DIALOG_PURCHASE_PACKET_SLOT)) KillDialog(Dialogs::DIALOG_PURCHASE_PACKET_SLOT);
+#endif
 	if (mPortAudioStream)
 	{
 		Pa_StopStream(mPortAudioStream);
@@ -519,17 +533,17 @@ void LawnApp::WriteToRegistry()
 {
 	if (mPlayerInfo)
 	{
-		RegistryWriteString("CurUser", SexyStringToString(mPlayerInfo->mName));
+		RegistryWriteString("CurUser", SexierStringToString(mPlayerInfo->mName));
 		mPlayerInfo->SaveDetails();
 	}
 
-	SexyAppBase::WriteToRegistry();
+	SexierAppBase::WriteToRegistry();
 }
 
           
 void LawnApp::ReadFromRegistry()
 {
-	SexyApp::ReadFromRegistry();
+	SexierApp::ReadFromRegistry();
 }
 
           
@@ -561,7 +575,7 @@ void LawnApp::PreNewGame(GameMode theGameMode, bool theLookForSavedGame)
 	if (theLookForSavedGame && TryLoadGame())
 		return;
 
-	SexyString aFileName = GetSavedGameName(mGameMode, mPlayerInfo->mId);
+	SexierString aFileName = GetSavedGameName(mGameMode, mPlayerInfo->mId);
 	EraseFile(aFileName);
 	NewGame();
 }
@@ -631,7 +645,7 @@ void LawnApp::StartPlaying()
           
 bool LawnApp::SaveFileExists()
 {
-	SexyString aFileName = GetSavedGameName(GameMode::GAMEMODE_ADVENTURE, mPlayerInfo->mId);
+	SexierString aFileName = GetSavedGameName(GameMode::GAMEMODE_ADVENTURE, mPlayerInfo->mId);
 	return this->FileExists(aFileName);
 }
 
@@ -643,7 +657,7 @@ bool LawnApp::TryLoadGame()
 
 bool LawnApp::TryLoadGame(int theLevel)
 {
-	SexyString aSaveName = GetSavedGameName(mGameMode, mPlayerInfo->mId, theLevel);
+	SexierString aSaveName = GetSavedGameName(mGameMode, mPlayerInfo->mId, theLevel);
 	mMusic->StopAllMusic();
 
 	if (this->FileExists(aSaveName))
@@ -706,6 +720,11 @@ void LawnApp::ShowGameSelector()
 	mWidgetManager->AddWidget(mGameSelector);
 	mWidgetManager->BringToBack(mGameSelector);
 	mWidgetManager->SetFocus(mGameSelector);
+
+    // Import GOTY saves only once the main menu is visible. This keeps
+    // profile conflict prompts out of the pvz_init/profile-loading phase.
+    if (mProfileMgr)
+        mProfileMgr->ProcessGotyImport();
 
 	                     
 	   
@@ -955,7 +974,7 @@ void LawnApp::DoPauseDialog()
 }
 
           
-int LawnApp::LawnMessageBox(int theDialogId, const SexyChar* theHeaderName, const SexyChar* theLinesName, const SexyChar* theButton1Name, const SexyChar* theButton2Name, int theButtonMode)
+int LawnApp::LawnMessageBox(int theDialogId, const SexierChar* theHeaderName, const SexierChar* theLinesName, const SexierChar* theButton1Name, const SexierChar* theButton2Name, int theButtonMode)
 {
 	Widget* aOldFocus = mWidgetManager->mFocusWidget;
 
@@ -978,13 +997,13 @@ int LawnApp::LawnMessageBox(int theDialogId, const SexyChar* theHeaderName, cons
 }
 
           
-Dialog* LawnApp::DoDialog(int theDialogId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode)
+Dialog* LawnApp::DoDialog(int theDialogId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode)
 {
-	SexyString aHeader = TodStringTranslate(theDialogHeader);
-	SexyString aLines = TodStringTranslate(theDialogLines);
-	SexyString aFooter = TodStringTranslate(theDialogFooter);
+	SexierString aHeader = TodStringTranslate(theDialogHeader);
+	SexierString aLines = TodStringTranslate(theDialogLines);
+	SexierString aFooter = TodStringTranslate(theDialogFooter);
 
-	Dialog* aDialog = SexyAppBase::DoDialog(theDialogId, isModal, aHeader, aLines, aFooter, theButtonMode);
+	Dialog* aDialog = SexierAppBase::DoDialog(theDialogId, isModal, aHeader, aLines, aFooter, theButtonMode);
 	if (mWidgetManager->mFocusWidget == nullptr)
 	{
 		mWidgetManager->mFocusWidget = aDialog;
@@ -993,9 +1012,9 @@ Dialog* LawnApp::DoDialog(int theDialogId, bool isModal, const SexyString& theDi
 	return aDialog;
 }
 
-Dialog* LawnApp::DoDialogDelay(int theDialogId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode)
+Dialog* LawnApp::DoDialogDelay(int theDialogId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode)
 {
-	LawnDialog* aDialog = (LawnDialog*)SexyAppBase::DoDialog(theDialogId, isModal, theDialogHeader, theDialogLines, theDialogFooter, theButtonMode);
+	LawnDialog* aDialog = (LawnDialog*)SexierAppBase::DoDialog(theDialogId, isModal, theDialogHeader, theDialogLines, theDialogFooter, theButtonMode);
 	aDialog->SetButtonDelay(30);
 	return aDialog;
 }
@@ -1054,7 +1073,7 @@ void LawnApp::FinishCreateUserDialog(bool isYes)
 	if (aNewUserDialog == nullptr)
 		return;
 
-	SexyString aName = aNewUserDialog->GetName();
+	SexierString aName = aNewUserDialog->GetName();
 
 	if (isYes && aName.empty())
 	{
@@ -1137,7 +1156,7 @@ void LawnApp::FinishCreateUserDialog(bool isYes)
 }
 
           
-void LawnApp::DoConfirmDeleteUserDialog(const SexyString& theName)
+void LawnApp::DoConfirmDeleteUserDialog(const SexierString& theName)
 {
 	KillDialog(Dialogs::DIALOG_CONFIRMDELETEUSER);
 	DoDialog(
@@ -1164,8 +1183,8 @@ void LawnApp::FinishConfirmDeleteUserDialog(bool isYes)
 	if (!isYes)
 		return;
 
-	SexyString aCurName = mPlayerInfo ? mPlayerInfo->mName : _S("");
-	SexyString aName = aUserDialog->GetSelName();
+	SexierString aCurName = mPlayerInfo ? mPlayerInfo->mName : _S("");
+	SexierString aName = aUserDialog->GetSelName();
 	if (aName == aCurName)
 	{
 		mPlayerInfo = nullptr;
@@ -1197,7 +1216,7 @@ void LawnApp::FinishConfirmDeleteUserDialog(bool isYes)
 }
 
           
-void LawnApp::DoRenameUserDialog(const SexyString& theName)
+void LawnApp::DoRenameUserDialog(const SexierString& theName)
 {
 	KillDialog(Dialogs::DIALOG_RENAMEUSER);
 
@@ -1222,8 +1241,8 @@ void LawnApp::FinishRenameUserDialog(bool isYes)
 	if (aUserDialog == nullptr || aNewUserDialog == nullptr)
 		return;
 
-	SexyString anOldName = aUserDialog->GetSelName();
-	SexyString aNewName = aNewUserDialog->GetName();
+	SexierString anOldName = aUserDialog->GetSelName();
+	SexierString aNewName = aNewUserDialog->GetName();
 	if (aNewName.empty())
 		return;
 	
@@ -1318,14 +1337,14 @@ void LawnApp::FinishTimesUpDialog()
 	KillDialog(Dialogs::DIALOG_TIMESUP);
 }
 
-void LawnApp::DoConfirmSellDialog(const SexyString& theMessage)
+void LawnApp::DoConfirmSellDialog(const SexierString& theMessage)
 {
 	Dialog* aConfirmDialog = DoDialog(Dialogs::DIALOG_ZEN_SELL, true, _S("[ZEN_SELL_HEADER]"), theMessage, _S(""), Dialog::BUTTONS_YES_NO);
 	aConfirmDialog->mYesButton->mLabel = TodStringTranslate(_S("[DIALOG_BUTTON_YES]"));
 	aConfirmDialog->mNoButton->mLabel = TodStringTranslate(_S("[DIALOG_BUTTON_NO]"));
 }
 
-void LawnApp::DoConfirmPurchaseDialog(const SexyString& theMessage)
+void LawnApp::DoConfirmPurchaseDialog(const SexierString& theMessage)
 {
 	LawnDialog* aComfirmDialog = (LawnDialog*)DoDialog(Dialogs::DIALOG_STORE_PURCHASE, true, _S("买下这个物品？"), theMessage, _S(""), Dialog::BUTTONS_YES_NO);
 	aComfirmDialog->mLawnYesButton->mLabel = TodStringTranslate(_S("[DIALOG_BUTTON_YES]"));
@@ -1333,7 +1352,7 @@ void LawnApp::DoConfirmPurchaseDialog(const SexyString& theMessage)
 }
 
           
-Dialog* LawnApp::NewDialog(int theDialogId, bool isModal, const SexyString& theDialogHeader, const SexyString& theDialogLines, const SexyString& theDialogFooter, int theButtonMode)
+Dialog* LawnApp::NewDialog(int theDialogId, bool isModal, const SexierString& theDialogHeader, const SexierString& theDialogLines, const SexierString& theDialogFooter, int theButtonMode)
 {
 	LawnDialog* aDialog = new LawnDialog(
 		this, 
@@ -1424,7 +1443,7 @@ void LawnApp::ModalClose()
           
 bool LawnApp::KillDialog(int theDialogId)
 {
-	if (SexyAppBase::KillDialog(theDialogId))
+	if (SexierAppBase::KillDialog(theDialogId))
 	{
 		if (mDialogMap.size() == 0)
 		{
@@ -1452,7 +1471,7 @@ bool LawnApp::KillDialog(int theDialogId)
           
 void LawnApp::ShowResourceError(bool doExit)
 {
-	SexyAppBase::ShowResourceError(doExit);
+	SexierAppBase::ShowResourceError(doExit);
 }
 
 void BetaSubmitFunc()
@@ -1463,6 +1482,19 @@ void BetaSubmitFunc()
 	}
 }
 
+static bool LawnLooseFileExists(const char* path)
+{
+#ifdef _WIN32
+    return GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+#else
+    FILE* file = PvzLinuxFS::Open(path, "rb");
+    if (!file) return false;
+    fclose(file);
+    return true;
+#endif
+}
+
+#ifdef _WIN32
 SDL_Cursor* CreateCursorFromResource(HINSTANCE hInstance, int resourceID, int hotX, int hotY)
 {
 	HRSRC hRes = FindResource(hInstance, MAKEINTRESOURCE(resourceID), RT_RCDATA);
@@ -1475,6 +1507,7 @@ SDL_Cursor* CreateCursorFromResource(HINSTANCE hInstance, int resourceID, int ho
 	SDL_DestroySurface(surface);
 	return cursor;
 }
+#endif
 
                
              
@@ -1561,6 +1594,9 @@ SDL_Cursor* CreateCursorFromRaw(const unsigned char* src, int w, int h, int hotX
           
 void LawnApp::Init()
 {
+#if defined(OPENFL_HOST) && !defined(_WIN32)
+    PvzLinuxFS::StartupReadScope startupReadScope;
+#endif
 	DoParseCmdLine();
 	if (!mTodCheatKeys)
 	{
@@ -1579,13 +1615,13 @@ void LawnApp::Init()
 	                            
 	   
 
-	mSessionID = _time32(nullptr);
+	mSessionID = static_cast<std::int32_t>(std::time(nullptr));
 	mPlayTimeActiveSession = 0;
 	mPlayTimeInactiveSession = 0;
 	mBoardResult = BoardResult::BOARDRESULT_NONE;
 	mSawYeti = false;
 
-	SexyApp::Init();
+	SexierApp::Init();
 #ifdef OPENFL_HOST
 	pvz_host_trace("BEGIN main resource manifest: properties/resources.xml");
 #endif
@@ -1597,13 +1633,13 @@ void LawnApp::Init()
 #endif
 
 	
-	WIN32_FILE_ATTRIBUTE_DATA fileInfo;
+	
 	bool IsXMLPackLoaded = mResourceManager->ParseResourcesFile(_S("properties\\resources.xml"));
 #ifdef OPENFL_HOST
 	pvz_host_trace(IsXMLPackLoaded ? "END main resource manifest: OK" : "END main resource manifest: FAILED");
 #endif
 
-	if (GetFileAttributesExA("dependency\\properties\\resources.xml", GetFileExInfoStandard, &fileInfo) != 0 || IsFileInPakFile("dependency\\properties\\resources.xml"))
+	if (LawnLooseFileExists("dependency\\properties\\resources.xml") || IsFileInPakFile("dependency\\properties\\resources.xml"))
 	{
 #ifdef OPENFL_HOST
 		pvz_host_trace("BEGIN dependency resource manifest");
@@ -1618,11 +1654,11 @@ void LawnApp::Init()
 		MsgBox("dependency files missing! Please get the dependency.pak from the Stable Decompile Github Repo. Contact the developers.", "Error");
 	}
 
-	if (GetFileAttributesExA("extension\\properties\\resources.xml", GetFileExInfoStandard, &fileInfo) != 0 || IsFileInPakFile("extension\\properties\\resources.xml"))
+	if (LawnLooseFileExists("extension\\properties\\resources.xml") || IsFileInPakFile("extension\\properties\\resources.xml"))
 		IsXMLPackLoaded &= mResourceManager->ParseResourcesFile(_S("extension\\properties\\resources.xml"));
 
 #ifdef _ALLOW_RESOURCE_PACKS
-	if (GetFileAttributesExA("resourcepack\\properties\\resources.xml", GetFileExInfoStandard, &fileInfo) != 0 || IsFileInPakFile("resourcepack\\properties\\resources.xml"))
+	if (LawnLooseFileExists("resourcepack\\properties\\resources.xml") || IsFileInPakFile("resourcepack\\properties\\resources.xml"))
 		IsXMLPackLoaded &= mResourceManager->ParseResourcesFile(_S("resourcepack\\properties\\resources.xml"));
 #endif
 
@@ -1652,10 +1688,10 @@ void LawnApp::Init()
 #endif
 
 	std::string theUser;
-	SexyString aCurUser;
+	SexierString aCurUser;
 	if (mPlayerInfo == nullptr && RegistryReadString("CurUser", &theUser))
 	{
-		aCurUser = StringToSexyString(theUser);
+		aCurUser = StringToSexierString(theUser);
 		mPlayerInfo = mProfileMgr->GetProfile(aCurUser);
 		mPlayerLevelRef = mPlayerInfo ? mPlayerInfo->GetLevel() : -1;
 	}
@@ -1681,7 +1717,9 @@ void LawnApp::Init()
 
 	                                                                       
 	                                                              
+	#ifdef _WIN32
 	HINSTANCE hInstance = GetModuleHandle(NULL);
+	#endif
 	mSDLPointerCursor = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_DEFAULT);
 	mSDLHandCursor = CreateCursorFromRaw(mFingerCursorData, 32, 32, 11, 4);
 	mSDLDraggingCursor = CreateCursorFromRaw(mDraggingCursorData, 32, 32, 15, 10);
@@ -1754,7 +1792,7 @@ void LawnApp::Start()
 	if (mLoadingFailed)
 		return;
 
-	SexyAppBase::Start();
+	SexierAppBase::Start();
 }
 
 int LawnApp::AudioCallback(const void* inputBuffer, void* outputBuffer, unsigned long framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo, PaStreamCallbackFlags statusFlags, void* userData) {
@@ -1779,7 +1817,7 @@ int LawnApp::AudioCallback(const void* inputBuffer, void* outputBuffer, unsigned
           
 bool LawnApp::DebugKeyDown(int theKey)
 {
-	return SexyAppBase::DebugKeyDown(theKey);
+	return SexierAppBase::DebugKeyDown(theKey);
 }
 
           
@@ -1794,7 +1832,7 @@ void LawnApp::HandleCmdLineParam(const std::string& theParamName, const std::str
 	}
 	else
 	{
-		SexyApp::HandleCmdLineParam(theParamName, theParamValue);
+		SexierApp::HandleCmdLineParam(theParamName, theParamValue);
 	}
 }
 
@@ -2194,7 +2232,7 @@ void LawnApp::UpdateFrames()
 			}
 		}
 
-		SexyApp::UpdateFrames();
+		SexierApp::UpdateFrames();
 		if (mMusic && mMusic->mMusicInterface)
 			mMusic->MusicUpdate();
 		if (mLoadingThreadCompleted && mEffectSystem)
@@ -2248,20 +2286,23 @@ void LawnApp::LoadGroup(const char* theGroupName, int theGroupAveMsToLoad)
           
 void LawnApp::LoadingThreadProc()
 {
+#if defined(OPENFL_HOST) && !defined(_WIN32)
+    PvzLinuxFS::StartupReadScope startupReadScope;
+#endif
 	if (!TodLoadResources("LoaderBar"))
 		return;
 
 	TodStringListLoad(_S("Properties\\LawnStrings.txt"));
 
-	WIN32_FILE_ATTRIBUTE_DATA fileInfo;
-	if (GetFileAttributesExA("dependency\\properties\\LawnStrings.txt", GetFileExInfoStandard, &fileInfo) != 0 || IsFileInPakFile("dependency\\properties\\LawnStrings.txt"))
+	
+	if (LawnLooseFileExists("dependency\\properties\\LawnStrings.txt") || IsFileInPakFile("dependency\\properties\\LawnStrings.txt"))
 		TodStringListLoad(_S("dependency\\properties\\LawnStrings.txt"));
 
-	if (GetFileAttributesExA("extension\\properties\\LawnStrings.txt", GetFileExInfoStandard, &fileInfo) != 0 || IsFileInPakFile("extension\\properties\\LawnStrings.txt"))
+	if (LawnLooseFileExists("extension\\properties\\LawnStrings.txt") || IsFileInPakFile("extension\\properties\\LawnStrings.txt"))
 		TodStringListLoad(_S("extension\\properties\\LawnStrings.txt"));
 
 #ifdef _ALLOW_RESOURCE_PACKS
-	if (GetFileAttributesExA("resourcepack\\properties\\LawnStrings.txt", GetFileExInfoStandard, &fileInfo) != 0 || IsFileInPakFile("resourcepack\\properties\\LawnStrings.txt"))
+	if (LawnLooseFileExists("resourcepack\\properties\\LawnStrings.txt") || IsFileInPakFile("resourcepack\\properties\\LawnStrings.txt"))
 		TodStringListLoad(_S("resourcepack\\properties\\LawnStrings.txt"));
 #endif
 
@@ -2395,7 +2436,7 @@ void LawnApp::LoadingCompleted()
           
 void LawnApp::URLOpenFailed(const std::string& theURL)
 {
-	SexyAppBase::URLOpenFailed(theURL);
+	SexierAppBase::URLOpenFailed(theURL);
 	KillDialog(Dialogs::DIALOG_OPENURL_WAIT);
 	CopyToClipboard(theURL);
 
@@ -2404,13 +2445,13 @@ void LawnApp::URLOpenFailed(const std::string& theURL)
 		theURL + 
 		"\n\nFor your convenience, this URL has already been copied to your clipboard.";
 
-	DoDialog(Dialogs::DIALOG_OPENURL_WAIT, true, _S("Open Browser"), _S("OK"), StringToSexyStringFast(aString), Dialog::BUTTONS_FOOTER);
+	DoDialog(Dialogs::DIALOG_OPENURL_WAIT, true, _S("Open Browser"), _S("OK"), StringToSexierStringFast(aString), Dialog::BUTTONS_FOOTER);
 }
 
           
 void LawnApp::URLOpenSucceeded(const std::string& theURL)
 {
-	SexyAppBase::URLOpenSucceeded(theURL);
+	SexierAppBase::URLOpenSucceeded(theURL);
 	KillDialog(Dialogs::DIALOG_OPENURL_WAIT);
 }
 
@@ -2421,21 +2462,21 @@ bool LawnApp::OpenURL(const std::string& theURL, bool shutdownOnOpen)
 		Dialogs::DIALOG_OPENURL_WAIT, 
 		true, 
 		_S("Opening Browser"), 
-		StringToSexyString(theURL),
+		StringToSexierString(theURL),
 		_S(""), 
 		Dialog::BUTTONS_NONE
 	);
 
 	DrawDirtyStuff();
 
-	return SexyAppBase::OpenURL(theURL, shutdownOnOpen);
+	return SexierAppBase::OpenURL(theURL, shutdownOnOpen);
 }
 
           
 void LawnApp::ConfirmQuit()
 {
-	SexyString aBody = TodStringTranslate(_S("[QUIT_MESSAGE]"));
-	SexyString aHeader = TodStringTranslate(_S("[QUIT_HEADER]"));
+	SexierString aBody = TodStringTranslate(_S("[QUIT_MESSAGE]"));
+	SexierString aHeader = TodStringTranslate(_S("[QUIT_HEADER]"));
 	LawnDialog* aDialog = (LawnDialog*)DoDialog(Dialogs::DIALOG_QUIT, true, aHeader, aBody, _S(""), Dialog::BUTTONS_OK_CANCEL);
 	aDialog->mLawnYesButton->mLabel = TodStringTranslate(_S("[QUIT_BUTTON]"));
 #ifdef OPENFL_HOST
@@ -2449,7 +2490,7 @@ void LawnApp::ConfirmQuit()
           
 void LawnApp::PreDisplayHook()
 {
-	SexyApp::PreDisplayHook();
+	SexierApp::PreDisplayHook();
 }
 
 void LawnApp::ButtonPress(int theId)
@@ -2470,6 +2511,7 @@ void LawnApp::ButtonDepress(int theId)
         if (store && (store->mHostedDialog == hostedDialogId || hostedDialogId == Dialogs::DIALOG_STORE)) return;
         if (mCreditScreen && mCreditScreen->mHostedPauseDialog == hostedDialogId) return;
         if (hostedDialogId == Dialogs::DIALOG_CONFIRM_RESTART) return;
+        if (hostedDialogId == Dialogs::DIALOG_PURCHASE_PACKET_SLOT && mBoard) return;
         if (hostedDialogId == Dialogs::DIALOG_CHOOSER_WARNING && mSeedChooserScreen) return;
         if (hostedDialogId == Dialogs::DIALOG_ZEN_SELL && mZenGarden && mZenGarden->mHostedSaleBoard) return;
     }
@@ -2511,6 +2553,11 @@ void LawnApp::ButtonDepress(int theId)
 		case Dialogs::DIALOG_NAG:
 			KillDialog(Dialogs::DIALOG_NAG);
 			DoRegister();
+			return;
+
+		case Dialogs::DIALOG_REPORT_BUG:
+			KillDialog(Dialogs::DIALOG_REPORT_BUG);
+			if (auto* options = GetDialog(Dialogs::DIALOG_NEWOPTIONS)) mWidgetManager->SetFocus(options);
 			return;
 
 		case Dialogs::DIALOG_SCRIPTABLE_CREDITS:
@@ -2756,11 +2803,11 @@ void LawnApp::PlayFoleyPitch(FoleyType theFoleyType, float thePitch)
 }
 
           
-SexyString LawnApp::GetStageString(int theLevel)
+SexierString LawnApp::GetStageString(int theLevel)
 {
 	int aArea = ClampInt((abs(theLevel) - 1) / LEVELS_PER_AREA + 1, 1, ADVENTURE_AREAS + 1);
 	int aSub = abs(theLevel) - (aArea - 1) * LEVELS_PER_AREA;
-	SexyString aFormat;
+	SexierString aFormat;
 	if (theLevel < 0) aFormat = StrFormat(_S(" -%d-%d"), aArea, aSub);
 	else aFormat = StrFormat(_S(" %d-%d"), aArea, aSub);
 	return aFormat;
@@ -3048,7 +3095,7 @@ bool LawnApp::UpdateApp()
 	                            
 	   
 
-	bool updated = SexyAppBase::UpdateApp();
+	bool updated = SexierAppBase::UpdateApp();
 
 	                                             
 	   
@@ -3061,7 +3108,9 @@ bool LawnApp::UpdateApp()
           
 void LawnApp::CloseRequestAsync()
 {
+#ifdef _WIN32
 	mDeferredMessages.clear();
+#endif
 	mExitToTop = true;
 	mCloseRequest = true;
 }
@@ -3240,9 +3289,25 @@ bool LawnApp::AdvanceCrazyDaveText()
 }
 
           
-SexyString LawnApp::GetCrazyDaveText(int theMessageIndex)
+SexierString LawnApp::GetCrazyDaveText(int theMessageIndex)
 {
-	SexyString aMessage = StrFormat(_S("[CRAZY_DAVE_%d]"), theMessageIndex);
+	SexierString aMessage = StrFormat(_S("[CRAZY_DAVE_%d]"), theMessageIndex);
+    // Built-in English fallback for the four Mystery Sprout store lines.
+    switch (theMessageIndex)
+    {
+    case 2035:
+        aMessage = _S("This Mystery Sprout goes in your Zen Garden! Grow it to full size and it will reward you nicely!{NO_CLICK}");
+        break;
+    case 2036:
+        aMessage = _S("This Bronze Mystery Sprout goes in your Zen Garden! It has a 25% chance of turning into any plant you don't have yet!{NO_CLICK}");
+        break;
+    case 2037:
+        aMessage = _S("This Silver Mystery Sprout goes in your Zen Garden! It has a 50% chance of turning into any plant you don't have yet!{NO_CLICK}");
+        break;
+    case 2038:
+        aMessage = _S("This Golden Mystery Sprout goes in your Zen Garden! It has a 100% chance of turning into any plant you don't have yet!{NO_CLICK}");
+        break;
+    }
 	aMessage = TodReplaceString(aMessage, _S("{PLAYER_NAME}"), mPlayerInfo->mName);
 	aMessage = TodReplaceString(aMessage, _S("{MONEY}"), GetMoneyString(mPlayerInfo->mCoins));
 	int aCost = StoreScreen::GetItemCost(StoreItem::STORE_ITEM_PACKET_UPGRADE);
@@ -3397,7 +3462,7 @@ void LawnApp::CrazyDaveLeave()
 void LawnApp::CrazyDaveTalkIndex(int theMessageIndex)
 {
 	mCrazyDaveMessageIndex = theMessageIndex;
-	SexyString aMessageText = GetCrazyDaveText(theMessageIndex);
+	SexierString aMessageText = GetCrazyDaveText(theMessageIndex);
 	CrazyDaveTalkMessage(aMessageText);
 }
 
@@ -3421,12 +3486,12 @@ void LawnApp::CrazyDaveStopSound()
 }
 
           
-void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
+void LawnApp::CrazyDaveTalkMessage(const SexierString& theMessage)
 {
 	Reanimation* aCrazyDaveReanim = ReanimationGet(mCrazyDaveReanimID);
 
 	bool doHanding = false;
-	if (theMessage.find(_S("{HANDING}")) != SexyString::npos)
+	if (theMessage.find(_S("{HANDING}")) != SexierString::npos)
 	{
 		doHanding = true;
 	}
@@ -3436,7 +3501,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 	}
 
 	bool doSound = true;
-	if (theMessage.find(_S("{NO_SOUND}")) != SexyString::npos)
+	if (theMessage.find(_S("{NO_SOUND}")) != SexierString::npos)
 	{
 		doSound = false;
 	}
@@ -3473,11 +3538,11 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			if (doSound)
 			{
-				if (theMessage.find(_S("{SHORT_SOUND}")) != SexyString::npos)
+				if (theMessage.find(_S("{SHORT_SOUND}")) != SexierString::npos)
 				{
 					PlayFoley(FoleyType::FOLEY_CRAZY_DAVE_SHORT);
 				}
-				else if (theMessage.find(_S("{SCREAM}")) != SexyString::npos)
+				else if (theMessage.find(_S("{SCREAM}")) != SexierString::npos)
 				{
 					PlayFoley(FoleyType::FOLEY_CRAZY_DAVE_SCREAM);
 				}
@@ -3489,7 +3554,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 			
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_HANDING_TALKING;
 		}
-		else if (theMessage.find(_S("{SHAKE}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SHAKE}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_crazy", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 50, 12.0f);
 
@@ -3500,7 +3565,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_TALKING;
 		}
-		else if (theMessage.find(_S("{SCREAM}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SCREAM}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_smalltalk", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 50, 12.0f);
 
@@ -3511,7 +3576,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_TALKING;
 		}
-		else if (theMessage.find(_S("{SCREAM2}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SCREAM2}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_mediumtalk", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 50, 12.0f);
 
@@ -3522,7 +3587,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_TALKING;
 		}
-		else if (theMessage.find(_S("{SHOW_WALLNUT}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SHOW_WALLNUT}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_talk_handing", ReanimLoopType::REANIM_LOOP, 50, 12.0f);
 
@@ -3544,7 +3609,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_HANDING_TALKING;
 		}
-		else if (theMessage.find(_S("{SHOW_HAMMER}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SHOW_HAMMER}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_talk_handing", ReanimLoopType::REANIM_LOOP, 50, 12.0f);
 
@@ -3566,7 +3631,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_HANDING_TALKING;
 		}
-		else if (theMessage.find(_S("{SHOW_FERTILIZER}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SHOW_FERTILIZER}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_talk_handing", ReanimLoopType::REANIM_LOOP, 50, 12.0f);
 
@@ -3585,7 +3650,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_HANDING_TALKING;
 		}
-		else if (theMessage.find(_S("{SHOW_TREE_FOOD}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SHOW_TREE_FOOD}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_talk_handing", ReanimLoopType::REANIM_LOOP, 50, 12.0f);
 
@@ -3604,7 +3669,7 @@ void LawnApp::CrazyDaveTalkMessage(const SexyString& theMessage)
 
 			mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_HANDING_TALKING;
 		}
-		else if (theMessage.find(_S("{SHOW_MONEYBAG}")) != SexyString::npos)
+		else if (theMessage.find(_S("{SHOW_MONEYBAG}")) != SexierString::npos)
 		{
 			aCrazyDaveReanim->PlayReanim("anim_talk_handing", ReanimLoopType::REANIM_LOOP, 50, 12.0f);
 
@@ -3802,9 +3867,9 @@ void LawnApp::DrawCrazyDave(Graphics* g)
 		}
 		g->DrawImage(aBubbleImage, aPosX, aPosY);
 
-		SexyString aBubbleText = mCrazyDaveMessageText;
+		SexierString aBubbleText = mCrazyDaveMessageText;
 		Rect aRect(aPosX + 25, aPosY + 6, 233, 144);
-		if (aBubbleText.find(_S("{SHAKE}")) != SexyString::npos)
+		if (aBubbleText.find(_S("{SHAKE}")) != SexierString::npos)
 		{
 			aBubbleText = TodReplaceString(aBubbleText, _S("{SHAKE}"), _S(""));
 			aRect.mX += rand() % 2;
@@ -3816,7 +3881,7 @@ void LawnApp::DrawCrazyDave(Graphics* g)
 		{
 			clickToContinue = false;
 		}
-		else if (aBubbleText.find(_S("{NO_CLICK}")) != SexyString::npos)
+		else if (aBubbleText.find(_S("{NO_CLICK}")) != SexierString::npos)
 		{
 			aBubbleText = TodReplaceString(aBubbleText, _S("{NO_CLICK}"), _S(""));
 			clickToContinue = false;
@@ -3997,9 +4062,11 @@ void LawnApp::EnforceCursor()
 		return;
 	}
 
+#ifdef _WIN32
     LRESULT hitTest = SendMessage(mHWnd, WM_NCHITTEST, 0, MAKELPARAM(GET_X_LPARAM(GetMessagePos()), GET_Y_LPARAM(GetMessagePos())));
 	if (hitTest != HTCLIENT)
 		return;
+#endif
 
 	SDL_Cursor* newCursor = nullptr;
 
@@ -4009,7 +4076,11 @@ void LawnApp::EnforceCursor()
 	}
 	else if (mOverrideCursor)
 	{
+#ifdef _WIN32
 		SDL_SetCursor(newCursor);
+#else
+		SDL_SetCursor(mOverrideCursor);
+#endif
 		SDL_ShowCursor();
 	}
 	else
@@ -4036,7 +4107,7 @@ void LawnApp::EnforceCursor()
 }
 
           
-SexyString LawnApp::Pluralize(int theCount, const SexyChar* theSingular, const SexyChar* thePlural)
+SexierString LawnApp::Pluralize(int theCount, const SexierChar* theSingular, const SexierChar* thePlural)
 {
 	if (theCount == 1)
 	{
@@ -4103,7 +4174,7 @@ void LawnApp::InitHook()
 #else
 	mDRM = new PopDRMComm();
 	mDRM->DoIPC();
-	if (sexystricmp(GetString("MarketingMode", _S("")).c_str(), _S("StageLocked")) == 0)
+	if (sexierstricmp(GetString("MarketingMode", _S("")).c_str(), _S("StageLocked")) == 0)
 	{
 		mTrialType = TrialType::TRIALTYPE_STAGELOCKED;
 		mDRM->EnableLocking();
@@ -4116,7 +4187,7 @@ void LawnApp::InitHook()
 }
 
           
-SexyString LawnApp::GetMoneyString(int theAmount)
+SexierString LawnApp::GetMoneyString(int theAmount)
 {
 	int aValue = theAmount * 10;
 	if (aValue > 999999)
@@ -4134,7 +4205,7 @@ SexyString LawnApp::GetMoneyString(int theAmount)
 }
 
           
-SexyString LawnGetCurrentLevelName()
+SexierString LawnGetCurrentLevelName()
 {
 	if (gLawnApp && gLawnApp->mGameMode == GAMEMODE_VERSUS) return _S("Versus Mode");
 	if (gLawnApp == nullptr)
@@ -4210,7 +4281,7 @@ void LawnApp::PlaySample(int theSoundNum)
 {
 	if (!mMuteSoundsForCutscene)
 	{
-		SexyAppBase::PlaySample(theSoundNum);
+		SexierAppBase::PlaySample(theSoundNum);
 	}
 }
 

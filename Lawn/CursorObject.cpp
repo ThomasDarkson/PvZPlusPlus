@@ -4,8 +4,8 @@
 #include "../LawnApp.h"
 #include "CursorObject.h"
 #include "../Resources.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../SexyAppFramework/WidgetManager.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../SexierAppFramework/WidgetManager.h"
 
           
 CursorObject::CursorObject()
@@ -248,7 +248,7 @@ void CursorObject::Draw(Graphics* g)
     }
 
     case CursorType::CURSOR_TYPE_BUTTER:
-        g->DrawImageF(Sexy::IMAGE_REANIM_CORNPULT_BUTTER, 11, 21);
+        g->DrawImageF(Sexier::IMAGE_REANIM_CORNPULT_BUTTER, 11, 21);
         break;
     }
     g->PopState();

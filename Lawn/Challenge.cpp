@@ -19,21 +19,21 @@
 #include "System/PlayerInfo.h"
 #include "Widget/GameButton.h"
 #include "Widget/StoreScreen.h"
-#include "../Sexy.TodLib/TodDebug.h"
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../SexyAppFramework/Font.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../SexyAppFramework/Debug.h"
-#include "../SexyAppFramework/MTRand.h"
-#include "../Sexy.TodLib/TodParticle.h"
-#include "../Sexy.TodLib/TodStringFile.h"
-#include "../SexyAppFramework/WidgetManager.h"
+#include "../Sexier.TodLib/TodDebug.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../SexierAppFramework/Font.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../SexierAppFramework/Debug.h"
+#include "../SexierAppFramework/MTRand.h"
+#include "../Sexier.TodLib/TodParticle.h"
+#include "../Sexier.TodLib/TodStringFile.h"
+#include "../SexierAppFramework/WidgetManager.h"
 #include "Widget/AchievementsScreen.h"
 #include <random>
 
-#include "../Sexy.TodLib/Attachment.h"
-#include "../Sexy.TodLib/EffectSystem.h"
+#include "../Sexier.TodLib/Attachment.h"
+#include "../Sexier.TodLib/EffectSystem.h"
 
 int gZombieWaves[NUM_LEVELS] = {            
 	4,  6,  8,  10, 8,  10, 20, 10, 20, 20,
@@ -302,7 +302,7 @@ SeedType gArtChallengeStarFruit[MAX_GRID_SIZE_Y][MAX_GRID_SIZE_X] = {
           
 Challenge::Challenge()
 {
-	mApp = (LawnApp*)gSexyAppBase;
+	mApp = (LawnApp*)gSexierAppBase;
 	mBoard = mApp->mBoard;
 	mBeghouledMouseCapture = false;
 	mBeghouledMouseDownX = 0;
@@ -491,7 +491,7 @@ void Challenge::StartLevel()
 	}
 	if (mApp->IsSurvivalMode() && mSurvivalStage == 0)
 	{
-		SexyString aMessage =
+		SexierString aMessage =
 			mApp->IsSurvivalNormal(aGameMode) ? TodReplaceNumberString(_S("[ADVICE_SURVIVE_FLAGS]"), _S("{FLAGS}"), SURVIVAL_NORMAL_FLAGS) :
 			mApp->IsSurvivalHard(aGameMode) ? TodReplaceNumberString(_S("[ADVICE_SURVIVE_FLAGS]"), _S("{FLAGS}"), SURVIVAL_HARD_FLAGS) : 
 			_S("[ADVICE_SURVIVE_ENDLESS]");
@@ -944,7 +944,7 @@ void Challenge::BeghouledScore(int theGridX, int theGridY, int theNumPlants, boo
 	{
 		if (!mBoard->mAdvice->IsBeingDisplayed())
 		{
-			SexyString aMsg = TodReplaceNumberString(_S("[ADVICE_BEGHOULED_MATCH_3]"), _S("{SCORE}"), BEGHOULED_WINNING_SCORE);
+			SexierString aMsg = TodReplaceNumberString(_S("[ADVICE_BEGHOULED_MATCH_3]"), _S("{SCORE}"), BEGHOULED_WINNING_SCORE);
 			mBoard->DisplayAdvice(aMsg, MESSAGE_STYLE_HINT_FAST, ADVICE_BEGHOULED_MATCH_3);
 		}
 		if (mChallengeScore >= BEGHOULED_WINNING_SCORE - 5)
@@ -1405,7 +1405,7 @@ bool Challenge::MouseDown(int x, int y, int theClickCount, HitResult* theHitResu
 			mBoard->ClearAdvice(ADVICE_NONE);
 
 			mSlotMachineRollCount++;
-			mApp->PlaySample(Sexy::SOUND_SLOT_MACHINE);
+			mApp->PlaySample(Sexier::SOUND_SLOT_MACHINE);
 		}
 
 		return true;
@@ -2205,7 +2205,7 @@ void Challenge::UpdateStormyNight()
 		}
 		else
 		{
-			int aMaxDur = Sexy::Rand(2) ? 400 : 750;
+			int aMaxDur = Sexier::Rand(2) ? 400 : 750;
 			mChallengeStateCounter = STORM_FLASH_TIME + RandRangeInt(300, aMaxDur);
 		}
 
@@ -2230,7 +2230,7 @@ void Challenge::UpdateSlotMachine()
 
 	if (!mBoard->mAdvice->IsBeingDisplayed())
 	{
-		SexyString aMsg = TodReplaceNumberString(_S("[ADVICE_SLOT_MACHINE_COLLECT_SUN]"), _S("{SCORE}"), SLOT_MACHINE_WINNING_SCORE);
+		SexierString aMsg = TodReplaceNumberString(_S("[ADVICE_SLOT_MACHINE_COLLECT_SUN]"), _S("{SCORE}"), SLOT_MACHINE_WINNING_SCORE);
 		mBoard->DisplayAdvice(aMsg, MESSAGE_STYLE_SLOT_MACHINE, ADVICE_SLOT_MACHINE_COLLECT_SUN);
 	}
 
@@ -2394,7 +2394,7 @@ void Challenge::Update()
 	}
 	if ((mApp->IsScaryPotterLevel() || mApp->IsWhackAZombieLevel()) && mBoard->mSeedBank->mY < SEED_BANK_OPEN_Y)
 	{
-		if (mBoard->mSunMoney + mBoard->CountSunBeingCollected() > 0 || mBoard->mSeedBank->mY > Sexy::IMAGE_SEEDBANK->mWidth)
+		if (mBoard->mSunMoney + mBoard->CountSunBeingCollected() > 0 || mBoard->mSeedBank->mY > Sexier::IMAGE_SEEDBANK->mWidth)
 		{
 			mBoard->mSeedBank->mY += 2;
 			if (mBoard->mSeedBank->mY > SEED_BANK_OPEN_Y)
@@ -2443,7 +2443,7 @@ void Challenge::Update()
 	if (mApp->mGameMode == GAMEMODE_CHALLENGE_ICE && mBoard->mMainCounter == 3000)
 	{
 		mApp->PlayFoley(FOLEY_FLOOP);
-		mApp->PlaySample(Sexy::SOUND_LOSEMUSIC);
+		mApp->PlaySample(Sexier::SOUND_LOSEMUSIC);
 	}
 	if (mApp->IsLastStand())
 	{
@@ -2576,8 +2576,8 @@ void Challenge::DrawArtChallenge(Graphics* g)
 	                      
 	if (mApp->mGameMode == GAMEMODE_CHALLENGE_ART_CHALLENGE_WALLNUT)
 	{
-		g->DrawImage(Sexy::IMAGE_GOOGLYEYE, 357, 174);
-		g->DrawImage(Sexy::IMAGE_GOOGLYEYE, 516, 174);
+		g->DrawImage(Sexier::IMAGE_GOOGLYEYE, 357, 174);
+		g->DrawImage(Sexier::IMAGE_GOOGLYEYE, 516, 174);
 	}
 
 	g->SetColorizeImages(false);
@@ -2592,7 +2592,7 @@ void Challenge::DrawBeghouled(Graphics* g)
 		{
 			if (mBeghouledEated[aGridX][aGridY])
 			{
-				g->DrawImageCel(Sexy::IMAGE_CRATER, mBoard->GridToPixelX(aGridX, aGridY) - 8, mBoard->GridToPixelY(aGridX, aGridY) + 40, 1, 0);
+				g->DrawImageCel(Sexier::IMAGE_CRATER, mBoard->GridToPixelX(aGridX, aGridY) - 8, mBoard->GridToPixelY(aGridX, aGridY) + 40, 1, 0);
 			}
 		}
 	}
@@ -2606,10 +2606,10 @@ void Challenge::DrawBeghouled(Graphics* g)
 			float aPixelX = mBoard->GridToPixelX(mChallengeGridX, mChallengeGridY) + 80 + mApp->mDDInterface->mWideScreenOffsetX;
 			float aPixelY = mBoard->GridToPixelY(mChallengeGridX, mChallengeGridY) + 100 + mApp->mDDInterface->mWideScreenOffsetY;
 
-			SexyTransform2D aTransform;
+			SexierTransform2D aTransform;
 			TodScaleRotateTransformMatrix(aTransform, aPixelX, aPixelY, -mBoard->mMainCounter * 2 * PI * 0.001f, 1, 1);
 
-			Image* aImageOverlay = Sexy::IMAGE_BEGHOULED_TWIST_OVERLAY;
+			Image* aImageOverlay = Sexier::IMAGE_BEGHOULED_TWIST_OVERLAY;
 			Rect aSrcRect = Rect(0, 0, aImageOverlay->mWidth, aImageOverlay->mHeight);
 			TodBltMatrix(g, aImageOverlay, aTransform, g->mClipRect, Color(255, 255, 255, 128), g->mDrawMode, aSrcRect);
 		}
@@ -2655,21 +2655,21 @@ void Challenge::DrawBackdrop(Graphics* g)
 
 	if (mApp->IsWallnutBowlingLevel() && mShowBowlingLine)
 	{
-		g->DrawImageF(Sexy::IMAGE_WALLNUT_BOWLINGSTRIPE, 268, 77);
+		g->DrawImageF(Sexier::IMAGE_WALLNUT_BOWLINGSTRIPE, 268, 77);
 	}
 	if (mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_1 || mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_2 || mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_3 ||
 		mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_4 || mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_5)
 	{
-		g->DrawImageF(Sexy::IMAGE_WALLNUT_BOWLINGSTRIPE, 352, 73);
+		g->DrawImageF(Sexier::IMAGE_WALLNUT_BOWLINGSTRIPE, 352, 73);
 	}
 	if (mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_6 || mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_7 || mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_8 ||
 		mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_ENDLESS)
 	{
-		g->DrawImageF(Sexy::IMAGE_WALLNUT_BOWLINGSTRIPE, 432, 73);
+		g->DrawImageF(Sexier::IMAGE_WALLNUT_BOWLINGSTRIPE, 432, 73);
 	}
 	if (mApp->mGameMode == GAMEMODE_PUZZLE_I_ZOMBIE_9)
 	{
-		g->DrawImageF(Sexy::IMAGE_WALLNUT_BOWLINGSTRIPE, 512, 73);
+		g->DrawImageF(Sexier::IMAGE_WALLNUT_BOWLINGSTRIPE, 512, 73);
 	}
 #ifdef _DS_MINIGAMES
 	if (mApp->mGameMode == GAMEMODE_CHALLENGE_ZOMBIE_TRAP)
@@ -3495,7 +3495,7 @@ void Challenge::DrawRain(Graphics* g)
 		{
 			float aImageX = aTimeOffsetXEst + 100 * aHorCnt + aBoardOffsetX;
 			float aImageY = aTimeOffsetYEst + 100 * aVerCnt;
-			g->DrawImageF(Sexy::IMAGE_RAIN, aImageX, aImageY);
+			g->DrawImageF(Sexier::IMAGE_RAIN, aImageX, aImageY);
 		}
 	}
 
@@ -3510,7 +3510,7 @@ void Challenge::DrawRain(Graphics* g)
 			float aRainScaleCls = 1.5f;
 			float aImageClsX = (aHorCnt * 100 + aTimeOffsetXCls) * aRainScaleCls + aBoardOffsetX;
 			float aImageClsY = (aVerCnt * 100 + aTimeOffsetYCls) * aRainScaleCls;
-			TodDrawImageScaledF(g, Sexy::IMAGE_RAIN, aImageClsX, aImageClsY, aRainScaleCls, aRainScaleCls);
+			TodDrawImageScaledF(g, Sexier::IMAGE_RAIN, aImageClsX, aImageClsY, aRainScaleCls, aRainScaleCls);
 		}
 	}
 }
@@ -4132,7 +4132,7 @@ void Challenge::ZombiquariumDropBrain(int x, int y)
 	aBrain->mGridItemCounter = 0;
 	aBrain->mPosX = x - 15.0f;
 	aBrain->mPosY = y - 15.0f;
-	mApp->PlaySample(Sexy::SOUND_TAP);
+	mApp->PlaySample(Sexier::SOUND_TAP);
 }
 
           
@@ -4166,7 +4166,7 @@ void Challenge::ZombiquariumUpdate()
 	}
 	if (!mBoard->mAdvice->IsBeingDisplayed() && !mBoard->mHelpDisplayed[ADVICE_ZOMBIQUARIUM_COLLECT_SUN])
 	{
-		SexyString aMsg = TodReplaceNumberString(_S("[ADVICE_ZOMBIQUARIUM_COLLECT_SUN]"), _S("{SCORE}"), ZOMBIQUARIUM_WINNING_SCORE);
+		SexierString aMsg = TodReplaceNumberString(_S("[ADVICE_ZOMBIQUARIUM_COLLECT_SUN]"), _S("{SCORE}"), ZOMBIQUARIUM_WINNING_SCORE);
 		mBoard->DisplayAdvice(aMsg, MESSAGE_STYLE_HINT_TALL_FAST, ADVICE_ZOMBIQUARIUM_COLLECT_SUN);
 	}
 
@@ -4787,7 +4787,7 @@ void Challenge::ScaryPotterOpenPot(GridItem* theScaryPot)
 		}
 	}
 
-	mApp->PlaySample(Sexy::SOUND_BONK);
+	mApp->PlaySample(Sexier::SOUND_BONK);
 	mApp->PlayFoley(FOLEY_VASE_BREAKING);
 	ParticleEffect anEffect =
 		theScaryPot->mGridItemState == GRIDITEM_STATE_SCARY_POT_LEAF ? PARTICLE_VASE_SHATTER_LEAF :
@@ -4815,7 +4815,7 @@ void Challenge::ScaryPotterJackExplode(int thePosX, int thePosY)
           
 void Challenge::PuzzleNextStageClear()
 {
-	mApp->PlaySample(Sexy::SOUND_HUGE_WAVE);
+	mApp->PlaySample(Sexier::SOUND_HUGE_WAVE);
 	mBoard->mNextSurvivalStageCounter = 0;
 	mBoard->mProgressMeterWidth = 0;
 
@@ -5498,7 +5498,7 @@ bool Challenge::IZombieEatBrain(Zombie* theZombie)
 	aBrain->mGridItemCounter--;
 	if (aBrain->mGridItemCounter <= 0)
 	{
-		mApp->PlaySample(Sexy::SOUND_GULP);
+		mApp->PlaySample(Sexier::SOUND_GULP);
 		aBrain->GridItemDie();
 		IZombieScoreBrain(aBrain);
 	}
@@ -5673,7 +5673,7 @@ void Challenge::SquirrelFound(GridItem* theSquirrel)
 			int aSquirrelsRemaining = SquirrelCountUncaught();
 			if (aSquirrelsRemaining)
 			{
-				SexyString aMessage = mApp->Pluralize(aSquirrelsRemaining, _S("[ADVICE_SQUIRRELS_ONE_LEFT]"), _S("[ADVICE_SQUIRRELS_LEFT]"));
+				SexierString aMessage = mApp->Pluralize(aSquirrelsRemaining, _S("[ADVICE_SQUIRRELS_ONE_LEFT]"), _S("[ADVICE_SQUIRRELS_LEFT]"));
 				mBoard->DisplayAdvice(aMessage, MESSAGE_STYLE_HINT_FAST, ADVICE_NONE);
 			}
 			else
@@ -5798,7 +5798,7 @@ void Challenge::LastStandUpdate()
           
 void Challenge::LastStandCompletedStage()
 {
-	mApp->PlaySample(Sexy::SOUND_HUGE_WAVE);
+	mApp->PlaySample(Sexier::SOUND_HUGE_WAVE);
 	mChallengeState = STATECHALLENGE_NORMAL;
 	mBoard->mSeedBank->RefreshAllPackets();
 	
@@ -5812,8 +5812,8 @@ void Challenge::LastStandCompletedStage()
 		}
 	}
 
-	SexyString aFlagStr = mApp->Pluralize(mBoard->GetSurvivalFlagsCompleted(), _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
-	SexyString aMsg = TodReplaceString(_S("[SUCCESSFULLY_DEFENDED]"), _S("{FLAGS}"), aFlagStr);
+	SexierString aFlagStr = mApp->Pluralize(mBoard->GetSurvivalFlagsCompleted(), _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
+	SexierString aMsg = TodReplaceString(_S("[SUCCESSFULLY_DEFENDED]"), _S("{FLAGS}"), aFlagStr);
 	mBoard->DisplayAdvice(aMsg, MESSAGE_STYLE_BIG_MIDDLE_FAST, ADVICE_NONE);
 
 	mSurvivalStage++;
@@ -5917,9 +5917,9 @@ void Challenge::TreeOfWisdomDraw(Graphics* g)
 			aPosY = 40;
 		}
 
-		g->DrawImage(Sexy::IMAGE_STORE_SPEECHBUBBLE2, aPosX, aPosY);
-		SexyString aText = StrFormat(_S("[TREE_OF_WISDOM_%d]"), mTreeOfWisdomTalkIndex);
-		TodDrawStringWrapped(g, aText, Rect(aPosX + 25, aPosY + 6, 233, 144), Sexy::FONT_BRIANNETOD16, Color::Black, DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+		g->DrawImage(Sexier::IMAGE_STORE_SPEECHBUBBLE2, aPosX, aPosY);
+		SexierString aText = StrFormat(_S("[TREE_OF_WISDOM_%d]"), mTreeOfWisdomTalkIndex);
+		TodDrawStringWrapped(g, aText, Rect(aPosX + 25, aPosY + 6, 233, 144), Sexier::FONT_BRIANNETOD16, Color::Black, DS_ALIGN_CENTER_VERTICAL_MIDDLE);
 	}
 
 	int aCurSize = aHeight;
@@ -5934,13 +5934,13 @@ void Challenge::TreeOfWisdomDraw(Graphics* g)
 	}
 	if (aCurSize >= 50)
 	{
-		SexyString aSizeStr = TodReplaceNumberString(_S("[TREE_OF_WISDOM_HIEGHT]"), _S("{HEIGHT}"), aCurSize);
-		float aStrWidth = Sexy::FONT_HOUSEOFTERROR16->StringWidth(aSizeStr) * aScale;
-		float aStrHeight = Sexy::FONT_HOUSEOFTERROR16->mAscent * aScale;
+		SexierString aSizeStr = TodReplaceNumberString(_S("[TREE_OF_WISDOM_HIEGHT]"), _S("{HEIGHT}"), aCurSize);
+		float aStrWidth = Sexier::FONT_HOUSEOFTERROR16->StringWidth(aSizeStr) * aScale;
+		float aStrHeight = Sexier::FONT_HOUSEOFTERROR16->mAscent * aScale;
 
-		SexyTransform2D aMatrix;
+		SexierTransform2D aMatrix;
 		TodScaleTransformMatrix(aMatrix, 400.0f - aStrWidth * 0.5f + g->mTransX, 20.0f + aStrHeight * 0.5f + g->mTransY, aScale, aScale);
-		TodDrawStringMatrix(g, Sexy::FONT_HOUSEOFTERROR16, aMatrix, aSizeStr, Color(255, 255, 255));
+		TodDrawStringMatrix(g, Sexier::FONT_HOUSEOFTERROR16, aMatrix, aSizeStr, Color(255, 255, 255));
 	}
 }
 
@@ -6315,17 +6315,17 @@ void Challenge::HeatWaveUpdate()
 							aHeadReanim->SetFramesForLayer("anim_head_idle");
 						}
 
-						aHeadReanim->SetImageOverride("idle_mouth", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED2);
-						aHeadReanim->SetImageOverride("anim_face", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED2);
-						aHeadReanim->SetImageOverride("anim_sprout", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("frontleaf_tip_left", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("frontleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("frontleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("stalk_top", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("stalk_bottom", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("backleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("backleaf_left_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED2);
-						aBodyReanim->SetImageOverride("backleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED2);
+						aHeadReanim->SetImageOverride("idle_mouth", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED2);
+						aHeadReanim->SetImageOverride("anim_face", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED2);
+						aHeadReanim->SetImageOverride("anim_sprout", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("frontleaf_tip_left", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("frontleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("frontleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("stalk_top", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("stalk_bottom", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("backleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("backleaf_left_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED2);
+						aBodyReanim->SetImageOverride("backleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED2);
 
 
 					}
@@ -6393,17 +6393,17 @@ void Challenge::HeatWaveUpdate()
 						aBodyReanim->SetFramesForLayer("anim_exhausted");
 					}
 
-					aHeadReanim->SetImageOverride("idle_mouth", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED2);
-					aHeadReanim->SetImageOverride("anim_face", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED2);
-					aHeadReanim->SetImageOverride("anim_sprout", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("frontleaf_tip_left", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("frontleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("frontleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("stalk_top", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("stalk_bottom", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("backleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("backleaf_left_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED2);
-					aBodyReanim->SetImageOverride("backleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED : Sexy::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED2);
+					aHeadReanim->SetImageOverride("idle_mouth", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_MOUTH_EXHAUSTED2);
+					aHeadReanim->SetImageOverride("anim_face", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_HEAD_EXHAUSTED2);
+					aHeadReanim->SetImageOverride("anim_sprout", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_SPROUT_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("frontleaf_tip_left", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_LEFTTIP_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("frontleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_RIGHTTIP_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("frontleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_FRONTLEAF_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("stalk_top", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_STALK_TOP_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("stalk_bottom", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_STALK_BOTTOM_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("backleaf_right_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_RIGHTTIP_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("backleaf_left_tip", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_LEFTTIP_EXHAUSTED2);
+					aBodyReanim->SetImageOverride("backleaf", aPlant->mState == PlantState::STATE_HEAT_WAVE_EXHAUSTED ? Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED : Sexier::IMAGE_REANIM_PEASHOOTER_BACKLEAF_EXHAUSTED2);
 				}
 
 				const char* animTrack = "anim_head_idle";
@@ -6476,9 +6476,9 @@ void Challenge::HeatWaveUpdate()
 						aHeadReanim->StartBlend(20);
 						aHeadReanim->SetFramesForLayer("anim_head_idle");
 					
-						aHeadReanim->SetImageOverride("idle_mouth", Sexy::IMAGE_REANIM_PEASHOOTER_MOUTH_POWERED);
-						aHeadReanim->SetImageOverride("anim_face", Sexy::IMAGE_REANIM_PEASHOOTER_HEAD_POWERED);
-						aHeadReanim->SetImageOverride("anim_sprout", Sexy::IMAGE_REANIM_PEASHOOTER_SPROUT_POWERED);
+						aHeadReanim->SetImageOverride("idle_mouth", Sexier::IMAGE_REANIM_PEASHOOTER_MOUTH_POWERED);
+						aHeadReanim->SetImageOverride("anim_face", Sexier::IMAGE_REANIM_PEASHOOTER_HEAD_POWERED);
+						aHeadReanim->SetImageOverride("anim_sprout", Sexier::IMAGE_REANIM_PEASHOOTER_SPROUT_POWERED);
 						aBodyReanim->SetImageOverride("frontleaf_tip_left", nullptr);
 						aBodyReanim->SetImageOverride("frontleaf_right_tip", nullptr);
 						aBodyReanim->SetImageOverride("frontleaf", nullptr);

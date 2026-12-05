@@ -5,8 +5,8 @@
 #include "HeavyWeapon.h"
 #include "ZombieTrap.h"
 #include "../GameConstants.h"
-#include "../Sexy.TodLib/FilterEffect.h"
-#include "../SexyAppFramework/Graphics.h"
+#include "../Sexier.TodLib/FilterEffect.h"
+#include "../SexierAppFramework/Graphics.h"
 
 #define BEGHOULED_MAX_GRIDSIZEX 8
 #define BEGHOULED_MAX_GRIDSIZEY 5
@@ -22,7 +22,7 @@ constexpr const int MAX_SQUIRRELS = 7;
 constexpr const int MAX_SCARY_POTS = 54;
 constexpr const int STORM_FLASH_TIME = 150;
 
-using namespace Sexy;
+using namespace Sexier;
 
 class LawnApp;
 class Board;

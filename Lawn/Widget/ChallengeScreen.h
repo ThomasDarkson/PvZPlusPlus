@@ -2,11 +2,11 @@
 #define __CHALLENGESCREEN_H__
 
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Dialog.h"
-#include "../../SexyAppFramework/ScrollListener.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../../SexierAppFramework/ScrollListener.h"
 #include "ImageScrollbar.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 #define NUM_CHALLENGE_MODES ((int)GameMode::NUM_GAME_MODES - 1)
 
@@ -70,7 +70,7 @@ public:
     ChallengePage               mPage;
     int                         mRow;
     int                         mCol;
-    const SexyChar*             mChallengeName;
+    const SexierChar*             mChallengeName;
 };
 extern ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES];
 

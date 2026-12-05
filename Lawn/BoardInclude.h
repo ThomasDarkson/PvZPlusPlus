@@ -15,5 +15,5 @@
 #include "MessageWidget.h"
 #include "../GameConstants.h"
 #include "Widget/GameButton.h"
-#include "../SexyAppFramework/Debug.h"
-#include "../SexyAppFramework/Graphics.h"
+#include "../SexierAppFramework/Debug.h"
+#include "../SexierAppFramework/Graphics.h"

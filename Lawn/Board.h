@@ -2,9 +2,9 @@
 #define __BOARD_H__
 
 #include "../ConstEnums.h"
-#include "../Sexy.TodLib/DataArray.h"
-#include "../SexyAppFramework/Widget.h"
-#include "../SexyAppFramework/ButtonListener.h"
+#include "../Sexier.TodLib/DataArray.h"
+#include "../SexierAppFramework/Widget.h"
+#include "../SexierAppFramework/ButtonListener.h"
 
 #include "Plant.h"
 #include "Zombie.h"
@@ -13,12 +13,12 @@
 #include "LawnMower.h"
 #include "GridItem.h"
 
-#include "../SexyAppFramework/DDInterface.h"
-#include "../SexyAppFramework/SexyMatrix.h"
+#include "../SexierAppFramework/DDInterface.h"
+#include "../SexierAppFramework/SexierMatrix.h"
 
-#include "../SexyAppFramework/SDL3Font.h"
+#include "../SexierAppFramework/SDL3Font.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 #define MAX_GRID_SIZE_X 9
 #define MAX_GRID_SIZE_Y 6
@@ -41,7 +41,7 @@ class Challenge;
 class Reanimation;
 class DataSync;
 class TodParticleSystem;
-namespace Sexy
+namespace Sexier
 {
 	class Graphics;
 	class ButtonWidget;
@@ -145,7 +145,7 @@ public:
 	SDL3Font*						mDebugFont;												        
 	CutScene*						mCutScene;												        
 	Challenge*						mChallenge;												        
-	SexyTransform2D					mCameraTranform;
+	SexierTransform2D					mCameraTranform;
 	Color							mCameraColor;
 	Rect							mCameraClipRect;
 	bool							mDrawOnlyCamera;
@@ -289,10 +289,10 @@ public:
 	           bool					AreEnemyZombiesOnScreen();
 	LawnMower*						FindLawnMowerInRow(int theRow);
 	inline bool						SyncState(DataSync& theDataSync) {                return true; }
-	           void					SaveGame(const SexyString& theFileName);
-	bool							LoadGame(const SexyString& theFileName);
+	           void					SaveGame(const SexierString& theFileName);
+	bool							LoadGame(const SexierString& theFileName);
 	void							InitLevel();
-	void							DisplayAdvice(const SexyString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex);
+	void							DisplayAdvice(const SexierString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex);
 	void							StartLevel();
 	Plant*							AddPlant(int theGridX, int theGridY, SeedType theSeedType, SeedType theImitaterType = SeedType::SEED_NONE);
 	Projectile*						AddProjectile(int theX, int theY, int theRenderOrder, int theRow, ProjectileType theProjectileType);
@@ -311,7 +311,7 @@ public:
 	virtual void					MouseDrag(int x, int y);
 	virtual void					MouseDown(int x, int y, int theClickCount);
 	virtual void					MouseUp(int x, int y, int theClickCount);
-	virtual void					KeyChar(SexyChar theChar);
+	virtual void					KeyChar(SexierChar theChar);
 	virtual void					KeyUp(KeyCode theKey) { ; }
 	virtual void					KeyDown(KeyCode theKey);
 	virtual void					Update();
@@ -498,7 +498,7 @@ public:
 	void							PuzzleSaveStreak();
 	           void					ClearAdviceImmediately();
 	           bool					IsFinalScaryPotterStage();
-	           void					DisplayAdviceAgain(const SexyString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex);
+	           void					DisplayAdviceAgain(const SexierString& theAdvice, MessageStyle theMessageStyle, AdviceType theHelpIndex);
 	GridItem*						GetSquirrelAt(int theGridX, int theGridY);
 	GridItem*						GetZenToolAt(int theGridX, int theGridY);
 	bool							IsPlantInGoldWateringCanRange(int theMouseX, int theMouseY, Plant* thePlant);
@@ -550,7 +550,7 @@ public:
 
 #ifdef _REPLANTED_SPEED_CONTROL
 	float							GetSpeedValue(SpeedMod theMod);
-	SexyString						GetSpeedString();
+	SexierString						GetSpeedString();
 	void							DrawSpeed(Graphics* g);
 #endif
 	void							AddedToManager(WidgetManager* theManager);

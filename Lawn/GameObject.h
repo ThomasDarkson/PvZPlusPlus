@@ -1,9 +1,9 @@
 #pragma once
 
 #include "../ConstEnums.h"
-#include "../SexyAppFramework/Graphics.h"
+#include "../SexierAppFramework/Graphics.h"
 
-using namespace Sexy;
+using namespace Sexier;
 
 class LawnApp;
 class Board;

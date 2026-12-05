@@ -3,10 +3,10 @@
 #include "GameSelector.h"
 #include "../../LawnApp.h"
 #include "../../Resources.h"
-#include "../../SexyAppFramework/WidgetManager.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../SexyAppFramework/Dialog.h"
+#include "../../SexierAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../SexierAppFramework/Dialog.h"
 #include "../../GameConstants.h"
 #include "../System/PlayerInfo.h"
 
@@ -21,11 +21,11 @@ MoreWidget::MoreWidget(LawnApp* theApp) {
 		MoreWidget::More_Back, 
 		this, _S(""), 
 		nullptr, 
-		Sexy::IMAGE_QUICKPLAY_BACK_BUTTON,
-		Sexy::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT,
-		Sexy::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT);
+		Sexier::IMAGE_QUICKPLAY_BACK_BUTTON,
+		Sexier::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT,
+		Sexier::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT);
 	mBackButton->mClip = false;
-	mBackButton->Resize(651, 455, Sexy::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT->mWidth, Sexy::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT->mHeight);
+	mBackButton->Resize(651, 455, Sexier::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT->mWidth, Sexier::IMAGE_QUICKPLAY_BACK_BUTTON_HIGHLIGHT->mHeight);
 	mBackButton->mTranslateX = 0;
 	mBackButton->mTranslateY = 0;
 #ifdef _HAS_LEVELSELECTOR
@@ -33,11 +33,11 @@ MoreWidget::MoreWidget(LawnApp* theApp) {
 		MoreWidget::More_Quickplay,
 		this, _S(""),
 		nullptr,
-		Sexy::IMAGE_QUICKPLAY_SIGN,
-		Sexy::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT,
-		Sexy::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT);
+		Sexier::IMAGE_QUICKPLAY_SIGN,
+		Sexier::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT,
+		Sexier::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT);
 	mQuickplayButton->mClip = false;
-	mQuickplayButton->Resize(25, 377, Sexy::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT->mWidth, Sexy::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT->mHeight);
+	mQuickplayButton->Resize(25, 377, Sexier::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT->mWidth, Sexier::IMAGE_QUICKPLAY_SIGN_HIGHLIGHT->mHeight);
 	mQuickplayButton->mTranslateX = 0;
 	mQuickplayButton->mTranslateY = 0;
 #endif
@@ -120,7 +120,7 @@ void MoreWidget::ButtonMouseEnter(int theId)
 
 void MoreWidget::ButtonPress(int theId, int theClickCount)
 {
-	mApp->PlaySample(Sexy::SOUND_TAP);
+	mApp->PlaySample(Sexier::SOUND_TAP);
 }
 
 void MoreWidget::ButtonDepress(int theId)

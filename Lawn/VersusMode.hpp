@@ -486,12 +486,12 @@ class VersusMode
 
     void DrawCoopMenu(Graphics& g)
     {
-        ImageAt(g, Sexy::IMAGE_CHALLENGE_BACKGROUND, Rect(0, 0, Width, Height));
-        Label(g, "Co-op", Width / 2, 70, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220));
+        ImageAt(g, Sexier::IMAGE_CHALLENGE_BACKGROUND, Rect(0, 0, Width, Height));
+        Label(g, "Co-op", Width / 2, 70, Sexier::FONT_HOUSEOFTERROR28, Color(220, 220, 220));
         const int completed = int(std::count(coopCompletion, coopCompletion + CoopLevelCount - 1, true));
         ImageAt(g, coopTrophy, Rect(960, 34, 32, 32));
         Label(g, (std::to_string(completed) + "/10").c_str(), 976, 88,
-            Sexy::FONT_DWARVENTODCRAFT15, Color(255, 240, 0));
+            Sexier::FONT_DWARVENTODCRAFT15, Color(255, 240, 0));
 
         for (int index = 0; index < CoopLevelCount; ++index)
         {
@@ -503,16 +503,16 @@ class VersusMode
             if (sheet)
                 g.DrawImage(sheet, Rect(tile.mX + 13, tile.mY + 4, 78, 71),
                     Rect(thumbnail * 185, 0, 185, sheet->GetHeight()));
-            ImageAt(g, selected ? Sexy::IMAGE_CHALLENGE_WINDOW_HIGHLIGHT : Sexy::IMAGE_CHALLENGE_WINDOW,
+            ImageAt(g, selected ? Sexier::IMAGE_CHALLENGE_WINDOW_HIGHLIGHT : Sexier::IMAGE_CHALLENGE_WINDOW,
                 Rect(tile.mX - 6, tile.mY - 2, 116, 116));
             if (coopCompletion[index])
                 ImageAt(g, coopTrophy, Rect(tile.mX, tile.mY + 4, 28, 26));
-            Label(g, level.name, tile.mX + 52, tile.mY + 96, Sexy::FONT_BRIANNETOD12,
+            Label(g, level.name, tile.mX + 52, tile.mY + 96, Sexier::FONT_BRIANNETOD12,
                 selected ? Color(250, 40, 40) : Color(42, 42, 90));
         }
         const Rect back = CoopBackRect();
-        ImageAt(g, Sexy::IMAGE_SEEDCHOOSER_BUTTON2, back);
-        Label(g, "Main Menu", back.mX + back.mWidth / 2, back.mY + 19, Sexy::FONT_BRIANNETOD16, Color(42, 42, 90));
+        ImageAt(g, Sexier::IMAGE_SEEDCHOOSER_BUTTON2, back);
+        Label(g, "Main Menu", back.mX + back.mWidth / 2, back.mY + 19, Sexier::FONT_BRIANNETOD16, Color(42, 42, 90));
     }
 
     void DrawCoopPlay(Graphics& g)
@@ -538,7 +538,7 @@ class VersusMode
             }
             if (app.mLocalCoop) Label(g, chooser->mSeedsInBank < 4 ? "Player 1: Pick four plants" :
                 chooser->mSeedsInBank < 8 ? "Player 2: Pick four plants" : "Both players ready",
-                890, 654, Sexy::FONT_HOUSEOFTERROR20);
+                890, 654, Sexier::FONT_HOUSEOFTERROR20);
             return;
         }
         if (app.mGameScene != SCENE_PLAYING) return;
@@ -583,7 +583,7 @@ class VersusMode
             }
         }
         if (app.mLocalCoop && coopShovelSelected)
-            ImageAt(g, Sexy::IMAGE_SHOVEL_HI_RES, Rect(x - 28, y - 32, 56, 56));
+            ImageAt(g, Sexier::IMAGE_SHOVEL_HI_RES, Rect(x - 28, y - 32, 56, 56));
         DrawCursor(g, Rect(x - 38, y - 48, 76, 96), 1, true);
         if (CoopPointOnLawn(*board, mouse))
             DrawCursor(g, Rect(pointerX - 38, pointerY - 48, 76, 96), 0, true);
@@ -598,7 +598,7 @@ class VersusMode
         {
             g.SetColor(Color(0, 0, 0, 135));
             g.FillRect(Rect(0, 379, Width, 60));
-            Label(g, "Move both cursors over double sun to pick it up!", 640, 421, Sexy::FONT_HOUSEOFTERROR20);
+            Label(g, "Move both cursors over double sun to pick it up!", 640, 421, Sexier::FONT_HOUSEOFTERROR20);
         }
     }
 
@@ -971,7 +971,7 @@ class VersusMode
         ready->mLoopType = REANIM_PLAY_ONCE_FULL_LAST_FRAME;
         readyAnimation = app.ReanimationGetID(ready);
         board->mPaused = true;
-        app.PlaySample(Sexy::SOUND_READYSETPLANT);
+        app.PlaySample(Sexier::SOUND_READYSETPLANT);
         screen = Screen::Match;
     }
 
@@ -1005,7 +1005,7 @@ class VersusMode
                     drop.collecting = true;
                     drop.collectX = float(centerX);
                     drop.collectY = float(centerY);
-                    app.PlaySample(Sexy::SOUND_SLURP);
+                    app.PlaySample(Sexier::SOUND_SLURP);
                     return true;
                 }
             }
@@ -1023,8 +1023,8 @@ class VersusMode
             zombie->mBodyHealth = zombie->mBodyMaxHealth = 200;
             zombie->mShieldHealth = zombie->mShieldMaxHealth = 800;
             zombie->mShieldType = SHIELDTYPE_TRASHCAN;
-            if (Sexy::IMAGE_REANIM_ZOMBIE_TRASHCAN1)
-                app.ReanimationGet(zombie->mBodyReanimID)->SetImageOverride("anim_screendoor", Sexy::IMAGE_REANIM_ZOMBIE_TRASHCAN1);
+            if (Sexier::IMAGE_REANIM_ZOMBIE_TRASHCAN1)
+                app.ReanimationGet(zombie->mBodyReanimID)->SetImageOverride("anim_screendoor", Sexier::IMAGE_REANIM_ZOMBIE_TRASHCAN1);
         }
         if (type <= 4 || type == 6 || type == 7 || type == 8 || type == 9 || type == 14 || type == 15)
             zombie->RiseFromGrave(x, y);
@@ -1047,7 +1047,7 @@ class VersusMode
                 auto* grave = board->ZombieTryToGet(graves[x - PlantColumns][y]);
                 if (!grave || grave->mBodyHealth <= 0) return;
                 grave->TakeVersusPropDamage(grave->mBodyHealth);
-                app.PlaySample(Sexy::SOUND_GRAVEBUSTERCHOMP);
+                app.PlaySample(Sexier::SOUND_GRAVEBUSTERCHOMP);
             }
             else
             {
@@ -1068,7 +1068,7 @@ class VersusMode
                 auto* grave = SpawnProp(x, y, false);
                 if (!grave) return;
                 idAtCell = board->ZombieGetID(grave);
-                app.PlaySample(Sexy::SOUND_GRAVESTONE_RUMBLE);
+                app.PlaySample(Sexier::SOUND_GRAVESTONE_RUMBLE);
             }
             else
             {
@@ -1113,7 +1113,7 @@ class VersusMode
         const int winnerSide = player == 0 ? ControllerSide() : MouseSide();
         app.KillNewOptionsDialog();
         if (app.mMusic) app.mMusic->StopAllMusic();
-        app.PlaySample(Sexy::SOUND_WINMUSIC);
+        app.PlaySample(Sexier::SOUND_WINMUSIC);
         app.mBoard->mPaused = true;
         plantsWon = winnerSide == 0;
         RecordVersusWin(winnerSide);
@@ -1124,7 +1124,7 @@ class VersusMode
 
     void CollectTrophy()
     {
-        app.PlaySample(Sexy::SOUND_WINMUSIC);
+        app.PlaySample(Sexier::SOUND_WINMUSIC);
         RecordVersusWin(plantsWon ? 0 : 1);
         resultOption = 0;
         trophyFlashTicks = 0;
@@ -1172,7 +1172,7 @@ class VersusMode
         if (app.mMusic) app.mMusic->StopAllMusic();
         if (!plantVictory)
         {
-            app.PlaySample(Sexy::SOUND_LOSEMUSIC);
+            app.PlaySample(Sexier::SOUND_LOSEMUSIC);
             lossSequenceTicks = 0;
             irisX = GridScreenX(0, 2) - 100;
             irisY = GridScreenY(0, 2) + 45;
@@ -1207,7 +1207,7 @@ class VersusMode
             for (int y = 0; y < Rows; ++y)
             {
                 auto* grave = board->ZombieTryToGet(graves[x][y]);
-                if (grave && grave->mBodyHealth > 0 && grave->mZombieAge % 2400 == 0)
+                if (grave && grave->mBodyHealth > 0 && grave->mZombieAge > 0 && grave->mZombieAge % 2400 == 0)
                 {
                     grave->mJustGotShotCounter = 30;
                     drops.push_back({x + PlantColumns, y, 0, false});
@@ -1231,7 +1231,7 @@ class VersusMode
 
     static void Label(Graphics& g, const char* value, int x, int y, Font* font = nullptr, Color color = Color::White)
     {
-        TodDrawString(&g, value, x, y, font ? font : Sexy::FONT_DWARVENTODCRAFT18GREENINSET, color, DS_ALIGN_CENTER);
+        TodDrawString(&g, value, x, y, font ? font : Sexier::FONT_DWARVENTODCRAFT18GREENINSET, color, DS_ALIGN_CENTER);
     }
 
     static void ImageAt(Graphics& g, Image* image, Rect rectangle)
@@ -1244,8 +1244,8 @@ class VersusMode
         const bool highlighted = active || rect.Contains(pointerX, pointerY);
         ImageAt(g, highlighted ? (Image*)buttonSelected : (Image*)buttonImage, rect);
         const auto color = highlighted ? Color(255, 241, 144) : Color(104, 213, 59);
-        Label(g, first, rect.mX + rect.mWidth / 2, rect.mY + rect.mHeight / 2 - 5, Sexy::FONT_DWARVENTODCRAFT24, color);
-        Label(g, second, rect.mX + rect.mWidth / 2, rect.mY + rect.mHeight / 2 + 21, Sexy::FONT_DWARVENTODCRAFT24, color);
+        Label(g, first, rect.mX + rect.mWidth / 2, rect.mY + rect.mHeight / 2 - 5, Sexier::FONT_DWARVENTODCRAFT24, color);
+        Label(g, second, rect.mX + rect.mWidth / 2, rect.mY + rect.mHeight / 2 + 21, Sexier::FONT_DWARVENTODCRAFT24, color);
     }
 
     static Rect SideRect(int side) { return Rect(side == 0 ? 283 : 742, 258, 244, 266); }
@@ -1316,7 +1316,7 @@ class VersusMode
         g.mScaleX = g.mScaleY = (gargantuar ? 0.225f : 0.37f) / scale;
         const float portraitX = rect.mX + (gargantuar ? 2.0f : -7.0f);
         const float portraitY = rect.mY + (gargantuar ? 3.0f : -11.0f);
-        if (card.type == ZOMBIE_DOOR && card.cost == 50 && Sexy::IMAGE_REANIM_ZOMBIE_TRASHCAN1)
+        if (card.type == ZOMBIE_DOOR && card.cost == 50 && Sexier::IMAGE_REANIM_ZOMBIE_TRASHCAN1)
             app.mReanimatorCache->DrawCachedTrashCanZombie(&g, portraitX, portraitY);
         else
             app.mReanimatorCache->DrawCachedZombie(&g, portraitX, portraitY, static_cast<ZombieType>(card.type));
@@ -1331,10 +1331,10 @@ class VersusMode
         if (side == 0)
         {
             g.PushState();
-            if (Sexy::IMAGE_SEEDPACKET_LARGER)
+            if (Sexier::IMAGE_SEEDPACKET_LARGER)
             {
-                g.mScaleX = 2.0f * rect.mWidth / Sexy::IMAGE_SEEDPACKET_LARGER->GetWidth();
-                g.mScaleY = 2.0f * rect.mHeight / Sexy::IMAGE_SEEDPACKET_LARGER->GetHeight();
+                g.mScaleX = 2.0f * rect.mWidth / Sexier::IMAGE_SEEDPACKET_LARGER->GetWidth();
+                g.mScaleY = 2.0f * rect.mHeight / Sexier::IMAGE_SEEDPACKET_LARGER->GetHeight();
             }
             DrawSeedPacket(&g, rect.mX, rect.mY, static_cast<SeedType>(card.type), SEED_NONE, 0.0f, discouraged ? 115 : 255, false, false);
             g.PopState();
@@ -1345,7 +1345,7 @@ class VersusMode
             DrawZombiePortrait(g, card, rect);
         }
         auto cost = std::to_string(card.cost);
-        Label(g, cost.c_str(), rect.mX + 21, rect.mY + 62, Sexy::FONT_PICO129, Color::Black);
+        Label(g, cost.c_str(), rect.mX + 21, rect.mY + 62, Sexier::FONT_PICO129, Color::Black);
         if (dark || disabled)
         {
             g.SetColor(Color(0, 0, 0, 112));
@@ -1367,8 +1367,8 @@ class VersusMode
         const int bra = inMatch ? brains : 75;
         ImageAt(g, plantBank, Rect(240, BankTop, 400, 80));
         ImageAt(g, zombieBank, Rect(643, BankTop, 400, 80));
-        Label(g, std::to_string(sun).c_str(), 275, BankTop + 73, Sexy::FONT_CONTINUUMBOLD14, Color::Black);
-        Label(g, std::to_string(bra).c_str(), 1008, BankTop + 73, Sexy::FONT_CONTINUUMBOLD14, Color::Black);
+        Label(g, std::to_string(sun).c_str(), 275, BankTop + 73, Sexier::FONT_CONTINUUMBOLD14, Color::Black);
+        Label(g, std::to_string(bra).c_str(), 1008, BankTop + 73, Sexier::FONT_CONTINUUMBOLD14, Color::Black);
         if (!showCards) return;
         for (int side = 0; side < 2; ++side)
         {
@@ -1408,7 +1408,7 @@ class VersusMode
                 g.FillRect(Rect(panel.mX + 11, panel.mY + 9, panel.mWidth - 21, panel.mHeight - 19));
             }
             Label(g, side == 0 ? "Choose Your Plants!" : "Pik ur Zombeez",
-                panel.mX + panel.mWidth / 2, panel.mY + 32, Sexy::FONT_DWARVENTODCRAFT24, heading);
+                panel.mX + panel.mWidth / 2, panel.mY + 32, Sexier::FONT_DWARVENTODCRAFT24, heading);
             const auto& deck = decks[side];
             const int cursor = side == ControllerSide() ? draftCursor : mouseDraftCursor;
             for (int id = 0; id < CardCount(side); ++id)
@@ -1423,18 +1423,18 @@ class VersusMode
             if (side == active && !draftFlight)
             {
                 const unsigned int flags = side == 0 ? DraftPlantRecommendations(cursor) : 0;
-                const SexyString warning = !DraftCardAllowed(side, cursor)
+                const SexierString warning = !DraftCardAllowed(side, cursor)
                     ? TodStringTranslate("[NOT_ALLOWED_ON_THIS_LEVEL]")
                     : flags ? TodStringTranslate(TestBit(flags, NOT_RECOMMENDED_NOCTURNAL)
-                        ? "[NOCTURNAL_WARNING]" : "[NOT_RECOMMENDED_FOR_LEVEL]") : SexyString();
-                const int tooltipWidth = pvz_max(148, Sexy::FONT_BRIANNETOD12->StringWidth(warning) + 16);
+                        ? "[NOCTURNAL_WARNING]" : "[NOT_RECOMMENDED_FOR_LEVEL]") : SexierString();
+                const int tooltipWidth = pvz_max(148, Sexier::FONT_BRIANNETOD12->StringWidth(warning) + 16);
                 const int tooltipX = ClampInt(rect.mX - 38, 255, Width - tooltipWidth - 20);
                 g.SetColor(Color(255, 241, 181));
                 g.FillRect(Rect(tooltipX, rect.mY + 72, tooltipWidth, warning.empty() ? 29 : 49));
                 Label(g, GetCard(side, cursor).label, tooltipX + tooltipWidth / 2, rect.mY + 93,
-                    Sexy::FONT_BRIANNETOD16, Color(45, 35, 24));
+                    Sexier::FONT_BRIANNETOD16, Color(45, 35, 24));
                 if (!warning.empty()) TodDrawString(&g, warning, tooltipX + tooltipWidth / 2, rect.mY + 113,
-                    Sexy::FONT_BRIANNETOD12, Color(180, 35, 25), DS_ALIGN_CENTER);
+                    Sexier::FONT_BRIANNETOD12, Color(180, 35, 25), DS_ALIGN_CENTER);
             }
             g.PopState();
         }
@@ -1591,7 +1591,7 @@ class VersusMode
         {
             g.SetColor(Color(0, 0, 0, 144));
             g.FillRect(Rect(0, 348, Width, 72));
-            Label(g, "Sudden Death!", Width / 2, 396, Sexy::FONT_HOUSEOFTERROR28, Color(255, 232, 142));
+            Label(g, "Sudden Death!", Width / 2, 396, Sexier::FONT_HOUSEOFTERROR28, Color(255, 232, 142));
         }
     }
 
@@ -1633,7 +1633,7 @@ class VersusMode
         ImageAt(g, trophy[plantsWon ? 0 : 1], trophyRect);
         if (screen == Screen::Win && TrophyLanded())
         {
-            auto* font = Sexy::FONT_BRIANNETOD16;
+            auto* font = Sexier::FONT_BRIANNETOD16;
             const bool mouseWon = MouseWon();
             const char* action = "Collect trophy";
             const char* buttonText = mouseWon ? "Left click" : (playStationPad ? "X" : "A");
@@ -1660,7 +1660,7 @@ class VersusMode
     {
         const int winningSide = plantsWon ? 0 : 1;
         ImageAt(g, resultBackground, Rect(0, 0, Width, Height));
-        Label(g, "VS Results", 640, 110, Sexy::FONT_HOUSEOFTERROR28);
+        Label(g, "VS Results", 640, 110, Sexier::FONT_HOUSEOFTERROR28);
         ImageAt(g, sidePortrait[winningSide], Rect(272, 132, 298, 305));
         ImageAt(g, sideLabel[winningSide], Rect(272, 132, 298, 305));
         ImageAt(g, winLabel, Rect(335, 443, 168, 85));
@@ -1674,7 +1674,7 @@ class VersusMode
                 g.DrawImage(gamerpic, Rect(625, y + 48, 58, 58), Rect(side * 64, 0, 64, 64));
             ImageAt(g, resultPanel[side], Rect(594, y, 422, 172));
             const auto playerName = "Player " + std::to_string(player + 1);
-            Label(g, playerName.c_str(), 684, y + 41, Sexy::FONT_DWARVENTODCRAFT24);
+            Label(g, playerName.c_str(), 684, y + 41, Sexier::FONT_DWARVENTODCRAFT24);
             const auto& history = winHistory[player];
             if (side == winningSide)
             {
@@ -1709,21 +1709,21 @@ class VersusMode
         g.SetColor(Color(0, 0, 0, 168));
         g.FillRect(Rect(0, 0, Width, Height));
         Image* tiles[3][3] = {
-            {Sexy::IMAGE_DIALOG_TOPLEFT, Sexy::IMAGE_DIALOG_TOPMIDDLE, Sexy::IMAGE_DIALOG_TOPRIGHT},
-            {Sexy::IMAGE_DIALOG_CENTERLEFT, Sexy::IMAGE_DIALOG_CENTERMIDDLE, Sexy::IMAGE_DIALOG_CENTERRIGHT},
-            {Sexy::IMAGE_DIALOG_BIGBOTTOMLEFT, Sexy::IMAGE_DIALOG_BIGBOTTOMMIDDLE, Sexy::IMAGE_DIALOG_BIGBOTTOMRIGHT},
+            {Sexier::IMAGE_DIALOG_TOPLEFT, Sexier::IMAGE_DIALOG_TOPMIDDLE, Sexier::IMAGE_DIALOG_TOPRIGHT},
+            {Sexier::IMAGE_DIALOG_CENTERLEFT, Sexier::IMAGE_DIALOG_CENTERMIDDLE, Sexier::IMAGE_DIALOG_CENTERRIGHT},
+            {Sexier::IMAGE_DIALOG_BIGBOTTOMLEFT, Sexier::IMAGE_DIALOG_BIGBOTTOMMIDDLE, Sexier::IMAGE_DIALOG_BIGBOTTOMRIGHT},
         };
         const int xs[] = {385, 419, 849, 883};
         const int ys[] = {255, 287, 462, 553};
         for (int y = 0; y < 3; ++y)
             for (int x = 0; x < 3; ++x)
                 ImageAt(g, tiles[y][x], Rect(xs[x], ys[y], xs[x + 1] - xs[x], ys[y + 1] - ys[y]));
-        ImageAt(g, Sexy::IMAGE_DIALOG_HEADER, Rect(546, 204, 184, 64));
+        ImageAt(g, Sexier::IMAGE_DIALOG_HEADER, Rect(546, 204, 184, 64));
         const Color gold(250, 214, 122);
-        Label(g, "Select Second Player", 640, 303, Sexy::FONT_DWARVENTODCRAFT24, gold);
+        Label(g, "Select Second Player", 640, 303, Sexier::FONT_DWARVENTODCRAFT24, gold);
         Label(g, screen == Screen::Confirm ? "Player 2 successfully joined!" : "Player 2",
-            640, 348, Sexy::FONT_BRIANNETOD16, gold);
-        auto* font = Sexy::FONT_BRIANNETOD16;
+            640, 348, Sexier::FONT_BRIANNETOD16, gold);
+        auto* font = Sexier::FONT_BRIANNETOD16;
         const auto prompt = [&](int baseline, const char* before, int button, bool showBoth, const char* after)
         {
             constexpr int iconSize = 28;
@@ -1769,14 +1769,14 @@ class VersusMode
         g.SetColor(Color(0, 0, 0, 160));
         g.FillRect(Rect(0, 0, Width, Height));
         ImageAt(g, helpNote, Rect(250, 81, 780, 558));
-        Label(g, "Vs. Mode", 640, 137, Sexy::FONT_HOUSEOFTERROR28);
+        Label(g, "Vs. Mode", 640, 137, Sexier::FONT_HOUSEOFTERROR28);
         ImageAt(g, helpControllers, Rect(864, 143, 98, 98));
         ImageAt(g, helpTargets, Rect(310, 296, 98, 98));
         ImageAt(g, helpBrains, Rect(864, 425, 98, 98));
         const Color ink(41, 32, 21);
         const auto line = [&](const char* words, int x, int y)
         {
-            TodDrawString(&g, words, x, y, Sexy::FONT_BRIANNETOD16, ink, DS_ALIGN_LEFT);
+            TodDrawString(&g, words, x, y, Sexier::FONT_BRIANNETOD16, ink, DS_ALIGN_LEFT);
         };
         line("In Custom Battle, take turns picking seed packets.", 314, 186);
         line("The match starts when both decks are full.", 314, 203);
@@ -1789,9 +1789,9 @@ class VersusMode
         line("Spend brains on zombies. Get one into the house to win.", 314, 487);
         line("After five minutes, Sudden Death speeds up the battle.", 314, 547);
         const Rect close = CloseHelpRect();
-        Label(g, "Close", close.mX + 35, close.mY + 30, Sexy::FONT_HOUSEOFTERROR20);
+        Label(g, "Close", close.mX + 35, close.mY + 30, Sexier::FONT_HOUSEOFTERROR20);
         DrawPadButton(g, 1, close.mX + 66, close.mY + 1, false, playStationPad);
-        Label(g, "/ Esc", close.mX + 130, close.mY + 30, Sexy::FONT_BRIANNETOD16);
+        Label(g, "/ Esc", close.mX + 130, close.mY + 30, Sexier::FONT_BRIANNETOD16);
     }
 
     void ReturnToSides()
@@ -1929,8 +1929,8 @@ public:
 
     void OpenCoop()
     {
-        if (!Sexy::IMAGE_BACKGROUND1) TodLoadResources("DelayLoad_Background1");
-        if (!Sexy::IMAGE_CHALLENGE_BACKGROUND) TodLoadResources("DelayLoad_ChallengeScreen");
+        if (!Sexier::IMAGE_BACKGROUND1) TodLoadResources("DelayLoad_Background1");
+        if (!Sexier::IMAGE_CHALLENGE_BACKGROUND) TodLoadResources("DelayLoad_ChallengeScreen");
         if (!InitializeGamepads("Co-op")) return;
         coop = true;
         dropIn = false;
@@ -1965,7 +1965,7 @@ public:
             app.DoDialog(DIALOG_INFO, true, "Versus Mode", "Install the Versus animation assets before starting a match.", "OK", Dialog::BUTTONS_FOOTER);
             return;
         }
-        if (!Sexy::IMAGE_BACKGROUND1 && !TodLoadResources("DelayLoad_Background1"))
+        if (!Sexier::IMAGE_BACKGROUND1 && !TodLoadResources("DelayLoad_Background1"))
         {
             app.DoDialog(DIALOG_INFO, true, "Versus Mode", "The day lawn could not be loaded.", "OK", Dialog::BUTTONS_FOOTER);
             return;
@@ -2110,7 +2110,7 @@ public:
         {
             ++trophyFlashTicks;
             if (trophyFlashTicks == WinningCueTicks - 200)
-                app.PlaySample(Sexy::SOUND_LIGHTFILL);
+                app.PlaySample(Sexier::SOUND_LIGHTFILL);
             if (trophyFlashTicks >= WinningCueTicks) screen = Screen::Result;
         }
     }
@@ -2198,8 +2198,8 @@ public:
             else if (screen == Screen::CoopPlay) DrawCoopPlay(g);
             else
             {
-                if (!app.mBoard && Sexy::IMAGE_BACKGROUND1)
-                    g.DrawImageF(Sexy::IMAGE_BACKGROUND1,
+                if (!app.mBoard && Sexier::IMAGE_BACKGROUND1)
+                    g.DrawImageF(Sexier::IMAGE_BACKGROUND1,
                         app.mDDInterface->mWideScreenOffsetX + WIDESCREEN_OFFSETX - BOARD_OFFSET,
                         app.mDDInterface->mWideScreenOffsetY + WIDESCREEN_OFFSETY);
                 DrawJoin(g);
@@ -2243,8 +2243,8 @@ public:
         }
         else
         {
-            if (Sexy::IMAGE_BACKGROUND1)
-                g.DrawImageF(Sexy::IMAGE_BACKGROUND1,
+            if (Sexier::IMAGE_BACKGROUND1)
+                g.DrawImageF(Sexier::IMAGE_BACKGROUND1,
                     app.mDDInterface->mWideScreenOffsetX + WIDESCREEN_OFFSETX - BOARD_OFFSET,
                     app.mDDInterface->mWideScreenOffsetY + WIDESCREEN_OFFSETY);
             Board::DrawVersusDivider(g, app.mDDInterface->mWideScreenOffsetX + LAWN_XMIN + 80 * PlantColumns,
@@ -2255,7 +2255,7 @@ public:
         {
             DrawBanks(g, false);
             ImageAt(g, setupBack, Rect(250, 133, 780, 466));
-            Label(g, "Pick Sides", 640, 173, Sexy::FONT_DWARVENTODCRAFT24);
+            Label(g, "Pick Sides", 640, 173, Sexier::FONT_DWARVENTODCRAFT24);
             for (int side = 0; side < 2; ++side)
             {
                 const auto rect = SideRect(side);
@@ -2272,7 +2272,7 @@ public:
                 }
                 ImageAt(g, sideLabel[side], rect);
                 if (player == 0)
-                    Label(g, "(Mouse)", rect.mX + rect.mWidth / 2, rect.mY - 25, Sexy::FONT_DWARVENTODCRAFT24);
+                    Label(g, "(Mouse)", rect.mX + rect.mWidth / 2, rect.mY - 25, Sexier::FONT_DWARVENTODCRAFT24);
                 ImageAt(g, playerLabel[player], Rect(rect.mX + (rect.mWidth - 34) / 2, rect.mY + rect.mHeight + 1, 34, 25));
             }
             ImageAt(g, xboxPad && (Image*)xboxGamepad ? (Image*)xboxGamepad : (Image*)playerTwoGamepad,
@@ -2282,7 +2282,7 @@ public:
             ConsoleButton(g, OptionRect(2), "Random", "Battle", option == 2);
             const Rect help = HelpRect();
             ImageAt(g, option == 3 || help.Contains(pointerX, pointerY) ? (Image*)buttonSelected : (Image*)buttonImage, help);
-            Label(g, "Help", help.mX + help.mWidth / 2, help.mY + 43, Sexy::FONT_DWARVENTODCRAFT24, Color(104, 213, 59));
+            Label(g, "Help", help.mX + help.mWidth / 2, help.mY + 43, Sexier::FONT_DWARVENTODCRAFT24, Color(104, 213, 59));
             if (screen == Screen::Help) DrawHelp(g);
         }
         else if (screen == Screen::Draft)

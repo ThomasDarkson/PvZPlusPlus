@@ -1,0 +1,4 @@
+{
+    "dlls_to_load": ["libSDL3.so.0", "libSDL3_ttf.so.0", "libportaudio.so.2", "libpvz_codecs.so", "libbass.so"],
+    "change the array above to load more DLLs": null
+}

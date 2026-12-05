@@ -7,14 +7,14 @@
 #include "../LawnApp.h"
 #include "../Resources.h"
 #include "../GameConstants.h"
-#include "../Sexy.TodLib/TodFoley.h"
-#include "../Sexy.TodLib/TodDebug.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/Attachment.h"
+#include "../Sexier.TodLib/TodFoley.h"
+#include "../Sexier.TodLib/TodDebug.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/Attachment.h"
 #include "Widget/AchievementsScreen.h"
-#include "../Sexy.TodLib/Trail.h"
-#include "../Sexy.TodLib/EffectSystem.h"
-#include "../Sexy.TodLib/FilterEffect.h"
+#include "../Sexier.TodLib/Trail.h"
+#include "../Sexier.TodLib/EffectSystem.h"
+#include "../Sexier.TodLib/FilterEffect.h"
 
 ProjectileDefinition gProjectileDefinition[] = {            
 	{ ProjectileType::PROJECTILE_PEA,           0,  20  },
@@ -923,10 +923,10 @@ void Projectile::UpdateNormalMotion()
 		if (aZombie && aZombie->EffectedByDamage((unsigned int)mDamageRangeFlags))
 		{
 			Rect aZombieRect = aZombie->GetZombieRect();
-			SexyVector2 aTargetCenter(aZombie->ZombieTargetLeadX(0.0f), aZombieRect.mY + aZombieRect.mHeight / 2);
-			SexyVector2 aProjectileCenter(mPosX + mWidth / 2, mPosY + mHeight / 2);
-			SexyVector2 aToTarget = (aTargetCenter - aProjectileCenter).Normalize();
-			SexyVector2 aMotion(mVelX, mVelY);
+			SexierVector2 aTargetCenter(aZombie->ZombieTargetLeadX(0.0f), aZombieRect.mY + aZombieRect.mHeight / 2);
+			SexierVector2 aProjectileCenter(mPosX + mWidth / 2, mPosY + mHeight / 2);
+			SexierVector2 aToTarget = (aTargetCenter - aProjectileCenter).Normalize();
+			SexierVector2 aMotion(mVelX, mVelY);
 
 			aMotion += aToTarget * (0.001f * mProjectileAge);
 			aMotion = aMotion.Normalize();
@@ -949,10 +949,10 @@ void Projectile::UpdateNormalMotion()
 		if (aZombie && aZombie->EffectedByDamage((unsigned int)mDamageRangeFlags))
 		{
 			Rect aZombieRect = aZombie->GetZombieRect();
-			SexyVector2 aTargetCenter(aZombie->ZombieTargetLeadX(0.0f), aZombieRect.mY + aZombieRect.mHeight / 2);
-			SexyVector2 aProjectileCenter(mPosX + mWidth / 2, mPosY + mHeight / 2);
-			SexyVector2 aToTarget = (aTargetCenter - aProjectileCenter).Normalize();
-			SexyVector2 aMotion(mVelX, mVelY);
+			SexierVector2 aTargetCenter(aZombie->ZombieTargetLeadX(0.0f), aZombieRect.mY + aZombieRect.mHeight / 2);
+			SexierVector2 aProjectileCenter(mPosX + mWidth / 2, mPosY + mHeight / 2);
+			SexierVector2 aToTarget = (aTargetCenter - aProjectileCenter).Normalize();
+			SexierVector2 aMotion(mVelX, mVelY);
 
 			aMotion += aToTarget * (0.001f * mProjectileAge);
 			aMotion = aMotion.Normalize();
@@ -1571,7 +1571,7 @@ void Projectile::Draw(Graphics* g)
 			if (aMirror) 
 				aScaleX *= -1;
 
-			SexyTransform2D aTransform;
+			SexierTransform2D aTransform;
 			TodScaleRotateTransformMatrix(aTransform, aOffsetX + mBoard->mX + mApp->mDDInterface->mWideScreenOffsetX, aOffsetY + mBoard->mY + mApp->mDDInterface->mWideScreenOffsetY, mRotation, aScaleX, aScaleY);
 			TodBltMatrix(&gProj, aImage, aTransform, gProj.mClipRect, gProj.mColor, gProj.mDrawMode, aSrcRect);
 		}
@@ -1609,7 +1609,7 @@ void Projectile::Draw(Graphics* g)
 				if (aMirror)
 					aScaleX *= -1;
 
-				SexyTransform2D aTransform;
+				SexierTransform2D aTransform;
 				TodScaleRotateTransformMatrix(aTransform, aOffsetX + mBoard->mX, aOffsetY + mBoard->mY, mRotation, aScaleX, aScaleY);
 				TodBltMatrix(&gProj, aImage, aTransform, gProj.mClipRect, gProj.mColor, gProj.mDrawMode, aSrcRect);
 			}
@@ -1731,7 +1731,7 @@ void Projectile::DrawShadow(Graphics* g)
 		g->SetColorizeImages(true);
 		g->SetColor(Color::White);
 		if (mVelZ < 0)
-			g->mColor.mAlpha = 255 * TodAnimateCurveFloatTime(0, -GetProjectileRect().mHeight - (mBoard->StageHas6Rows() || mBoard->StageHasRoof() ? 80.0f : 100.0f) - Sexy::IMAGE_REANIM_COBCANNON_COB->GetHeight(), mPosZ, 0.0f, 1.0f, TodCurves::CURVE_LINEAR);
+			g->mColor.mAlpha = 255 * TodAnimateCurveFloatTime(0, -GetProjectileRect().mHeight - (mBoard->StageHas6Rows() || mBoard->StageHasRoof() ? 80.0f : 100.0f) - Sexier::IMAGE_REANIM_COBCANNON_COB->GetHeight(), mPosZ, 0.0f, 1.0f, TodCurves::CURVE_LINEAR);
 		g->DrawImageF(IMAGE_COBCANNON_TARGET_SHADOW, aShadowX - 15.0f + 57.0f, aShadowY - 37.0f + (mBoard->StageHas6Rows() || mBoard->StageHasRoof() ? 80.0f : 100.0f));
 		g->PopState();
 	}

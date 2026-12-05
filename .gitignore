@@ -4,3 +4,4 @@ openfl/tools
 *.bat
 *.zip
 *.DS_Store
+!openfl/tools/build-portable-linux.sh

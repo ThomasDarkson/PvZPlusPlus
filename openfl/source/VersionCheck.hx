@@ -18,7 +18,7 @@ private typedef ReleaseVersion =
 
 class VersionCheck
 {
-    public static inline var URL = "https://thomasdarkson.com/pvzpp/version.txt";
+    public static inline var URL = "https://thomasdarkson.com/pvzplusplus/version.txt";
     var pending:String;
     var history:SharedObject;
     var notified:Array<String> = [];

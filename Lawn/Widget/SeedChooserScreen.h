@@ -4,21 +4,21 @@
 #include <vector>
 
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Widget.h"
+#include "../../SexierAppFramework/Widget.h"
 #include "ScrollbarWidget.h"
 #include "GameButton.h"
 #ifdef OPENFL_HOST
 #include <deque>
 #endif
 
-using namespace Sexy;
+using namespace Sexier;
 
 class Board;
 class LawnApp;
 class GameButton;
 class ToolTipWidget;
 class LawnScrollbarWidget;
-namespace Sexy
+namespace Sexier
 {
     class MTRand;
 }
@@ -112,13 +112,13 @@ public:
     void                    LandFlyingSeed(ChosenSeed& theChosenSeed);
     void                    UpdateCursor();
     virtual void            Update();
-               bool         DisplayRepickWarningDialog(const SexyChar* theMessage);
+               bool         DisplayRepickWarningDialog(const SexierChar* theMessage);
     bool                    FlyersAreComming();
     bool                    FlyProtectionCurrentlyPlanted();
     bool                    CheckSeedUpgrade(SeedType theSeedTypeTo, SeedType theSeedTypeFrom);
     void                    OnStartButton();
 #ifdef OPENFL_HOST
-    std::deque<SexyString>  mHostedRepickWarnings;
+    std::deque<SexierString>  mHostedRepickWarnings;
     void                    ShowNextHostedRepickWarning();
     void                    UpdateHostedRepickWarning();
 #endif
@@ -140,7 +140,7 @@ public:
                bool         PickedPlantType(SeedType theSeedType);
     void                    CloseSeedChooser();
     virtual void            KeyDown(KeyCode theKey);
-    virtual void            KeyChar(SexyChar theChar);
+    virtual void            KeyChar(SexierChar theChar);
     void                    UpdateAfterPurchase();
     virtual void            MouseWheel(int theDelta);
     virtual void            AddedToManager(WidgetManager* theWidgetManager);

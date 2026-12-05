@@ -1,7 +1,15 @@
 #ifndef __DATASYNC_H__
 #define __DATASYNC_H__
 
-#include "../../SexyAppFramework/Common.h"
+#ifdef _WIN32
+#include "../../SexierAppFramework/Common.h"
+#else
+#include "../../SexierAppFramework/SexierString.h"
+#endif
+#include <cstdio>
+#include <exception>
+#include <map>
+#include <vector>
 
 class DataReader
 {
@@ -27,7 +35,7 @@ public:
 	bool					ReadBool();
 	float					ReadFloat();
 	double					ReadDouble();
-	void					ReadString(SexyString& theStr);
+	void					ReadString(SexierString& theStr);
 };
 class DataReaderException : public std::exception
 {
@@ -51,7 +59,7 @@ public:
 	bool					OpenFile(const std::string& theFileName);
 	void					OpenMemory(unsigned long theReserveAmount = 0x20);
 	void					Close();
-	inline bool				WriteToFile(const std::string& theFileName) {              }
+	bool WriteToFile(const std::string& theFileName);
 	void					WriteBytes(const void* theData, unsigned long theDataLen);
 	void					WriteLong(unsigned long theLong);
 	void					WriteShort(unsigned short theShort);
@@ -59,11 +67,11 @@ public:
 	void					WriteBool(bool theBool);
 	void					WriteFloat(float theFloat);
 	void					WriteDouble(double theDouble);
-	void					WriteString(const SexyString& theStr);
-	inline unsigned long	GetPos() {              }
-	inline void				SetLong(unsigned long, unsigned long) {              }
-	inline void				SetShort(unsigned int, unsigned long) {              }
-	inline void				SetByte(unsigned int, unsigned long) {              }
+	void					WriteString(const SexierString& theStr);
+	inline unsigned long	GetPos() { return mDataLen; }
+	void SetLong(unsigned long position, unsigned long value);
+	void SetShort(unsigned int position, unsigned long value);
+	void SetByte(unsigned int position, unsigned long value);
 	inline void*			GetDataPtr() { return mData; }
 	inline int				GetDataLen() { return mDataLen; }
 };
@@ -142,7 +150,7 @@ public:
 	void					SyncBool(bool& theBool);
 	void					SyncFloat(float& theFloat);
 	void					SyncDouble(double& theDouble);
-	void					SyncString(SexyString& theStr);
+	void					SyncString(SexierString& theStr);
 	inline void				SyncPointer(void**) {              }
 	inline void				RegisterPointer(void*) {              }
 	inline void				SetVersion(int theVersion) { mVersion = theVersion; }

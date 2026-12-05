@@ -2,7 +2,7 @@
 #define __IMAGESCROLLBAR_H__
 
 #include "Scrollbar.h"
-#include "../../SexyAppFramework/Image.h"
+#include "../../SexierAppFramework/Image.h"
 
 class ImageScrollbar : public Scrollbar
 {

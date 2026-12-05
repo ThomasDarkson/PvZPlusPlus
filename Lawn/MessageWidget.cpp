@@ -3,11 +3,11 @@
 #include "../LawnApp.h"
 #include "../Resources.h"
 #include "MessageWidget.h"
-#include "../SexyAppFramework/Font.h"
-#include "../SexyAppFramework/DDInterface.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../Sexy.TodLib/Reanimator.h"
-#include "../Sexy.TodLib/TodStringFile.h"
+#include "../SexierAppFramework/Font.h"
+#include "../SexierAppFramework/DDInterface.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../Sexier.TodLib/Reanimator.h"
+#include "../Sexier.TodLib/TodStringFile.h"
 
             
 MessageWidget::MessageWidget(LawnApp* theApp)
@@ -51,21 +51,21 @@ void MessageWidget::ClearLabel()
 }
 
           
-void MessageWidget::SetLabel(const SexyString& theNewLabel, MessageStyle theMessageStyle)
+void MessageWidget::SetLabel(const SexierString& theNewLabel, MessageStyle theMessageStyle)
 {
-	SexyString aLabel = TodStringTranslate(theNewLabel);
+	SexierString aLabel = TodStringTranslate(theNewLabel);
 	TOD_ASSERT(aLabel.length() < MAX_MESSAGE_LENGTH - 1);
 
 	if (mReanimType != ReanimationType::REANIM_NONE && mDuration > 0)
 	{
 		mMessageStyleNext = theMessageStyle;
-		sexystrcpy(mLabelNext, aLabel.c_str());
+		sexierstrcpy(mLabelNext, aLabel.c_str());
 		ClearLabel();
 	}
 	else
 	{
 		ClearReanim();
-		sexystrcpy(mLabel, aLabel.c_str());
+		sexierstrcpy(mLabel, aLabel.c_str());
 		mMessageStyle = theMessageStyle;
 		mReanimType = ReanimationType::REANIM_NONE;
 
@@ -136,7 +136,7 @@ void MessageWidget::LayoutReanimText()
 	float aMaxWidth = 0;
 	int aCurLine = 0, aCurPos = 0;
 	Font* aFont = GetFont();
-	int aLabelLen = sexystrlen(mLabel);
+	int aLabelLen = sexierstrlen(mLabel);
 	mSlideOffTime = aLabelLen + 100;
 
 	float aLineWidth[MAX_REANIM_LINES];
@@ -149,7 +149,7 @@ void MessageWidget::LayoutReanimText()
 			int aLen = aPos - aCurPos;
 			int aOff = aCurPos;
 			aCurPos = aPos + 1;
-			SexyString aLine(&mLabel[aOff], aLen);
+			SexierString aLine(&mLabel[aOff], aLen);
 			
 			aLineWidth[aCurLine] = aFont->StringWidth(aLine);
 			aMaxWidth = pvz_max(aMaxWidth, aLineWidth[aCurLine]);
@@ -201,7 +201,7 @@ void MessageWidget::Update()
 		}
 	}
 
-	int aLabelLen = sexystrlen(mLabel);
+	int aLabelLen = sexierstrlen(mLabel);
 	                                                                              
 	for (int aPos = 0; aPos < aLabelLen; aPos++)
 	{
@@ -240,7 +240,7 @@ void MessageWidget::Update()
           
 void MessageWidget::DrawReanimatedText(Graphics* g, Font* theFont, const Color& theColor, float thePosY)
 {
-	int aLabelLen = sexystrlen(mLabel);
+	int aLabelLen = sexierstrlen(mLabel);
 	for (int aPos = 0; aPos < aLabelLen; aPos++)
 	{
 		Reanimation* aTextReanim = mApp->ReanimationTryToGet(mTextReanimID[aPos]);
@@ -268,9 +268,9 @@ void MessageWidget::DrawReanimatedText(Graphics* g, Font* theFont, const Color& 
 			aTransform.mTransX += aStretch * aTextReanim->mOverlayMatrix.m02;
 		}
 
-		SexyMatrix3 aMatrix;
+		SexierMatrix3 aMatrix;
 		Reanimation::MatrixFromTransform(aTransform, aMatrix);
-		SexyString aLetter;
+		SexierString aLetter;
 		aLetter.append(1, mLabel[aPos]);
 		TodDrawStringMatrix(g, theFont, aMatrix, aLetter, aFinalColor);
 	}
@@ -298,13 +298,13 @@ Font* MessageWidget::GetFont()
 	case MessageStyle::MESSAGE_STYLE_HUGE_WAVE:
 	case MessageStyle::MESSAGE_STYLE_ZEN_GARDEN_LONG:
 	case MessageStyle::MESSAGE_STYLE_ACHIEVEMENT:                        
-		return Sexy::FONT_HOUSEOFTERROR28;
+		return Sexier::FONT_HOUSEOFTERROR28;
 
 	case MessageStyle::MESSAGE_STYLE_SLOT_MACHINE:
-		return Sexy::FONT_HOUSEOFTERROR16;
+		return Sexier::FONT_HOUSEOFTERROR16;
 	}
 
-	return Sexy::FONT_HOUSEOFTERROR28;
+	return Sexier::FONT_HOUSEOFTERROR28;
 
 	               
 }
@@ -325,9 +325,9 @@ void MessageWidget::Draw(Graphics* g)
 	Color aColor(250, 250, 0, 255);
 	Color aOutlineColor(0, 0, 0, 255);
 	bool aFadeOut = false;
-	if (aFont == Sexy::FONT_CONTINUUMBOLD14)
+	if (aFont == Sexier::FONT_CONTINUUMBOLD14)
 	{
-		aOutlineFont = Sexy::FONT_CONTINUUMBOLD14OUTLINE;
+		aOutlineFont = Sexier::FONT_CONTINUUMBOLD14OUTLINE;
 	}
 
 	switch (mMessageStyle)
@@ -405,9 +405,9 @@ void MessageWidget::Draw(Graphics* g)
 
 	if (mReanimType != ReanimationType::REANIM_NONE)
 	{
-		if (aFont == Sexy::FONT_CONTINUUMBOLD14)
+		if (aFont == Sexier::FONT_CONTINUUMBOLD14)
 		{
-			DrawReanimatedText(g, Sexy::FONT_CONTINUUMBOLD14OUTLINE, Color::Black, aPosY);
+			DrawReanimatedText(g, Sexier::FONT_CONTINUUMBOLD14OUTLINE, Color::Black, aPosY);
 		}
 		DrawReanimatedText(g, aFont, aColor, aPosY);
 	}
@@ -448,11 +448,11 @@ void MessageWidget::Draw(Graphics* g)
 
 		if (mMessageStyle == MessageStyle::MESSAGE_STYLE_HOUSE_NAME)
 		{
-			SexyString aSubStr;
+			SexierString aSubStr;
 			if ((mApp->IsSurvivalMode() || mApp->IsLastStand()) && mApp->mBoard->mChallenge->mSurvivalStage > 0)
 			{
 				int aFlags = mApp->mBoard->GetNumWavesPerSurvivalStage() * mApp->mBoard->mChallenge->mSurvivalStage / mApp->mBoard->GetNumWavesPerFlag();
-				SexyString aFlagStr = mApp->Pluralize(aFlags, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
+				SexierString aFlagStr = mApp->Pluralize(aFlags, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
 				aSubStr = TodReplaceString(_S("[FLAGS_COMPLETED]"), _S("{FLAGS}"), aFlagStr);                                                                                 
 			}
 
@@ -463,7 +463,7 @@ void MessageWidget::Draw(Graphics* g)
 					aSubStr, 
 					BOARD_WIDTH / 2 - mApp->mBoard->mX, 
 					aPosY + 26, 
-					Sexy::FONT_HOUSEOFTERROR16, 
+					Sexier::FONT_HOUSEOFTERROR16, 
 					Color(224, 187, 62, aColor.mAlpha), 
 					DrawStringJustification::DS_ALIGN_CENTER
 				);

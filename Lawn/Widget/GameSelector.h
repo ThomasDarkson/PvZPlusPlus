@@ -2,8 +2,8 @@
 #define __GAMESELECTOR_H__
 
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Widget.h"
-#include "../../SexyAppFramework/ButtonListener.h"
+#include "../../SexierAppFramework/Widget.h"
+#include "../../SexierAppFramework/ButtonListener.h"
 #include "AchievementsScreen.h"
 #include "ZombatarScreen.h"
 #include "MoreScreen.h"
@@ -11,12 +11,12 @@
 
 class LawnApp;
 class ToolTipWidget;
-namespace Sexy
+namespace Sexier
 {
     class DialogButton;
 }
 
-using namespace Sexy;
+using namespace Sexier;
 
 enum SelectorAnimState
 {

@@ -92,10 +92,104 @@ namespace PvzActivation
     }
 }
 ')
+#elseif linux
+@:cppFileCode('
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <cerrno>
+#include <cstdio>
+#include <cstring>
+#include <string>
+
+namespace PvzLinuxActivation
+{
+    static int openDirectory(const char* directory)
+    {
+        const int fd = open(directory, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+        if (fd < 0) return -1;
+        struct stat info{};
+        if (fstat(fd, &info) != 0 || info.st_uid != geteuid() || (info.st_mode & 0022) != 0)
+        {
+            close(fd);
+            return -1;
+        }
+        return fd;
+    }
+
+    static bool matches(const char* directory, const char* expected)
+    {
+        const int dir = openDirectory(directory);
+        if (dir < 0) return false;
+        const int fd = openat(dir, "goty-activation.dat", O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK);
+        close(dir);
+        if (fd < 0) return false;
+        struct stat info{};
+        const size_t length = std::strlen(expected);
+        bool valid = length > 0 && length <= 4096 && fstat(fd, &info) == 0 &&
+            S_ISREG(info.st_mode) && info.st_uid == geteuid() && info.st_nlink == 1 &&
+            (info.st_mode & 0077) == 0 && info.st_size == static_cast<off_t>(length);
+        char bytes[4096];
+        size_t done = 0;
+        while (valid && done < length)
+        {
+            const ssize_t count = read(fd, bytes + done, length - done);
+            if (count < 0 && errno == EINTR) continue;
+            if (count <= 0) { valid = false; break; }
+            done += static_cast<size_t>(count);
+        }
+        char extra;
+        if (valid)
+        {
+            ssize_t count;
+            do { count = read(fd, &extra, 1); } while (count < 0 && errno == EINTR);
+            valid = count == 0 && std::memcmp(bytes, expected, length) == 0;
+        }
+        close(fd);
+        return valid;
+    }
+
+    static bool save(const char* directory, const char* value)
+    {
+        const size_t length = std::strlen(value);
+        if (length == 0 || length > 4096) return false;
+        const int dir = openDirectory(directory);
+        if (dir < 0) return false;
+        int fd = -1;
+        std::string temp;
+        for (unsigned attempt = 0; attempt < 64; ++attempt)
+        {
+            temp = ".goty-activation." + std::to_string(getpid()) + "." + std::to_string(attempt) + ".tmp";
+            fd = openat(dir, temp.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0600);
+            if (fd >= 0 || errno != EEXIST) break;
+        }
+        if (fd < 0) { close(dir); return false; }
+        size_t done = 0;
+        bool valid = fchmod(fd, 0600) == 0;
+        while (valid && done < length)
+        {
+            const ssize_t count = write(fd, value + done, length - done);
+            if (count < 0 && errno == EINTR) continue;
+            if (count <= 0) { valid = false; break; }
+            done += static_cast<size_t>(count);
+        }
+        if (valid) valid = fsync(fd) == 0;
+        if (close(fd) != 0) valid = false;
+        if (valid) valid = renameat(dir, temp.c_str(), dir, "goty-activation.dat") == 0;
+        if (valid) valid = fsync(dir) == 0;
+        if (!valid) unlinkat(dir, temp.c_str(), 0);
+        close(dir);
+        return valid;
+    }
+}
+')
 #end
 class GotyActivation
 {
     static final trusted:Array<String> = GotyActivationConfig.configuredHashes();
+    #if linux
+    static var sessionVerified = false;
+    #end
 
     public static function requireConfiguration():Void
     {
@@ -115,9 +209,58 @@ class GotyActivation
         return "PVZScriptable GOTY activation v1\n" + SysInfo.getArchitecture() + "\n" + hash;
     }
 
+    #if linux
+    static function linuxRecordDirectory():String
+    {
+        var data = Sys.getEnv("XDG_DATA_HOME");
+        if (data == null || !StringTools.startsWith(data, "/"))
+        {
+            var home = Sys.getEnv("HOME");
+            if (home == null || !StringTools.startsWith(home, "/")) throw "Linux home directory is unavailable.";
+            data = Path.join([home, ".local/share"]);
+        }
+        return Path.join([data, "pvzplusplus", "activation"]);
+    }
+
+    static function linuxMachineBinding():String
+    {
+        for (path in ["/etc/machine-id", "/var/lib/dbus/machine-id"])
+        {
+            try
+            {
+                var id = StringTools.trim(File.getContent(path)).toLowerCase();
+                if (~/^[0-9a-f]{32}$/.match(id) && id != "00000000000000000000000000000000")
+                    return Sha256.encode("PVZScriptable GOTY Linux machine binding v1\n" + id);
+            }
+            catch (_:Dynamic) {}
+        }
+        throw "Linux machine identity is unavailable.";
+    }
+
+    static function linuxPayload(hash:String, binding:String):String
+    {
+        return "PVZScriptable GOTY Linux activation v1\n" + SysInfo.getArchitecture() + "\n" + hash + "\n" + binding;
+    }
+    #end
+
     public static function isActive():Bool
     {
-        #if windows
+        #if linux
+        if (sessionVerified) return true;
+        try
+        {
+            var directory:String = linuxRecordDirectory();
+            var binding:String = linuxMachineBinding();
+            var path = cpp.ConstCharStar.fromString(directory);
+            for (hash in trusted)
+            {
+                var value:String = linuxPayload(hash, binding);
+                var expected = cpp.ConstCharStar.fromString(value);
+                if (untyped __cpp__("PvzLinuxActivation::matches({0}, {1})", path, expected)) return true;
+            }
+        }
+        catch (_:Dynamic) {}
+        #elseif windows
         var path = cpp.ConstCharStar.fromString(recordPath());
         for (hash in trusted)
         {
@@ -141,7 +284,20 @@ class GotyActivation
     public static function activate(hash:String):Void
     {
         if (!trusted.contains(hash)) throw "GOTY archive verification failed.";
-        #if windows
+        #if linux
+        sessionVerified = true;
+        try
+        {
+            var directory:String = linuxRecordDirectory();
+            var value:String = linuxPayload(hash, linuxMachineBinding());
+            FileSystem.createDirectory(directory);
+            var path = cpp.ConstCharStar.fromString(directory);
+            var record = cpp.ConstCharStar.fromString(value);
+            untyped __cpp__("PvzLinuxActivation::save({0}, {1})", path, record);
+        }
+        catch (_:Dynamic) {}
+        return;
+        #elseif windows
         var record = recordPath();
         FileSystem.createDirectory(Path.directory(record));
         var path = cpp.ConstCharStar.fromString(record);

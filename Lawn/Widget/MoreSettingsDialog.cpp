@@ -1,11 +1,11 @@
 #include "MoreSettingsDialog.h"
 #include "../../LawnApp.h"
 #include "../../ConstEnums.h"
-#include "../../SexyAppFramework/Checkbox.h"
-#include "../../SexyAppFramework/Font.h"
+#include "../../SexierAppFramework/Checkbox.h"
+#include "../../SexierAppFramework/Font.h"
 #include "../../Resources.h"
 #include "GameButton.h"
-#include "../../SexyAppFramework/DDInterface.h"
+#include "../../SexierAppFramework/DDInterface.h"
 #include "../System/Music.h"
 
 MoreSettingsDialog::MoreSettingsDialog(LawnApp* theApp) :
@@ -41,7 +41,7 @@ MoreSettingsDialog::~MoreSettingsDialog()
 	delete mShowToolTip;
 }
 
-void MoreSettingsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager) 
+void MoreSettingsDialog::AddedToManager(Sexier::WidgetManager* theWidgetManager) 
 {
 	LawnDialog::AddedToManager(theWidgetManager);
 	AddWidget(mPage1);
@@ -54,7 +54,7 @@ void MoreSettingsDialog::AddedToManager(Sexy::WidgetManager* theWidgetManager)
 	AddWidget(mShowToolTip);
 }
 
-void MoreSettingsDialog::RemovedFromManager(Sexy::WidgetManager* theWidgetManager)
+void MoreSettingsDialog::RemovedFromManager(Sexier::WidgetManager* theWidgetManager)
 {
 	LawnDialog::RemovedFromManager(theWidgetManager);
 	RemoveWidget(mPage1);

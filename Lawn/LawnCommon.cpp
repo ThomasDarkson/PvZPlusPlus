@@ -5,11 +5,11 @@
 #include "LawnCommon.h"
 #include "../Resources.h"
 #include "../GameConstants.h"
-#include "../Sexy.TodLib/TodCommon.h"
-#include "../SexyAppFramework/Font.h"
-#include "../../SexyAppFramework/Dialog.h"
-#include "../SexyAppFramework/SexyMatrix.h"
-#include "../../SexyAppFramework/Checkbox.h"
+#include "../Sexier.TodLib/TodCommon.h"
+#include "../SexierAppFramework/Font.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../SexierAppFramework/SexierMatrix.h"
+#include "../../SexierAppFramework/Checkbox.h"
 
 int gLawnEditWidgetColors[][4] = {
     { 0,   0,   0,   0 },
@@ -91,7 +91,7 @@ void LawnEditWidget::KeyChar(char theChar)
 LawnEditWidget* CreateEditWidget(int theId, EditListener* theListener, Dialog* theDialog)
 {
     LawnEditWidget* aEditWidget = new LawnEditWidget(theId, theListener, theDialog);
-    aEditWidget->SetFont(Sexy::FONT_BRIANNETOD16);
+    aEditWidget->SetFont(Sexier::FONT_BRIANNETOD16);
     aEditWidget->SetColors(gLawnEditWidgetColors, EditWidget::NUM_COLORS);
     aEditWidget->mBlinkDelay = 14;
 
@@ -107,7 +107,7 @@ void DrawEditBox(Graphics* g, EditWidget* theWidget)
           
 Checkbox* MakeNewCheckbox(int theId, CheckboxListener* theListener, bool theDefault)
 {
-    Checkbox* aCheckbox = new Checkbox(Sexy::IMAGE_OPTIONS_CHECKBOX0, Sexy::IMAGE_OPTIONS_CHECKBOX1, theId, theListener);
+    Checkbox* aCheckbox = new Checkbox(Sexier::IMAGE_OPTIONS_CHECKBOX0, Sexier::IMAGE_OPTIONS_CHECKBOX1, theId, theListener);
     aCheckbox->mChecked = theDefault;
     aCheckbox->mHasAlpha = true;
     aCheckbox->mHasTransparencies = true;
@@ -116,27 +116,32 @@ Checkbox* MakeNewCheckbox(int theId, CheckboxListener* theListener, bool theDefa
 }
 
           
-SexyString GetSavedGameName(GameMode theGameMode, int theProfileId)
+SexierString GetSavedGameName(GameMode theGameMode, int theProfileId)
 {
-    return GetAppDataFolder() + StrFormat(_S("userdata\\game%d_%d.dat"), theProfileId, (int)theGameMode);
+    return GetAppDataFolder() + StrFormat(_S("userdata/game%d_%d.dat"), theProfileId, (int)theGameMode);
 }
 
-SexyString GetSavedGameName(GameMode theGameMode, int theProfileId, int theLevel)
+SexierString GetSavedGameName(GameMode theGameMode, int theProfileId, int theLevel)
 {
-    SexyString aName = GetAppDataFolder();
+    SexierString aName = GetAppDataFolder();
     if (theGameMode == GameMode::GAMEMODE_ADVENTURE && theLevel != 0 && gLawnApp->mPlayerInfo->mLevel != theLevel)
-        aName += StrFormat(_S("userdata\\game%d_%d_replay_%d.dat"), theProfileId, (int)theGameMode, theLevel);
+        aName += StrFormat(_S("userdata/game%d_%d_replay_%d.dat"), theProfileId, (int)theGameMode, theLevel);
     else
-        aName += StrFormat(_S("userdata\\game%d_%d.dat"), theProfileId, (int)theGameMode);
+        aName += StrFormat(_S("userdata/game%d_%d.dat"), theProfileId, (int)theGameMode);
     return aName;
 }
 
           
 int GetCurrentDaysSince2000()
 {
-    __time64_t aNow = _time64(nullptr);
+    std::int64_t aNow = static_cast<std::int64_t>(std::time(nullptr));
     tm aNowTM;
+    #ifdef _WIN32
     _localtime64_s(&aNowTM, &aNow);
+#else
+    const std::time_t localTime = static_cast<std::time_t>(aNow);
+    if (!localtime_r(&localTime, &aNowTM)) return 0;
+#endif
 
     int dy = aNowTM.tm_year - 100;
     return dy * 365 + (dy - 1) / 400 - (dy - 1) / 100 + (dy - 1) / 4 + aNowTM.tm_yday + 1;

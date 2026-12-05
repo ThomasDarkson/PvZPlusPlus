@@ -6,12 +6,12 @@
 #include "../../Resources.h"
 #include "../ToolTipWidget.h"
 #include "../System/PlayerInfo.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../Sexy.TodLib/TodFoley.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/Debug.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../Sexier.TodLib/TodFoley.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/Debug.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 #include "ImageScrollbar.h"
 
 ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
@@ -127,7 +127,7 @@ static bool ChallengeContentEnabled(GameMode mode)
     return true;
 }
 
-static const SexyChar* MinigamePageTitle(int page)
+static const SexierChar* MinigamePageTitle(int page)
 {
 	switch (page)
 	{
@@ -159,8 +159,8 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mUnlockStateCounter = 0;
 	TodLoadResources("DelayLoad_ChallengeScreen");
 
-	mBackButton = MakeNewButton(ChallengeScreen::ChallengeScreen_Back, this, _S("[BACK_TO_MENU]"), nullptr, Sexy::IMAGE_SEEDCHOOSER_BUTTON2, 
-		Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW, Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW);
+	mBackButton = MakeNewButton(ChallengeScreen::ChallengeScreen_Back, this, _S("[BACK_TO_MENU]"), nullptr, Sexier::IMAGE_SEEDCHOOSER_BUTTON2, 
+		Sexier::IMAGE_SEEDCHOOSER_BUTTON2_GLOW, Sexier::IMAGE_SEEDCHOOSER_BUTTON2_GLOW);
 	mBackButton->mTextDownOffsetX = 1;
 	mBackButton->mTextDownOffsetY = 1;
 	mBackButton->mColors[ButtonWidget::COLOR_LABEL] = Color(42, 42, 90);
@@ -187,10 +187,10 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 			aPageButton->mLabel = title;
 		else
 			aPageButton->mLabel = TodReplaceNumberString(_S("[PAGE_X]"), _S("{PAGE}"), aPageIdx);
-		aPageButton->mButtonImage = Sexy::IMAGE_BLANK;
-		aPageButton->mOverImage = Sexy::IMAGE_BLANK;
-		aPageButton->mDownImage = Sexy::IMAGE_BLANK;
-		aPageButton->SetFont(Sexy::FONT_BRIANNETOD12);
+		aPageButton->mButtonImage = Sexier::IMAGE_BLANK;
+		aPageButton->mOverImage = Sexier::IMAGE_BLANK;
+		aPageButton->mDownImage = Sexier::IMAGE_BLANK;
+		aPageButton->SetFont(Sexier::FONT_BRIANNETOD12);
 		aPageButton->mColors[ButtonWidget::COLOR_LABEL] = Color(255, 240, 0);
 		aPageButton->mColors[ButtonWidget::COLOR_LABEL_HILITE] = Color(220, 220, 0);
 
@@ -295,8 +295,8 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 	mScrollbar->Resize(770, 100, IMAGE_SCROLLOVERLAY->GetWidth()/2, IMAGE_SCROLLOVERLAY->GetHeight());
 	mScrollbar->mThumbColor = Color(0x969696);
 	mScrollbar->SetScrollRange(1000);
-	mScrollbar->mBackGroundImage = Sexy::IMAGE_SCROLLBG;
-	mScrollbar->mOverlayImage = Sexy::IMAGE_SCROLLOVERLAY;
+	mScrollbar->mBackGroundImage = Sexier::IMAGE_SCROLLBG;
+	mScrollbar->mOverlayImage = Sexier::IMAGE_SCROLLOVERLAY;
 	mScrollbar->mThumbPadX = 8.0f;
 	mScrollbar->mThumbPadY = 8.0f;
 	UpdateButtons();
@@ -621,11 +621,11 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 			}
 			if (mPageIndex == CHALLENGE_PAGE_SURVIVAL || mPageIndex == CHALLENGE_PAGE_LIMBO_SURVIVAL || mPageIndex == CHALLENGE_PAGE_CUSTOM_SURVIVAL)
 			{
-				g->DrawImageCel(Sexy::IMAGE_SURVIVAL_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
+				g->DrawImageCel(Sexier::IMAGE_SURVIVAL_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
 			}
 			else
 			{
-				g->DrawImageCel(Sexy::IMAGE_CHALLENGE_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
+				g->DrawImageCel(Sexier::IMAGE_CHALLENGE_THUMBNAILS, aPosX + 13, aPosY + 4, aDef.mChallengeIconIndex);
 			}
 
 			                                                                                               
@@ -635,14 +635,14 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 			g->SetColorizeImages(false);
 			g->PushState();
 			g->SetLinearBlend(false);
-			g->DrawImage(!aHighLight ? Sexy::IMAGE_CHALLENGE_WINDOW : Sexy::IMAGE_CHALLENGE_WINDOW_HIGHLIGHT, aPosX - 6, aPosY - 2);
+			g->DrawImage(!aHighLight ? Sexier::IMAGE_CHALLENGE_WINDOW : Sexier::IMAGE_CHALLENGE_WINDOW_HIGHLIGHT, aPosX - 6, aPosY - 2);
 			g->PopState();
 			                                                                                               
 			                               
 			                                                                                               
 			Color aTextColor = aHighLight ? Color(250, 40, 40) : Color(42, 42, 90);
 
-			SexyString aName = TodStringTranslate(aDef.mChallengeName);
+			SexierString aName = TodStringTranslate(aDef.mChallengeName);
 
 			if (aChallengeButton->mDisabled || (theChallengeIndex == mUnlockChallengeIndex && mUnlockState == UNLOCK_SHAKING && mApp->mPlayerInfo && !mApp->mPlayerInfo->mHasUsedCheatKeys))
 			{
@@ -654,13 +654,13 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 
 			int aNameLen = aName.size();
 
-			if (TodDrawStringWrappedHelper(g, aName, Rect(aPosX + 6, aPosY + 76, 94, 28), Sexy::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER, false) < 28)
+			if (TodDrawStringWrappedHelper(g, aName, Rect(aPosX + 6, aPosY + 76, 94, 28), Sexier::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER, false) < 28)
 			{
-				TodDrawString(g, aName, aPosX + 52, aPosY + 96, Sexy::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER);
+				TodDrawString(g, aName, aPosX + 52, aPosY + 96, Sexier::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER);
 			}
 			else
 			{
-				TodDrawStringWrapped(g, aName, Rect(aPosX + 6, aPosY + 76, 94, 28), Sexy::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+				TodDrawStringWrapped(g, aName, Rect(aPosX + 6, aPosY + 76, 94, 28), Sexier::FONT_BRIANNETOD12, aTextColor, DS_ALIGN_CENTER_VERTICAL_MIDDLE);
 			}
 
 			  
@@ -746,10 +746,10 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 			int aRecord = mApp->mPlayerInfo->mChallengeRecords[theChallengeIndex];
 			if (theChallengeIndex == mUnlockChallengeIndex && mApp->mPlayerInfo && !mApp->mPlayerInfo->mHasUsedCheatKeys)
 			{
-				Image* aLockImage = Sexy::IMAGE_LOCK;
+				Image* aLockImage = Sexier::IMAGE_LOCK;
 				if (mUnlockState == UNLOCK_FADING)
 				{
-					aLockImage = Sexy::IMAGE_LOCK_OPEN;
+					aLockImage = Sexier::IMAGE_LOCK_OPEN;
 					g->SetColor(Color(255, 255, 255, TodAnimateCurve(25, 0, mUnlockStateCounter, 255, 0, CURVE_LINEAR)));
 					g->SetColorizeImages(true);
 				}
@@ -760,30 +760,30 @@ void ChallengeScreen::DrawButton(Graphics* g, int theChallengeIndex)
 			{
 				if (mApp->HasBeatenChallenge(aDef.mChallengeMode))
 				{
-					g->DrawImage(Sexy::IMAGE_MINIGAME_TROPHY, aPosX - 6, aPosY - 2);
+					g->DrawImage(Sexier::IMAGE_MINIGAME_TROPHY, aPosX - 6, aPosY - 2);
 				}
 				else if (mApp->IsEndlessScaryPotter(aDef.mChallengeMode) || mApp->IsEndlessIZombie(aDef.mChallengeMode))
 				{
-					SexyString aAchievement = mApp->Pluralize(aRecord, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
-					TodDrawString(g, aAchievement, aPosX + 48, aPosY + 48, Sexy::FONT_CONTINUUMBOLD14OUTLINE, Color::White, DS_ALIGN_CENTER);
-					TodDrawString(g, aAchievement, aPosX + 48, aPosY + 48, Sexy::FONT_CONTINUUMBOLD14, Color(255, 0, 0), DS_ALIGN_CENTER);
+					SexierString aAchievement = mApp->Pluralize(aRecord, _S("[ONE_FLAG]"), _S("[COUNT_FLAGS]"));
+					TodDrawString(g, aAchievement, aPosX + 48, aPosY + 48, Sexier::FONT_CONTINUUMBOLD14OUTLINE, Color::White, DS_ALIGN_CENTER);
+					TodDrawString(g, aAchievement, aPosX + 48, aPosY + 48, Sexier::FONT_CONTINUUMBOLD14, Color(255, 0, 0), DS_ALIGN_CENTER);
 				}
 				else if (mApp->IsSurvivalEndless(aDef.mChallengeMode) || mApp->IsLastStandEndless(aDef.mChallengeMode))
 				{
-					SexyString aAchievement = TodReplaceNumberString(_S("[LONGEST_STREAK]"), _S("{STREAK}"), aRecord);
+					SexierString aAchievement = TodReplaceNumberString(_S("[LONGEST_STREAK]"), _S("{STREAK}"), aRecord);
 					Rect aRect(aPosX, aPosY + 15, 96, 200);
-					TodDrawStringWrapped(g, aAchievement, aRect, Sexy::FONT_CONTINUUMBOLD14OUTLINE, Color::White, DS_ALIGN_CENTER);
-					TodDrawStringWrapped(g, aAchievement, aRect, Sexy::FONT_CONTINUUMBOLD14, Color(255, 0, 0), DS_ALIGN_CENTER);
+					TodDrawStringWrapped(g, aAchievement, aRect, Sexier::FONT_CONTINUUMBOLD14OUTLINE, Color::White, DS_ALIGN_CENTER);
+					TodDrawStringWrapped(g, aAchievement, aRect, Sexier::FONT_CONTINUUMBOLD14, Color(255, 0, 0), DS_ALIGN_CENTER);
 				}
 			}
 			else if (aChallengeButton->mDisabled)
 			{
-				TodDrawImageScaledF(g, Sexy::IMAGE_LOCK, aPosX + 24, aPosY + 9, 0.7f, 0.7f);
+				TodDrawImageScaledF(g, Sexier::IMAGE_LOCK, aPosX + 24, aPosY + 9, 0.7f, 0.7f);
 			}
 		}
 		else
 		{
-			g->DrawImage(Sexy::IMAGE_CHALLENGE_BLANK, aPosX, aPosY);
+			g->DrawImage(Sexier::IMAGE_CHALLENGE_BLANK, aPosX, aPosY);
 		}
 	}
 
@@ -797,12 +797,12 @@ void ChallengeScreen::Draw(Graphics* g)
 #ifdef OPENFL_HOST
     Graphics backdrop(*g);
     backdrop.ClearClipRect();
-    backdrop.DrawImage(Sexy::IMAGE_CHALLENGE_BACKGROUND,
+    backdrop.DrawImage(Sexier::IMAGE_CHALLENGE_BACKGROUND,
         Rect(-mApp->mDDInterface->mWideScreenOffsetX, -mApp->mDDInterface->mWideScreenOffsetY,
             mApp->mDDInterface->mWidth, mApp->mDDInterface->mHeight),
-        Rect(0, 0, Sexy::IMAGE_CHALLENGE_BACKGROUND->GetWidth(), Sexy::IMAGE_CHALLENGE_BACKGROUND->GetHeight()));
+        Rect(0, 0, Sexier::IMAGE_CHALLENGE_BACKGROUND->GetWidth(), Sexier::IMAGE_CHALLENGE_BACKGROUND->GetHeight()));
 #else
-	g->DrawImage(Sexy::IMAGE_CHALLENGE_BACKGROUND, 0, 0);
+	g->DrawImage(Sexier::IMAGE_CHALLENGE_BACKGROUND, 0, 0);
 #endif
 
     int titleY = 58, countY = 73, trophyY = 26;
@@ -812,7 +812,7 @@ void ChallengeScreen::Draw(Graphics* g)
     countY = headerY(countY);
     trophyY = headerY(trophyY);
 #endif
-	SexyString aTitleString = _S("");
+	SexierString aTitleString = _S("");
 	
 	switch (mPageIndex) {
 		case ChallengePage::CHALLENGE_PAGE_SURVIVAL:
@@ -838,7 +838,7 @@ void ChallengeScreen::Draw(Graphics* g)
 			if (const auto* title = MinigamePageTitle(mPageIndex)) aTitleString = title;
 			break;
 	}
-	TodDrawString(g, aTitleString, 400, titleY, Sexy::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
+	TodDrawString(g, aTitleString, 400, titleY, Sexier::FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
 
 	int aTrophiesGot = mApp->GetNumTrophies(mPageIndex);
 	int aTrophiesTotal = mPageIndex == CHALLENGE_PAGE_SURVIVAL ? 10 : mPageIndex == CHALLENGE_PAGE_CHALLENGE ? 20 : mPageIndex == CHALLENGE_PAGE_PUZZLE ? 18 : mPageIndex == CHALLENGE_PAGE_LAST_STAND ? 5 : 0;
@@ -848,9 +848,9 @@ void ChallengeScreen::Draw(Graphics* g)
 				++aTrophiesTotal;
 	if (aTrophiesTotal > 0)
 	{
-		SexyString aTrophyString = StrFormat(_S("%d/%d"), aTrophiesGot, aTrophiesTotal);
-		TodDrawString(g, aTrophyString, 739, countY, Sexy::FONT_DWARVENTODCRAFT15, Color(255, 240, 0), DS_ALIGN_CENTER);
-		TodDrawImageScaledF(g, Sexy::IMAGE_TROPHY, 718, trophyY, 0.5f, 0.5f);
+		SexierString aTrophyString = StrFormat(_S("%d/%d"), aTrophiesGot, aTrophiesTotal);
+		TodDrawString(g, aTrophyString, 739, countY, Sexier::FONT_DWARVENTODCRAFT15, Color(255, 240, 0), DS_ALIGN_CENTER);
+		TodDrawImageScaledF(g, Sexier::IMAGE_TROPHY, 718, trophyY, 0.5f, 0.5f);
 	}
 
 	for (int aChallengeMode = 0; aChallengeMode < NUM_CHALLENGE_MODES; aChallengeMode++)
@@ -939,7 +939,7 @@ void ChallengeScreen::RemovedFromManager(WidgetManager* theWidgetManager)
           
 void ChallengeScreen::ButtonPress(int theId)
 {
-	mApp->PlaySample(Sexy::SOUND_BUTTONCLICK);
+	mApp->PlaySample(Sexier::SOUND_BUTTONCLICK);
 }
 
           
@@ -993,7 +993,7 @@ void ChallengeScreen::UpdateToolTip()
 			mToolTip->mY = aChallengeButton->mY;
 			if (MoreTrophiesNeeded(aChallengeMode) > 0)
 			{
-				SexyString aLabel;
+				SexierString aLabel;
 				if (mPageIndex == CHALLENGE_PAGE_PUZZLE)
 				{
 					if (IsScaryPotterLevel(aDef.mChallengeMode))

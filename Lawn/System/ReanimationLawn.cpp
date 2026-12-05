@@ -2,14 +2,14 @@
 #include "../Zombie.h"
 #include "../../LawnApp.h"
 #include "ReanimationLawn.h"
-#include "../../Sexy.TodLib/TodDebug.h"
-#include "../../SexyAppFramework/Color.h"
-#include "../../Sexy.TodLib/Reanimator.h"
-#include "../../SexyAppFramework/MemoryImage.h"
+#include "../../Sexier.TodLib/TodDebug.h"
+#include "../../SexierAppFramework/Color.h"
+#include "../../Sexier.TodLib/Reanimator.h"
+#include "../../SexierAppFramework/MemoryImage.h"
 #include "../../Resources.h"
-#include "../../Sexy.TodLib/FilterEffect.h"
-#include "../../Sexy.TodLib/Attachment.h"
-#include "../../Sexy.TodLib/EffectSystem.h"
+#include "../../Sexier.TodLib/FilterEffect.h"
+#include "../../Sexier.TodLib/Attachment.h"
+#include "../../Sexier.TodLib/EffectSystem.h"
 
           
 void ReanimatorCache::UpdateReanimationForVariation(Reanimation* theReanim, DrawVariation theDrawVariation, DrawFilterVariation theFilterVariation)
@@ -237,25 +237,28 @@ MemoryImage* ReanimatorCache::ConvertSDL3ImageToMemoryImage(SDL3Image* theImage)
 	int aBitsCount = theImage->mWidth * theImage->mHeight;
 	aImage->mWidth = theImage->mWidth;
 	aImage->mHeight = theImage->mHeight;
-	aImage->mBits = new unsigned long[aBitsCount + 1];
+	aImage->mBits = new Pixel32[aBitsCount + 1];
 	aImage->mHasTrans = true;
 	aImage->mHasAlpha = true;
-	memset(aImage->mBits, 0, aBitsCount * sizeof(unsigned long));
-	aImage->mBits[aBitsCount] = Sexy::MEMORYCHECK_ID;
+	memset(aImage->mBits, 0, aBitsCount * sizeof(Pixel32));
+	aImage->mBits[aBitsCount] = Sexier::MEMORYCHECK_ID;
 
 	SDL_Texture* oldRenderTarget = SDL_GetRenderTarget(LawnApp::mSDLRenderer);
 	SDL_SetRenderTarget(LawnApp::mSDLRenderer, (SDL_Texture*)theImage->mD3DData);
 
-	SDL_Surface* surface = SDL_RenderReadPixels(LawnApp::mSDLRenderer, NULL);
-	uint8_t* srcBytes = static_cast<uint8_t*>(surface->pixels);
-
-	for (int y = 0; y < theImage->mHeight; ++y)
-	{
-		memcpy(aImage->mBits + y * theImage->mWidth, srcBytes + y * surface->pitch, theImage->mWidth * 4);
-	}
-
+	SDL_Surface* raw = SDL_RenderReadPixels(LawnApp::mSDLRenderer, NULL);
+	SDL_Surface* surface = raw ? SDL_ConvertSurface(raw, SDL_PIXELFORMAT_ARGB8888) : nullptr;
+	if (raw) SDL_DestroySurface(raw);
 	SDL_SetRenderTarget(LawnApp::mSDLRenderer, oldRenderTarget);
-	SDL_DestroySurface(surface);
+	if (surface)
+	{
+	    const auto* srcBytes = static_cast<const uint8_t*>(surface->pixels);
+	    const int width = std::min(theImage->mWidth, surface->w);
+	    const int height = std::min(theImage->mHeight, surface->h);
+	    for (int y = 0; y < height; ++y)
+	        memcpy(aImage->mBits + y * theImage->mWidth, srcBytes + y * surface->pitch, width * sizeof(Pixel32));
+	    SDL_DestroySurface(surface);
+	}
 
 	delete theImage;                               
 	return aImage;
@@ -515,7 +518,7 @@ MemoryImage* ReanimatorCache::MakeCachedZombieFrame(ZombieType theZombieType, bo
 		if (theZombieType == ZombieType::ZOMBIE_SQUASH_HEAD) TodScaleRotateTransformMatrix(aAttachEffect->mOffset, 55.0f, -15.0f, 0.2f, -0.75f, 0.75f);
 		else TodScaleRotateTransformMatrix(aAttachEffect->mOffset, 65.0f, -5.0f, 0.2f, -1.0f, 1.0f);
 
-		SexyTransform2D aOverlayMatrix;
+		SexierTransform2D aOverlayMatrix;
 		aReanim.GetAttachmentOverlayMatrix(aReanim.FindTrackIndex("anim_head1"), aOverlayMatrix);
 		AttachmentUpdateAndSetMatrix(aTrackInstance->mAttachmentID, aOverlayMatrix);
 
@@ -555,7 +558,7 @@ MemoryImage* ReanimatorCache::MakeCachedZombieFrame(ZombieType theZombieType, bo
 		else if (theZombieType == ZombieType::ZOMBIE_TALLNUT_HEAD) TodScaleRotateTransformMatrix(aAttachEffect->mOffset, 37.0f, 0.0f, 0.2f, -0.8f, 0.8f);
 		else if (theZombieType == ZombieType::ZOMBIE_JALAPENO_HEAD) TodScaleRotateTransformMatrix(aAttachEffect->mOffset, 55.0f, -5.0f, 0.2f, -1.0f, 1.0f);
 
-		SexyTransform2D aOverlayMatrix;
+		SexierTransform2D aOverlayMatrix;
 		aReanim.GetAttachmentOverlayMatrix(aReanim.FindTrackIndex("Zombie_zombotany_body"), aOverlayMatrix);
 		AttachmentUpdateAndSetMatrix(aTrackInstance->mAttachmentID, aOverlayMatrix);
 
@@ -777,7 +780,7 @@ MemoryImage* ReanimatorCache::MakeCachedZombieFrame(ZombieType theZombieType, bo
           
 void ReanimatorCache::ReanimatorCacheInitialize()
 {
-	mApp = (LawnApp*)gSexyAppBase;
+	mApp = (LawnApp*)gSexierAppBase;
 	for (int i = 0; i < SeedType::NUM_SEED_TYPES; i++)
 		mPlantImages[i] = nullptr;
 	for (int i = 0; i < LawnMowerType::NUM_MOWER_TYPES; i++)

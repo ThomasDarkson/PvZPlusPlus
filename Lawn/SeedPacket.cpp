@@ -6,9 +6,9 @@
 #include "CursorObject.h"
 #include "../Resources.h"
 #include "MessageWidget.h"
-#include "../SexyAppFramework/Font.h"
-#include "../Sexy.TodLib/FilterEffect.h"
-#include "../SexyAppFramework/SexyMatrix.h"
+#include "../SexierAppFramework/Font.h"
+#include "../Sexier.TodLib/FilterEffect.h"
+#include "../SexierAppFramework/SexierMatrix.h"
 
 SeedPacket::SeedPacket()
 {
@@ -261,7 +261,7 @@ void SeedPacketDrawSeed(Graphics* g, float x, float y, SeedType theSeedType, See
 		g->mScaleY = theScale * g->mScaleY;
 		if (theSeedType == SeedType::SEED_ZOMBIE_BUNGEE)
 		{
-			g->mClipRect.mY = y + theOffsetY + 10 + gSexyAppBase->mDDInterface->mWideScreenOffsetY;
+			g->mClipRect.mY = y + theOffsetY + 10 + gSexierAppBase->mDDInterface->mWideScreenOffsetY;
 			y -= 180;
 		}
 		if (theSeedType == SeedType::SEED_ZOMBIE_POLEVAULTER)
@@ -308,12 +308,12 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 
 	                                       
 	{
-		if (aPacketBackground == 0)	TodDrawImageScaledF(g, Sexy::IMAGE_SEEDPACKETIMITATER_LARGER, x, y, g->mScaleX * 0.5f, g->mScaleY * 0.5f);
-		else if (aPacketBackground == 1) TodDrawImageScaledF(g, Sexy::IMAGE_SEEDPACKETUPGRADE_LARGER, x, y, g->mScaleX * 0.5f, g->mScaleY * 0.5f);
-		else if (aPacketBackground == 2) TodDrawImageScaledF(g, Sexy::IMAGE_SEEDPACKET_LARGER, x, y, g->mScaleX * 0.5f, g->mScaleY * 0.5f);
+		if (aPacketBackground == 0)	TodDrawImageScaledF(g, Sexier::IMAGE_SEEDPACKETIMITATER_LARGER, x, y, g->mScaleX * 0.5f, g->mScaleY * 0.5f);
+		else if (aPacketBackground == 1) TodDrawImageScaledF(g, Sexier::IMAGE_SEEDPACKETUPGRADE_LARGER, x, y, g->mScaleX * 0.5f, g->mScaleY * 0.5f);
+		else if (aPacketBackground == 2) TodDrawImageScaledF(g, Sexier::IMAGE_SEEDPACKET_LARGER, x, y, g->mScaleX * 0.5f, g->mScaleY * 0.5f);
 		else
 		{
-			TodDrawImageCelScaledF(g, Sexy::IMAGE_SEEDS, x, y, aPacketBackground, 0, g->mScaleX, g->mScaleY);
+			TodDrawImageCelScaledF(g, Sexier::IMAGE_SEEDS, x, y, aPacketBackground, 0, g->mScaleX, g->mScaleY);
 		}
 	}
 	                                              
@@ -536,8 +536,8 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 		aDrawSeedInMiddle = false;
 		break;
 	}
-	if (!((LawnApp*)gSexyAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) &&
-		((LawnApp*)gSexyAppBase)->mGameMode == GameMode::GAMEMODE_CHALLENGE_BIG_TIME)
+	if (!((LawnApp*)gSexierAppBase)->GetDialog(Dialogs::DIALOG_ALMANAC) &&
+		((LawnApp*)gSexierAppBase)->mGameMode == GameMode::GAMEMODE_CHALLENGE_BIG_TIME)
 	{
 		if (aSeedType == SeedType::SEED_WALLNUT || aSeedType == SeedType::SEED_SUNFLOWER || aSeedType == SeedType::SEED_MARIGOLD)
 		{
@@ -564,7 +564,7 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 		g->SetColor(Color(64, 64, 64, 255));
 		g->SetColorizeImages(true);
 		g->ClipRect(x, y, SEED_PACKET_WIDTH * g->mScaleX, aDarknessHeight * g->mScaleY);
-		TodDrawImageCelScaledF(g, Sexy::IMAGE_SEEDS, x, y, aPacketBackground, 0, g->mScaleX, g->mScaleY);
+		TodDrawImageCelScaledF(g, Sexier::IMAGE_SEEDS, x, y, aPacketBackground, 0, g->mScaleX, g->mScaleY);
 		if (aDrawSeedInMiddle)
 		{
 			SeedPacketDrawSeed(g, x, y, theSeedType, theImitaterType, aOffsetX, aOffsetY, aScale);
@@ -576,7 +576,7 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 
 	if (theDrawCost)
 	{
-		SexyString aCostStr;
+		SexierString aCostStr;
 		if (gLawnApp->mBoard && gLawnApp->mBoard->PlantUsesAcceleratedPricing(aSeedType) && !gLawnApp->GetDialog(Dialogs::DIALOG_ALMANAC)
 			)
 		{
@@ -598,7 +598,7 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 		g->SetLinearBlend(false);
 		g->SetPixelArtBlend(true);
 
-		Font* aTextFont = Sexy::FONT_PICO129;
+		Font* aTextFont = Sexier::FONT_PICO129;
 		int aTextOffsetX = 32 - aTextFont->StringWidth(aCostStr);
 		int aTextOffsetY = aTextFont->GetAscent() + 54;
 		if (g->mScaleX == 1.0f && g->mScaleY == 1.0f)
@@ -607,8 +607,8 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 		}
 		else
 		{
-			SexyMatrix3 aMatrix;
-			TodScaleTransformMatrix(aMatrix, aTextOffsetX * g->mScaleX + x + gSexyAppBase->mDDInterface->mWideScreenOffsetX, aTextOffsetY * g->mScaleY + y + gSexyAppBase->mDDInterface->mWideScreenOffsetY, g->mScaleX, g->mScaleY);
+			SexierMatrix3 aMatrix;
+			TodScaleTransformMatrix(aMatrix, aTextOffsetX * g->mScaleX + x + gSexierAppBase->mDDInterface->mWideScreenOffsetX, aTextOffsetY * g->mScaleY + y + gSexierAppBase->mDDInterface->mWideScreenOffsetY, g->mScaleX, g->mScaleY);
 			                         
 			    
 			                                 
@@ -719,7 +719,7 @@ void SeedPacket::Draw(Graphics* g)
 				g->SetColorizeImages(true);
 			}
 
-			SexyString aCostStr;
+			SexierString aCostStr;
 			if (gLawnApp->mBoard && gLawnApp->mBoard->PlantUsesAcceleratedPricing(aSeedType) && !gLawnApp->GetDialog(Dialogs::DIALOG_ALMANAC))
 			{
 				aCostStr = StrFormat(_S("%d"), gLawnApp->mBoard->GetCurrentPlantCost(mPacketType, mImitaterType));
@@ -729,7 +729,7 @@ void SeedPacket::Draw(Graphics* g)
 				aCostStr = StrFormat(_S("%d"), Plant::GetCost(mPacketType, mImitaterType));
 			}
 
-			Font* aTextFont = Sexy::FONT_PICO129;
+			Font* aTextFont = Sexier::FONT_PICO129;
 			int aTextOffsetX = 32 - aTextFont->StringWidth(aCostStr);
 			int aTextOffsetY = aTextFont->GetAscent() + 54;
 			if (g->mScaleX == 1.0f && g->mScaleY == 1.0f)
@@ -738,7 +738,7 @@ void SeedPacket::Draw(Graphics* g)
 			}
 			else
 			{
-				SexyMatrix3 aMatrix;
+				SexierMatrix3 aMatrix;
 				TodScaleTransformMatrix(aMatrix, g->mTransX + aTextOffsetX * g->mScaleX + mOffsetX, g->mTransY + aTextOffsetY * g->mScaleY, g->mScaleX, g->mScaleY);
 				                        
 				{
@@ -1095,7 +1095,7 @@ void SeedBank::Draw(Graphics* g)
 
 	if (!mBoard->HasConveyorBeltSeedBank())
 	{
-		SexyString aMoneyLabel = StrFormat(_S("%d"), pvz_max(mBoard->mSunMoney, 0));
+		SexierString aMoneyLabel = StrFormat(_S("%d"), pvz_max(mBoard->mSunMoney, 0));
 		Color aMoneyColor(0, 0, 0);
 		if (mBoard->mOutOfMoneyCounter > 0 && mBoard->mOutOfMoneyCounter % 20 < 10)
 		{

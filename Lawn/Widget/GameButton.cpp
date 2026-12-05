@@ -1,30 +1,32 @@
 ﻿#include "GameButton.h"
 #include "../../LawnApp.h"
 #include "../../Resources.h"
-#include "../../Sexy.TodLib/TodCommon.h"
-#include "../../SexyAppFramework/Font.h"
-#include "../../SexyAppFramework/SysFont.h"
-#include "../../SexyAppFramework/Graphics.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/Font.h"
+#ifdef _WIN32
+#include "../../SexierAppFramework/SysFont.h"
+#endif
+#include "../../SexierAppFramework/Graphics.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 
 static Color gGameButtonColors[6] = { Color(0, 0, 0), Color(0, 0, 0), Color(0, 0, 0), Color(255, 255, 255), Color(132, 132, 132), Color(212, 212, 212) };
 
           
-void DrawStoneButton(Graphics* g, int x, int y, int theWidth, int theHeight, bool isDown, bool isHighLighted, const SexyString& theLabel)
+void DrawStoneButton(Graphics* g, int x, int y, int theWidth, int theHeight, bool isDown, bool isHighLighted, const SexierString& theLabel)
 {
 	g->PushState();
-	Image* aLeftImage = Sexy::IMAGE_BUTTON_LEFT;
-	Image* aMiddleImage = Sexy::IMAGE_BUTTON_MIDDLE;
-	Image* aRightImage = Sexy::IMAGE_BUTTON_RIGHT;
+	Image* aLeftImage = Sexier::IMAGE_BUTTON_LEFT;
+	Image* aMiddleImage = Sexier::IMAGE_BUTTON_MIDDLE;
+	Image* aRightImage = Sexier::IMAGE_BUTTON_RIGHT;
 	int aFontX = x;
 	int aFontY = y;
 	int aImageX = x;
 	if (isDown)
 	{
-		aLeftImage = Sexy::IMAGE_BUTTON_DOWN_LEFT;
-		aMiddleImage = Sexy::IMAGE_BUTTON_DOWN_MIDDLE;
-		aRightImage = Sexy::IMAGE_BUTTON_DOWN_RIGHT;
+		aLeftImage = Sexier::IMAGE_BUTTON_DOWN_LEFT;
+		aMiddleImage = Sexier::IMAGE_BUTTON_DOWN_MIDDLE;
+		aRightImage = Sexier::IMAGE_BUTTON_DOWN_RIGHT;
 		aFontX++;
 		aFontY++;
 		aImageX++;
@@ -46,7 +48,7 @@ void DrawStoneButton(Graphics* g, int x, int y, int theWidth, int theHeight, boo
 	g->DrawImage(aRightImage, aImageX, y);
 
 
-	g->SetFont(isHighLighted ? Sexy::FONT_DWARVENTODCRAFT18BRIGHTGREENINSET : Sexy::FONT_DWARVENTODCRAFT18GREENINSET);
+	g->SetFont(isHighLighted ? Sexier::FONT_DWARVENTODCRAFT18BRIGHTGREENINSET : Sexier::FONT_DWARVENTODCRAFT18GREENINSET);
 	aFontX += (aWidth - g->GetFont()->StringWidth(theLabel)) / 2 + 1;
 	aFontY += (theHeight - g->GetFont()->GetAscent() / 6 - 1 + g->GetFont()->GetAscent()) / 2 - 4;
 	g->SetColor(Color::White);
@@ -60,7 +62,7 @@ GameButton::GameButton(int theId)
 	mLabel = _S("");
 	mNormalRect = mOverRect = mDownRect = mDisabledRect = Rect();
 	mOverAlpha = mOverAlphaSpeed = mOverAlphaFadeInSpeed = 0;
-	mApp = (LawnApp*)gSexyAppBase;
+	mApp = (LawnApp*)gSexierAppBase;
 	mId = theId;
 	mLabelJustify = 0;
 	mFont = nullptr;
@@ -136,7 +138,13 @@ void GameButton::Draw(Graphics* g)
 	g->mTransX += mX;
 	g->mTransY += mY;
 	if (!mFont && mLabel.size() > 0)
-		mFont = new SysFont(mApp, "Arial Unicode MS", 10);
+	{
+#ifdef _WIN32
+        mFont = new SysFont(mApp, "Arial Unicode MS", 10);
+#else
+        if (Sexier::FONT_BRIANNETOD12) mFont = Sexier::FONT_BRIANNETOD12->Duplicate();
+#endif
+    }
 
 	int aFontX = mTextOffsetX;
 	int aFontY = mTextOffsetY;
@@ -265,19 +273,19 @@ void GameButton::Update()
 }
 
           
-void GameButton::SetLabel(const SexyString& theLabel)
+void GameButton::SetLabel(const SexierString& theLabel)
 {
 	mLabel = TodStringTranslate(theLabel);
 }
 
           
-void NewLawnButton::SetLabel(const SexyString& theLabel)
+void NewLawnButton::SetLabel(const SexierString& theLabel)
 {
 	mLabel = TodStringTranslate(theLabel);
 }
 
           
-void LawnStoneButton::SetLabel(const SexyString& theLabel)
+void LawnStoneButton::SetLabel(const SexierString& theLabel)
 {
 	mLabel = TodStringTranslate(theLabel);
 }
@@ -302,7 +310,7 @@ ContentPageSelector::ContentPageSelector(Widget* owner, int x, int y)
 	{
 		arrow->mParentWidget = owner;
 		arrow->mBtnNoDraw = true;
-		arrow->SetFont(Sexy::FONT_DWARVENTODCRAFT18YELLOW);
+		arrow->SetFont(Sexier::FONT_DWARVENTODCRAFT18YELLOW);
 		arrow->mColors[GameButton::COLOR_LABEL] = Color::White;
 		arrow->mColors[GameButton::COLOR_LABEL_HILITE] = Color(255, 240, 0);
 	}
@@ -358,13 +366,13 @@ void ContentPageSelector::Draw(Graphics* g, bool drawBackground)
 	}
 	mPrevious.Draw(g);
 	mNext.Draw(g);
-	const auto label = StringToSexyString(std::to_string(mPage + 1) + " / " + std::to_string(mPageCount));
+	const auto label = StringToSexierString(std::to_string(mPage + 1) + " / " + std::to_string(mPageCount));
 	TodDrawString(g, label, mPrevious.mX + 70, mPrevious.mY + 22,
-		Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
+		Sexier::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
 }
 
           
-LawnStoneButton* MakeButton(int theId, ButtonListener* theListener, const SexyString& theText)
+LawnStoneButton* MakeButton(int theId, ButtonListener* theListener, const SexierString& theText)
 {
 	LawnStoneButton* aButton = new LawnStoneButton(nullptr, theId, theListener);
 	aButton->SetLabel(theText);
@@ -481,15 +489,15 @@ bool NewLawnButton::IsPointVisible(int x, int y)
 	if (!mUsePolygonShape)
 		return DialogButton::IsPointVisible(x, y);
 
-	return TodIsPointInPolygon(mPolygonShape, 4, SexyVector2(x, y));
+	return TodIsPointInPolygon(mPolygonShape, 4, SexierVector2(x, y));
 }
 
           
                          
-NewLawnButton* MakeNewButton(int theId, ButtonListener* theListener, const SexyString& theText, Font* theFont, Image* theImageNormal, Image* theImageOver, Image* theImageDown)
+NewLawnButton* MakeNewButton(int theId, ButtonListener* theListener, const SexierString& theText, Font* theFont, Image* theImageNormal, Image* theImageOver, Image* theImageDown)
 {
 	NewLawnButton* aButton = new NewLawnButton(nullptr, theId, theListener);
-	aButton->SetFont(theFont == nullptr ? Sexy::FONT_BRIANNETOD12 : theFont);
+	aButton->SetFont(theFont == nullptr ? Sexier::FONT_BRIANNETOD12 : theFont);
 	aButton->SetLabel(theText);
 
 	aButton->mWidth = theImageNormal->mWidth;

@@ -1,13 +1,13 @@
 #ifndef __PARTICLESCREEN_H__
 #define __PARTICLESCREEN_H__
 
-#include "../SexyAppFramework/Widget.h"
-#include "../SexyAppFramework/ButtonListener.h"
-#include "../SexyAppFramework/ScrollListener.h"
-#include "../Sexy.TodLib/TodParticle.h"
+#include "../SexierAppFramework/Widget.h"
+#include "../SexierAppFramework/ButtonListener.h"
+#include "../SexierAppFramework/ScrollListener.h"
+#include "../Sexier.TodLib/TodParticle.h"
 #include <vector>
 
-using namespace Sexy;
+using namespace Sexier;
 
 class LawnApp;
 class NewLawnButton;

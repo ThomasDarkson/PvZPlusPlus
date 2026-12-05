@@ -1,6 +1,6 @@
 #include "Scrollbar.h"
-#include "../../SexyAppFramework/WidgetManager.h"
-#include "../../Sexy.TodLib/TodCommon.h"
+#include "../../SexierAppFramework/WidgetManager.h"
+#include "../../Sexier.TodLib/TodCommon.h"
 
 Scrollbar::Scrollbar(LawnApp* theApp, ScrollMode theScrollMode)
 {

@@ -17,11 +17,11 @@
 #include "../../GameConstants.h"
 #include "../System/PlayerInfo.h"
 #include "../System/PopDRMComm.h"
-#include "../../SexyAppFramework/Debug.h"
-#include "../../SexyAppFramework/Dialog.h"
-#include "../../SexyAppFramework/MTRand.h"
-#include "../../Sexy.TodLib/TodStringFile.h"
-#include "../../SexyAppFramework/WidgetManager.h"
+#include "../../SexierAppFramework/Debug.h"
+#include "../../SexierAppFramework/Dialog.h"
+#include "../../SexierAppFramework/MTRand.h"
+#include "../../Sexier.TodLib/TodStringFile.h"
+#include "../../SexierAppFramework/WidgetManager.h"
 static int ChooserSeedCount()
 {
     return NUM_SEEDS_IN_CHOOSER + static_cast<int>(CustomContent::Plants.size());
@@ -42,7 +42,7 @@ static bool ChooserSeedOnPage(SeedType seed, std::size_t page)
           
 SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 {
-	mApp = (LawnApp*)gSexyAppBase;
+	mApp = (LawnApp*)gSexierAppBase;
 	mBoard = mApp->mBoard;
 	mClip = false;
 	mSeedChooserAge = 0;
@@ -64,12 +64,12 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 	mStartButton = new GameButton(SeedChooserScreen::SeedChooserScreen_Start);
 	mStartButton->mParentWidget = this;
 	mStartButton->SetLabel(_S("[LETS_ROCK_BUTTON]"));
-	mStartButton->mButtonImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON;
+	mStartButton->mButtonImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON;
 	mStartButton->mOverImage = nullptr;
 	mStartButton->mDownImage = nullptr;
-	mStartButton->mDisabledImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
-	mStartButton->mOverOverlayImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
-	mStartButton->SetFont(Sexy::FONT_DWARVENTODCRAFT18YELLOW);
+	mStartButton->mDisabledImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_DISABLED;
+	mStartButton->mOverOverlayImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON_GLOW;
+	mStartButton->SetFont(Sexier::FONT_DWARVENTODCRAFT18YELLOW);
 	mStartButton->Resize(154, 545, 156, 42);
 	mStartButton->mTextOffsetY = -1;
 	EnableStartButton(false);
@@ -84,10 +84,10 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 	mRandomButton = new GameButton(SeedChooserScreen::SeedChooserScreen_Random);
 	mRandomButton->mParentWidget = this;
 	mRandomButton->SetLabel(_S("[DEBUG_PLAY]"));
-	mRandomButton->mButtonImage = Sexy::IMAGE_BLANK;
-	mRandomButton->mOverImage = Sexy::IMAGE_BLANK;
-	mRandomButton->mDownImage = Sexy::IMAGE_BLANK;
-	mRandomButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mRandomButton->mButtonImage = Sexier::IMAGE_BLANK;
+	mRandomButton->mOverImage = Sexier::IMAGE_BLANK;
+	mRandomButton->mDownImage = Sexier::IMAGE_BLANK;
+	mRandomButton->SetFont(Sexier::FONT_BRIANNETOD12);
 	mRandomButton->mColors[0] = Color(255, 240, 0);
 	mRandomButton->mColors[1] = Color(200, 200, 255);
 	mRandomButton->Resize(332, 546, 100, 30);
@@ -98,8 +98,8 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 	mRandomButton->mDisabled = true;
 
 	Color aBtnColor = Color(42, 42, 90);
-	Image* aBtnImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON2;
-	Image* aOverImage = Sexy::IMAGE_SEEDCHOOSER_BUTTON2_GLOW;
+	Image* aBtnImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON2;
+	Image* aOverImage = Sexier::IMAGE_SEEDCHOOSER_BUTTON2_GLOW;
 	int aImageWidth = aBtnImage->GetWidth();
 	int aImageHeight = aOverImage->GetHeight();
 
@@ -108,7 +108,7 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 	mViewLawnButton->mButtonImage = aBtnImage;
 	mViewLawnButton->mOverImage = aOverImage;
 	mViewLawnButton->mDownImage = nullptr;
-	mViewLawnButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mViewLawnButton->SetFont(Sexier::FONT_BRIANNETOD12);
 	mViewLawnButton->mColors[0] = aBtnColor;
 	mViewLawnButton->mColors[1] = aBtnColor;
 	mViewLawnButton->Resize(22, 561, aImageWidth, aImageHeight);
@@ -125,7 +125,7 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 	mAlmanacButton->mButtonImage = aBtnImage;
 	mAlmanacButton->mOverImage = aOverImage;
 	mAlmanacButton->mDownImage = nullptr;
-	mAlmanacButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mAlmanacButton->SetFont(Sexier::FONT_BRIANNETOD12);
 	mAlmanacButton->mColors[0] = aBtnColor;
 	mAlmanacButton->mColors[1] = aBtnColor;
 	mAlmanacButton->Resize(560, 572, aImageWidth, aImageHeight);
@@ -137,7 +137,7 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 	mStoreButton->mButtonImage = aBtnImage;
 	mStoreButton->mOverImage = aOverImage;
 	mStoreButton->mDownImage = nullptr;
-	mStoreButton->SetFont(Sexy::FONT_BRIANNETOD12);
+	mStoreButton->SetFont(Sexier::FONT_BRIANNETOD12);
 	mStoreButton->mColors[0] = aBtnColor;
 	mStoreButton->mColors[1] = aBtnColor;
 	mStoreButton->Resize(680, 572, aImageWidth, aImageHeight);
@@ -145,11 +145,11 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 	mStoreButton->mTextOffsetY = 1;
 
 	mImitaterButton = new GameButton(SeedChooserScreen::SeedChooserScreen_Imitater);
-	mImitaterButton->mButtonImage = Sexy::IMAGE_BLANK;
-	mImitaterButton->mOverImage = Sexy::IMAGE_BLANK;
-	mImitaterButton->mDownImage = Sexy::IMAGE_BLANK;
-	mImitaterButton->mDisabledImage = Sexy::IMAGE_BLANK;
-	mImitaterButton->Resize(464, 515, Sexy::IMAGE_IMITATERSEED->mWidth, Sexy::IMAGE_IMITATERSEED->mHeight);
+	mImitaterButton->mButtonImage = Sexier::IMAGE_BLANK;
+	mImitaterButton->mOverImage = Sexier::IMAGE_BLANK;
+	mImitaterButton->mDownImage = Sexier::IMAGE_BLANK;
+	mImitaterButton->mDisabledImage = Sexier::IMAGE_BLANK;
+	mImitaterButton->Resize(464, 515, Sexier::IMAGE_IMITATERSEED->mWidth, Sexier::IMAGE_IMITATERSEED->mHeight);
 	mImitaterButton->mParentWidget = this;
 
 	mScrollbar = new LawnScrollbarWidget(mApp, ScrollbarMode::VERTICAL);
@@ -440,10 +440,10 @@ void SeedChooserScreen::Draw(Graphics* g)
 	if (!mBoard->ChooseSeedsOnCurrentLevel() || (mBoard->mCutScene && mBoard->mCutScene->IsBeforePreloading()))
 		return;
 
-	g->DrawImage(Sexy::IMAGE_SEEDCHOOSER_BACKGROUND, 0, 87);
+	g->DrawImage(Sexier::IMAGE_SEEDCHOOSER_BACKGROUND, 0, 87);
 	if (mApp->SeedTypeAvailable(SEED_IMITATER))
-		g->DrawImage(Sexy::IMAGE_SEEDCHOOSER_IMITATERADDON, 459, 503);
-	TodDrawString(g, mContentPages.IsCustomPage() ? _S("Custom Plants") : _S("[CHOOSE_YOUR_PLANTS]"), 229, 110, Sexy::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
+		g->DrawImage(Sexier::IMAGE_SEEDCHOOSER_IMITATERADDON, 459, 503);
+	TodDrawString(g, mContentPages.IsCustomPage() ? _S("Custom Plants") : _S("[CHOOSE_YOUR_PLANTS]"), 229, 110, Sexier::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
 
 	int aNumSeeds = Has7Rows() ? 49 : 41;
 	if (mAllowBetaSeedpackets) 
@@ -488,7 +488,7 @@ void SeedChooserScreen::Draw(Graphics* g)
 				int startY = 123 + offsetY;
 				aSeedGraphics.SetClipRect(Rect(22, startY, 53 * 7 + 50 + 22, seedHeight * 5 - 68 + startY));
 			}
-			aSeedGraphics.DrawImage(Sexy::IMAGE_SEEDPACKETSILHOUETTE, x, y);
+			aSeedGraphics.DrawImage(Sexier::IMAGE_SEEDPACKETSILHOUETTE, x, y);
 		}
 	}
 
@@ -499,7 +499,7 @@ void SeedChooserScreen::Draw(Graphics* g)
 		{
 			int x, y;
 			GetSeedPositionInBank(anIndex, x, y);
-			g->DrawImage(Sexy::IMAGE_SEEDPACKETSILHOUETTE, x, y);
+			g->DrawImage(Sexier::IMAGE_SEEDPACKETSILHOUETTE, x, y);
 		}
 	}
 
@@ -742,7 +742,7 @@ void SeedChooserScreen::Update()
 }
 
           
-bool SeedChooserScreen::DisplayRepickWarningDialog(const SexyChar* theMessage)
+bool SeedChooserScreen::DisplayRepickWarningDialog(const SexierChar* theMessage)
 {
 #ifdef OPENFL_HOST
 	mHostedRepickWarnings.emplace_back(theMessage);
@@ -836,7 +836,7 @@ bool SeedChooserScreen::CheckSeedUpgrade(SeedType theSeedTypeTo, SeedType theSee
 	if (mApp->IsSurvivalMode() || !PickedPlantType(theSeedTypeTo) || PickedPlantType(theSeedTypeFrom))
 		return true;
 
-	SexyString aWarning = TodStringTranslate(_S("[SEED_CHOOSER_UPGRADE_WARNING]"));
+	SexierString aWarning = TodStringTranslate(_S("[SEED_CHOOSER_UPGRADE_WARNING]"));
 	aWarning = TodReplaceString(aWarning, _S("{UPGRADE_TO}"), Plant::GetNameString(theSeedTypeTo));
 	aWarning = TodReplaceString(aWarning, _S("{UPGRADE_FROM}"), Plant::GetNameString(theSeedTypeFrom));
 	return DisplayRepickWarningDialog(aWarning.c_str());
@@ -1118,7 +1118,7 @@ void SeedChooserScreen::ClickedSeedInBank(ChosenSeed& theChosenSeed)
 	mSeedsInFlight++;
 	RemoveToolTip();
 	EnableStartButton(false);
-	mApp->PlaySample(Sexy::SOUND_TAP);
+	mApp->PlaySample(Sexier::SOUND_TAP);
 }
 
           
@@ -1141,7 +1141,7 @@ void SeedChooserScreen::ClickedSeedInChooser(ChosenSeed& theChosenSeed)
 	mSeedsInBank++;
 
 	RemoveToolTip();
-	mApp->PlaySample(Sexy::SOUND_TAP);
+	mApp->PlaySample(Sexier::SOUND_TAP);
 	if (mSeedsInBank == mBoard->mSeedBank->mNumPackets)
 		EnableStartButton(true);
 }
@@ -1264,7 +1264,7 @@ void SeedChooserScreen::MouseUp(int x, int y, int theClickCount)
 			mScrollbar->SetDisabled(mContentPages.IsCustomPage() || mScrollbar->mScrollRange <= 0);
 			mScrollAmount = 0;
 			RemoveToolTip();
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 		}
 		else if (mMenuButton->IsMouseOver()) ButtonDepress(SeedChooserScreen::SeedChooserScreen_Menu);
 		else if (mStartButton->IsMouseOver()) ButtonDepress(SeedChooserScreen::SeedChooserScreen_Start);
@@ -1316,21 +1316,21 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 	}
 	else if (mRandomButton->IsMouseOver())
 	{
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 		ButtonDepress(SeedChooserScreen::SeedChooserScreen_Random);
 	}
 	else if (mViewLawnButton->IsMouseOver())
 	{
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 		ButtonDepress(SeedChooserScreen::SeedChooserScreen_ViewLawn);
 	}
 	else if (mMenuButton->IsMouseOver())
 	{
-		mApp->PlaySample(Sexy::SOUND_GRAVEBUTTON);
+		mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
 	}
 	else if (mStartButton->IsMouseOver() || mAlmanacButton->IsMouseOver() || mStoreButton->IsMouseOver())
 	{
-		mApp->PlaySample(Sexy::SOUND_TAP);
+		mApp->PlaySample(Sexier::SOUND_TAP);
 	}
 	else if (!mContentPages.IsCustomPage() && mScrollbar->isThumbOver())
 	{
@@ -1340,7 +1340,7 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 	{
 		if (mSeedsInBank != mBoard->mSeedBank->mNumPackets)
 		{
-			mApp->PlaySample(Sexy::SOUND_TAP);
+			mApp->PlaySample(Sexier::SOUND_TAP);
 			ImitaterDialog* aDialog = new ImitaterDialog();
 			aDialog->Resize((mWidth - aDialog->mWidth) / 2, (mHeight - aDialog->mHeight) / 2, aDialog->mWidth, aDialog->mHeight);
             mApp->AddDialog(aDialog->mId, aDialog);
@@ -1369,7 +1369,7 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 		{
 			if (SeedNotAllowedDuringTrial(aSeedType))
 			{
-				mApp->PlaySample(Sexy::SOUND_TAP);
+				mApp->PlaySample(Sexier::SOUND_TAP);
 				if (mApp->LawnMessageBox(
 					DIALOG_MESSAGE, 
 					_S("[GET_FULL_VERSION_TITLE]"), 
@@ -1393,7 +1393,7 @@ void SeedChooserScreen::MouseDown(int x, int y, int theClickCount)
 				{
 					if (aChosenSeed.mCrazyDavePicked)
 					{
-						mApp->PlaySample(Sexy::SOUND_BUZZER);
+						mApp->PlaySample(Sexier::SOUND_BUZZER);
 						mToolTip->FlashWarning();
 					}
 					else ClickedSeedInBank(aChosenSeed);
@@ -1473,7 +1473,7 @@ void SeedChooserScreen::KeyDown(KeyCode theKey)
 }
 
           
-void SeedChooserScreen::KeyChar(SexyChar theChar)
+void SeedChooserScreen::KeyChar(SexierChar theChar)
 {
 	if (mChooseState == CHOOSE_VIEW_LAWN && mViewLawnTime > 251 && (theChar == ' ' || theChar == '\r' || theChar == '\u001B'))
 		CancelLawnView();

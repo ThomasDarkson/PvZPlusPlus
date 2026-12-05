@@ -15,7 +15,7 @@ namespace OpenPVZAchievements
     std::map<std::string, int> progress;
     std::deque<std::string> pending;
     std::unique_ptr<MessageWidget> banner;
-    std::map<int, std::unique_ptr<Sexy::Image>> icons;
+    std::map<int, std::unique_ptr<Sexier::Image>> icons;
 
     struct Run
     {
@@ -38,7 +38,7 @@ namespace OpenPVZAchievements
     };
     Run run;
 
-    SexyString path()
+    SexierString path()
     {
         return GetAppDataFolder() + StrFormat(_S("userdata/scriptable-achievements-user%d.txt"), profile);
     }
@@ -127,7 +127,7 @@ namespace OpenPVZAchievements
         return Rect(column * 70 + offset, row * 70, 70, 70);
     }
 
-    Sexy::Image* splitIcon(LawnApp* app, const std::string& base, Sexy::Image* source, const Rect& crop)
+    Sexier::Image* splitIcon(LawnApp* app, const std::string& base, Sexier::Image* source, const Rect& crop)
     {
         if (auto* existing = app->GetImage(base, false)) return existing;
         if (!source || crop.mX >= source->GetWidth() || crop.mY >= source->GetHeight()) return nullptr;
@@ -136,7 +136,7 @@ namespace OpenPVZAchievements
         ImageLib::Image tile;
         tile.mWidth = crop.mWidth;
         tile.mHeight = crop.mHeight;
-        tile.mBits = new unsigned long[tile.mWidth * tile.mHeight]{};
+        tile.mBits = new Pixel32[tile.mWidth * tile.mHeight]{};
         const int width = pvz_min(tile.mWidth, source->GetWidth() - crop.mX);
         const int height = pvz_min(tile.mHeight, source->GetHeight() - crop.mY);
         for (int row = 0; row < height; ++row)
@@ -148,11 +148,11 @@ namespace OpenPVZAchievements
         return generated;
     }
 
-    Sexy::Image* loadIcon(LawnApp* app, int index)
+    Sexier::Image* loadIcon(LawnApp* app, int index)
     {
         const auto found = icons.find(index);
         if (found != icons.end()) return found->second.get();
-        Sexy::Image* icon;
+        Sexier::Image* icon;
         if (index < MAX_ACHIEVEMENTS)
         {
             static_assert(sizeof(gotyNames) / sizeof(gotyNames[0]) == MAX_ACHIEVEMENTS, "Update the GOTY icon names");
@@ -190,6 +190,23 @@ bool pvz_host_achievement_earned(LawnApp* app, const char* id)
 {
     OpenPVZAchievements::sync(app);
     return OpenPVZAchievements::earned.count(id) != 0;
+}
+
+void pvz_host_reset_achievement(LawnApp* app, const char* id)
+{
+    using namespace OpenPVZAchievements;
+    sync(app);
+    if (profile < 0 || !id) return;
+    if (earned.erase(id) == 0) return;
+    progress.erase(id);
+    if (std::strcmp(id, "peking_express") == 0) progress.erase("peking_best_ms");
+    if (std::strcmp(id, "enlightened") == 0)
+    {
+        for (auto it = progress.begin(); it != progress.end();)
+            if (it->first.rfind("garden_", 0) == 0) it = progress.erase(it);
+            else ++it;
+    }
+    save();
 }
 
 void pvz_host_earn(LawnApp* app, const char* id)
@@ -234,7 +251,7 @@ void pvz_host_update_achievements(LawnApp* app)
     if ((!banner || banner->mDuration <= 0) && !pending.empty())
     {
         if (!banner) banner.reset(new MessageWidget(app));
-        banner->SetLabel(StringToSexyString(pending.front()), MESSAGE_STYLE_ACHIEVEMENT);
+        banner->SetLabel(StringToSexierString(pending.front()), MESSAGE_STYLE_ACHIEVEMENT);
         pending.pop_front();
         app->PlaySample(SOUND_ACHIEVEMENT);
     }
@@ -544,7 +561,7 @@ namespace OpenPVZAchievements
     }
 }
 
-void pvz_host_achievement_save_run(Board* board, const SexyString& path, const Buffer& data)
+void pvz_host_achievement_save_run(Board* board, const SexierString& path, const Buffer& data)
 {
     using namespace OpenPVZAchievements;
     if (board != run.board) return;
@@ -561,7 +578,7 @@ void pvz_host_achievement_save_run(Board* board, const SexyString& path, const B
         pvz_host_trace("Could not save achievement history for this level");
 }
 
-void pvz_host_achievement_load_run(Board* board, const SexyString& path, const Buffer& data)
+void pvz_host_achievement_load_run(Board* board, const SexierString& path, const Buffer& data)
 {
     using namespace OpenPVZAchievements;
     pvz_host_achievement_board_reset(board, false);
