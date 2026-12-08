@@ -13,11 +13,11 @@ PvZ Plus Plus doesn't redistribute assets from the GOTY Edition. However, it **d
 
 # Plants vs. Zombies Plus Plus
 
-Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/InLiothixi/stabledecompile), aimed to make modding Plants vs. Zombies easier with Just-in-Time compiling. Basically, you can edit the source code of the game without having to install any C++ building tools, the code is compiled when you start the game. The game also is not dependent on `.pak` files, so you can edit the assets without extracting and repacking .pak files.  
+Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/InLiothixi/stabledecompile), aimed to make modding Plants vs. Zombies easier with Just-in-Time compilation. Basically, you can edit the source code of the game without having to install any C++ building tools, the code is compiled when you start the game. The game is also not dependent on `.pak` files, so you can edit the assets without extracting and repacking .pak files.  
 
 > [!NOTE]
 > For both using and developing mods with this project, **you must own GOTY Edition from Steam**. Any other edition will not work, and the copy must be genuine.
-> The game asks for main.pak file from your own copy at start up for one time only to copy the GOTY assets.
+> The game asks for the main.pak file from your own copy once, at first startup, to copy the GOTY assets.
 
 ## Requirements
 - Windows 10 x64 or Windows 11 or Linux x64 **with glibc 2.27 or higher**
@@ -26,7 +26,7 @@ Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/I
 
 ## Installation
 1. [Download](https://github.com/ThomasDarkson/PvZPlusPlus/releases/latest) the latest zip from Releases and unpack it anywhere.
-2. Run `PvZ++.exe` or (`PvZ++` on Linux).
+2. Run `PvZ++.exe` (`PvZ++` on Linux).
 3. When prompted, select `main.pak` from your Steam GOTY installation.
   - The `main.pak` is usually located at `C:\Program Files (x86)\Steam\steamapps\common\Plants Vs Zombies\main.pak` on Windows.
   - The Linux directory can be one of these:
@@ -73,7 +73,7 @@ The original VS and Co-op experiences are added from the console editions. One p
 
 Co-op is extended to normal levels, so you can play either normal Co-op levels or the full adventure mode with a friend!
 
-To join Adventure mode with player, while in game, press any button on a controller.
+To join Adventure mode as Player 2, while in game, press any button on a controller.
 
 <details>
   <summary><strong>Click to Show Images (Co-op)</strong></summary>
@@ -134,14 +134,14 @@ stabledecompile also has a level selector, but it is normally inaccessible and b
 
 ![](https://thomasdarkson.com/pvzplusplus/level_selector.png)
 
-### More Graphic Options
-Original game rendered the game at 800x600. It is safe to say that this is pretty low by today's standards. PvZ Plus Plus renders the game at 1280x720 by default, and can render up to 8K. Available resolution options are 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 and 7680x4320. Note that the game is still using assets from the original GOTY edition, so the original low resolution artwork can limit sharpness.
+### More Graphics Options
+The original game rendered at 800x600. It is safe to say that this is pretty low by today's standards. PvZ Plus Plus renders the game at 1280x720 by default, and can render up to 8K. Available resolution options are 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 and 7680x4320. Note that the game is still using assets from the original GOTY edition, so the original low resolution artwork can limit sharpness.
 
 PvZ Plus Plus features an **FPS Limit** option that supports up to 360 FPS. The game's engine was updated to support high FPS numbers.
 
 PvZ Plus Plus also features a **Sharpness** slider, which applies a sharpness filter over the whole game. 100% sharpness may make the edges harsh.
 
-![](https://thomasdarkson.com/pvzplusplus/options.png)
+![](https://thomasdarkson.com/pvzplusplus/new_options.png)
 
 ### Mystery Sprouts
 [Mystery Sprouts](https://plantsvszombies.wiki.gg/wiki/Mystery_Sprout) from the mobile versions are added to the game. Since the GOTY edition didn't have micro-transactions, their prices are reduced and the limit of one sprout per day is removed.
@@ -152,7 +152,7 @@ You can't buy any Mystery Sprout if you don't have any space in your garden. You
 |---|---:|---|
 | Mystery Sprout | 2500$ | Gives you a random plant for your Zen Garden |
 | Bronze Mystery Sprout | 5000$ | Gives you a random plant for your Zen Garden, 25% chance it is a plant that you don't have in your garden |
-| Silver Mystery Sprout | 7500$ | Gives you a random plant for your Zen Garden, 25% chance it is a plant that you don't have in your garden |
+| Silver Mystery Sprout | 7500$ | Gives you a random plant for your Zen Garden, 50% chance it is a plant that you don't have in your garden |
 | Gold Mystery Sprout | 10000$ | Gives you a random plant for your Zen Garden, guaranteed to be a plant you don't have in your garden |
 
 ![](https://thomasdarkson.com/pvzplusplus/zen_garden.png)
@@ -162,6 +162,22 @@ The Suburban Almanac now shows plants' and zombies' health, their special abilit
 
 ![](https://thomasdarkson.com/pvzplusplus/almanac/1.png)
 ![](https://thomasdarkson.com/pvzplusplus/almanac/2.png)
+
+### Limbo Page
+The Limbo section is available on the mini-games and survival page, containing unused mini-games and survival modes from the original game.
+
+![](https://thomasdarkson.com/pvzplusplus/limbo/1.png)
+![](https://thomasdarkson.com/pvzplusplus/limbo/2.png)
+
+<details>
+  <summary><strong>Click to Show More Images</strong></summary>
+  <br>
+
+  ![](https://thomasdarkson.com/pvzplusplus/limbo/3.png)
+  ![](https://thomasdarkson.com/pvzplusplus/limbo/4.png)
+  ![](https://thomasdarkson.com/pvzplusplus/limbo/5.png)
+  ![](https://thomasdarkson.com/pvzplusplus/limbo/6.png)
+</details>
 
 ## Compiling
 *This step is for compiling the PvZ Plus Plus project itself, you don't need to do this if you aim to mod Plants vs. Zombies.*

@@ -246,7 +246,7 @@ LawnApp::LawnApp()
 #ifdef _WIN32
 	mBigArrowCursor = LoadCursor(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDC_CURSOR1));
 #else
-	mBigArrowCursor = nullptr; // Visible cursor is owned by OpenFL.
+	mBigArrowCursor = nullptr;
 #endif
 	mDRM = nullptr;
 	mShowHealthBar = false;
@@ -721,8 +721,6 @@ void LawnApp::ShowGameSelector()
 	mWidgetManager->BringToBack(mGameSelector);
 	mWidgetManager->SetFocus(mGameSelector);
 
-    // Import GOTY saves only once the main menu is visible. This keeps
-    // profile conflict prompts out of the pvz_init/profile-loading phase.
     if (mProfileMgr)
         mProfileMgr->ProcessGotyImport();
 
@@ -3159,14 +3157,7 @@ bool LawnApp::HasSeedType(SeedType theSeedType)
 {
 	if (IsTrialStageLocked() && theSeedType >= SeedType::SEED_JALAPENO)
 		return false;
-
-	          
-                                                                                           
-                                                                          
-   
-
-    // Retired bundled additions; retain their IDs for existing saves.
-
+                                           
 	if (theSeedType == SeedType::SEED_GATLINGPEA)
 	{
 		return mPlayerInfo->mPurchases[(int)StoreItem::STORE_ITEM_PLANT_GATLINGPEA] > 0;
@@ -3292,7 +3283,6 @@ bool LawnApp::AdvanceCrazyDaveText()
 SexierString LawnApp::GetCrazyDaveText(int theMessageIndex)
 {
 	SexierString aMessage = StrFormat(_S("[CRAZY_DAVE_%d]"), theMessageIndex);
-    // Built-in English fallback for the four Mystery Sprout store lines.
     switch (theMessageIndex)
     {
     case 2035:
@@ -3407,6 +3397,7 @@ void LawnApp::CrazyDaveEnter()
 	aCrazyDaveReanim->SetBasePoseFromAnim("anim_idle_handing");
 	mCrazyDaveReanimID = ReanimationGetID(aCrazyDaveReanim);
 	aCrazyDaveReanim->PlayReanim("anim_enter", ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD, 0, 24.0f);
+	aCrazyDaveReanim->mOverlayMatrix.m02 = -(float)(mDDInterface ? mDDInterface->mWideScreenOffsetX : 0);
 
 	mCrazyDaveState = CrazyDaveState::CRAZY_DAVE_ENTERING;
 	mCrazyDaveMessageIndex = -1;
@@ -3790,7 +3781,15 @@ void LawnApp::UpdateCrazyDave()
 	}
 	else if (mCrazyDaveState == CrazyDaveState::CRAZY_DAVE_LEAVING && aCrazyDaveReanim->mLoopCount > 0)
 	{
-		CrazyDaveDie();
+		const float aWideScreenSlideLimit = -(float)(mDDInterface ? mDDInterface->mWideScreenOffsetX : 0);
+		if (aCrazyDaveReanim->mOverlayMatrix.m02 > aWideScreenSlideLimit)
+		{
+			aCrazyDaveReanim->mOverlayMatrix.m02 -= 8.0f;
+		}
+		else
+		{
+			CrazyDaveDie();
+		}
 	}
 
 	if (mCrazyDaveState == CrazyDaveState::CRAZY_DAVE_IDLING || mCrazyDaveState == CrazyDaveState::CRAZY_DAVE_HANDING_IDLING)
@@ -3837,6 +3836,11 @@ void LawnApp::UpdateCrazyDave()
 		aCrazyDaveReanim->AssignRenderGroupToTrack("Dave_eye", RENDER_GROUP_NORMAL);
 		RemoveReanimation(mCrazyDaveBlinkReanimID);
 		mCrazyDaveBlinkReanimID = ReanimationID::REANIMATIONID_NULL;
+	}
+
+	if (mCrazyDaveState != CrazyDaveState::CRAZY_DAVE_LEAVING && aCrazyDaveReanim->mOverlayMatrix.m02 < 0.0f)
+	{
+		aCrazyDaveReanim->mOverlayMatrix.m02 = pvz_min(0.0f, aCrazyDaveReanim->mOverlayMatrix.m02 + 8.0f);
 	}
 
 	aCrazyDaveReanim->Update();

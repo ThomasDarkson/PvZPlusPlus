@@ -87,12 +87,12 @@ ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ GameMode::GAMEMODE_PUZZLE_I_ZOMBIE_ENDLESS,              11,  ChallengePage::CHALLENGE_PAGE_PUZZLE,      3,  4,  _S("[I_ZOMBIE_ENDLESS]") },
 	{ GameMode::GAMEMODE_UPSELL,                               10,  ChallengePage::CHALLENGE_PAGE_EXTRAS, 0, 2,  _S("Upsell") },
 	{ GameMode::GAMEMODE_INTRO,                                10,  ChallengePage::CHALLENGE_PAGE_EXTRAS, 0, 3,  _S("Intro") },
-	{ GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_6,				4,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 0,  0,  _S("[SURVIVAL_NIGHTROOF_NORMAL]") },
+	{ GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_6,				4,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 0,  0,  _S("Survival: Roof\n(Night)") },
 	{ GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_HIGHGROUND,      1,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 0,  1,  _S("[SURVIVAL_HIGHGROUND_NORMAL]") },
-	{ GameMode::GAMEMODE_SURVIVAL_HARD_STAGE_6,					9,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 1,  0,  _S("[SURVIVAL_NIGHTROOF_HARD]") },
-	{ GameMode::GAMEMODE_SURVIVAL_HARD_STAGE_HIGHGROUND,		6,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 1,  1,  _S("[SURVIVAL_HIGHGROUND_HARD]") },
-	{ GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_6,			   14,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 2,  0,  _S("[SURVIVAL_NIGHTROOF_ENDLESS]") },
-	{ GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_HIGHGROUND,    11,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 2,  1,  _S("[SURVIVAL_HIGHGROUND_ENDLESS]") },
+	{ GameMode::GAMEMODE_SURVIVAL_HARD_STAGE_6,					9,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 1,  0,  _S("Survival: Roof\n(Night) (Hard)") },
+	{ GameMode::GAMEMODE_SURVIVAL_HARD_STAGE_HIGHGROUND,		6,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 1,  1,  _S("Highground\n(Hard)") },
+	{ GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_6,			   14,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 2,  0,  _S("Survival: Roof\n(N) (Endless)") },
+	{ GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_HIGHGROUND,    11,   ChallengePage::CHALLENGE_PAGE_LIMBO_SURVIVAL,		 2,  1,  _S("Highground\n(Endless)") },
 	{ GameMode::GAMEMODE_LAST_STAND_STAGE_1,                   10,  ChallengePage::CHALLENGE_PAGE_LAST_STAND,	0,  0,  _S("[LAST_STAND_DAY]") },
 	{ GameMode::GAMEMODE_LAST_STAND_STAGE_2,                   11,  ChallengePage::CHALLENGE_PAGE_LAST_STAND,   0,  1,  _S("[LAST_STAND_NIGHT]") },
 	{ GameMode::GAMEMODE_LAST_STAND_STAGE_3,                   12,  ChallengePage::CHALLENGE_PAGE_LAST_STAND,   0,  2,  _S("[LAST_STAND_POOL]") },
@@ -226,7 +226,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 					if (definition.mPage == aPageIdx && ChallengeContentEnabled(definition.mChallengeMode))
 					{ hasCustomSurvival = true; break; }
 			if (aPageIdx == CHALLENGE_PAGE_SURVIVAL || hasCustomSurvival ||
-				(aPageIdx == CHALLENGE_PAGE_LIMBO_SURVIVAL && mApp->mPlayerInfo && mApp->mPlayerInfo->mHasUsedCheatKeys))
+				aPageIdx == CHALLENGE_PAGE_LIMBO_SURVIVAL)
 			{
 				aPageButton->mVisible = true;
 				aPageButton->mLabel = aPageIdx == CHALLENGE_PAGE_SURVIVAL ? _S("Normal") :
@@ -243,7 +243,7 @@ ChallengeScreen::ChallengeScreen(LawnApp* theApp, ChallengePage thePage)
 				if (definition.mPage == aPageIdx) { hasGames = true; break; }
 			const bool cheat = mApp->mPlayerInfo && mApp->mPlayerInfo->mHasUsedCheatKeys;
 			aPageButton->mVisible = hasGames &&
-				((aPageIdx != CHALLENGE_PAGE_LIMBO_CHALLENGE && aPageIdx != CHALLENGE_PAGE_EXTRAS) || cheat);
+				(aPageIdx != CHALLENGE_PAGE_EXTRAS || cheat);
 			if (aPageButton->mVisible)
 			{
 				switch (aPageIdx)

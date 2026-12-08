@@ -241,7 +241,7 @@ SexierAppBase::SexierAppBase()
 
 #else
 	mChangeDirTo = LinuxAppLifecycle::InitialDirectory().string();
-	mProductVersion = _S("2.0.0");
+	mProductVersion = _S("2.0.1");
 #endif
 
 	mNoDefer = false;	

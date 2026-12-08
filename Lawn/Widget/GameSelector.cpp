@@ -1345,8 +1345,16 @@ void GameSelector::Update()
 			{
 				StoreScreen* aStore = mApp->ShowStoreScreen();
 				aStore->SetupForIntro(601);
+#ifdef OPENFL_HOST
+				LawnApp* app = mApp;
+				aStore->mHostedCloseCallback = [app](bool)
+				{
+					app->PreNewGame(GameMode::GAMEMODE_ADVENTURE, false);
+				};
+#else
 				aStore->WaitForResult(true);
 				mApp->PreNewGame(GameMode::GAMEMODE_ADVENTURE, false);
+#endif
 				return;
 			}
 			if (ShouldDoZenTuturialBeforeAdventure())
@@ -1485,14 +1493,25 @@ void GameSelector::Update()
 			{
 				mApp->mPlayerInfo->mNeedsMessageOnGameSelector = 0;
 				mApp->WriteCurrentUserConfig();
-				mApp->LawnMessageBox(
-					Dialogs::DIALOG_MESSAGE, 
-					_S("[ADVENTURE_COMPLETE_HEADER]"), 
-					_S("[ADVENTURE_COMPLETE_BODY]"), 
-					_S("[DIALOG_BUTTON_OK]"), 
-					_S(""), 
+#ifdef OPENFL_HOST
+				mApp->DoDialog(
+					Dialogs::DIALOG_INFO,
+					true,
+					_S("[ADVENTURE_COMPLETE_HEADER]"),
+					_S("[ADVENTURE_COMPLETE_BODY]"),
+					_S("[DIALOG_BUTTON_OK]"),
 					Dialog::BUTTONS_FOOTER
 				);
+#else
+				mApp->LawnMessageBox(
+					Dialogs::DIALOG_MESSAGE,
+					_S("[ADVENTURE_COMPLETE_HEADER]"),
+					_S("[ADVENTURE_COMPLETE_BODY]"),
+					_S("[DIALOG_BUTTON_OK]"),
+					_S(""),
+					Dialog::BUTTONS_FOOTER
+				);
+#endif
 			}
 		}
 		break;

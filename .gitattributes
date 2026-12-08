@@ -1,1 +1,2 @@
 include/** linguist-vendored
+*.inc linguist-language=C++

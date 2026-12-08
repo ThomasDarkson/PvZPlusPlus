@@ -456,11 +456,11 @@ MemoryImage* ReanimatorCache::MakeCachedZombieFrame(ZombieType theZombieType, bo
 
 	SDL_DisplayID display = SDL_GetPrimaryDisplay();
 	float scale = (float)SDL_GetCurrentDisplayMode(display)->h / 600.0f;
-	maxWidth *= scale;
-	maxHeight *= scale;
 
 	SDL3Image* aMemoryImage = MakeBlankSDL3Image(maxWidth, maxHeight);
 	SDL_SetRenderTarget(LawnApp::mSDLRenderer, (SDL_Texture*)aMemoryImage->mD3DData);
+	SDL_SetRenderDrawColor(LawnApp::mSDLRenderer, 0, 0, 0, SDL_ALPHA_TRANSPARENT);
+	SDL_RenderClear(LawnApp::mSDLRenderer);
 	Graphics aMemoryGraphics(aMemoryImage);
 	aMemoryGraphics.SetLinearBlend(true);
 
@@ -638,7 +638,7 @@ MemoryImage* ReanimatorCache::MakeCachedZombieFrame(ZombieType theZombieType, bo
 	else if (theZombieType == ZombieType::ZOMBIE_BUNGEE)
 	{
 		Reanimation aReanim;
-		int relativeY = maxHeight - 210 * scale;
+		int relativeY = (maxHeight - 210) * scale;
 		aReanim.ReanimationInitializeType(aPosX, aPosY, aZombieDef.mReanimationType);
 		aReanim.OverrideScale(scale, scale);
 
@@ -656,6 +656,8 @@ MemoryImage* ReanimatorCache::MakeCachedZombieFrame(ZombieType theZombieType, bo
 		Graphics aMemoryGraphics2(aMemoryImage2);
 		aMemoryGraphics2.SetLinearBlend(true);
 		SDL_SetRenderTarget(LawnApp::mSDLRenderer, (SDL_Texture*)aMemoryImage2->mD3DData);
+		SDL_SetRenderDrawColor(LawnApp::mSDLRenderer, 0, 0, 0, SDL_ALPHA_TRANSPARENT);
+		SDL_RenderClear(LawnApp::mSDLRenderer);
 		aReanim.Draw(&aMemoryGraphics2);
 		SDL_SetRenderTarget(LawnApp::mSDLRenderer, (SDL_Texture*)aMemoryImage->mD3DData);
 		aMemoryGraphics.DrawImageF(aMemoryImage2, 0, relativeY);

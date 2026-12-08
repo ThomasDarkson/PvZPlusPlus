@@ -555,6 +555,18 @@ void ReportAchievement::GiveAchievement(LawnApp* theApp, int theAchievement, boo
 	
 }
 
+void ReportAchievement::MarkAllAchievementsShown(LawnApp* theApp) {
+	if (!theApp || !theApp->mPlayerInfo)
+		return;
+
+	for (int i = 0; i < (int)MAX_ACHIEVEMENTS; i++)
+		if (theApp->mPlayerInfo->mEarnedAchievements[i])
+			theApp->mPlayerInfo->mShownAchievements[i] = true;
+#ifdef OPENFL_HOST
+	pvz_host_mark_achievements_shown(theApp);
+#endif
+}
+
                          
 void ReportAchievement::AchievementInitForPlayer(LawnApp* theApp) {
 	if (!theApp || !theApp->mPlayerInfo)
@@ -592,4 +604,5 @@ void ReportAchievement::AchievementInitForPlayer(LawnApp* theApp) {
 #ifdef OPENFL_HOST
     pvz_host_achievement_records(theApp);
 #endif
+	MarkAllAchievementsShown(theApp);
 }

@@ -12,6 +12,7 @@ namespace OpenPVZAchievements
     int profile = -1;
     bool explosiveKill = false;
     std::set<std::string> earned;
+    std::set<std::string> shown;
     std::map<std::string, int> progress;
     std::deque<std::string> pending;
     std::unique_ptr<MessageWidget> banner;
@@ -50,6 +51,7 @@ namespace OpenPVZAchievements
         banner.reset();
         pending.clear();
         earned.clear();
+        shown.clear();
         progress.clear();
         owner = app;
         profile = id;
@@ -59,14 +61,23 @@ namespace OpenPVZAchievements
         std::istringstream input(std::string(reinterpret_cast<const char*>(data.GetDataPtr()), data.GetDataLen()));
         std::string line;
         if (!std::getline(input, line)) return;
-        if (line == "PVZSCRIPTABLE_ACHIEVEMENTS_V2")
+        if (line == "PVZSCRIPTABLE_ACHIEVEMENTS_V2" || line == "PVZSCRIPTABLE_ACHIEVEMENTS_V3")
         {
+            const bool hasShown = line == "PVZSCRIPTABLE_ACHIEVEMENTS_V3";
             std::string type, key;
             while (input >> type >> key)
             {
                 if (type == "earned")
                 {
-                    if (key != "almanac_explorer") earned.insert(key);
+                    if (key != "almanac_explorer")
+                    {
+                        earned.insert(key);
+                        if (!hasShown) shown.insert(key);
+                    }
+                }
+                else if (type == "shown")
+                {
+                    shown.insert(key);
                 }
                 else if (type == "progress")
                 {
@@ -83,8 +94,9 @@ namespace OpenPVZAchievements
     {
         MkDir(GetAppDataFolder() + _S("userdata"));
         std::ostringstream output;
-        output << "PVZSCRIPTABLE_ACHIEVEMENTS_V2\n";
+        output << "PVZSCRIPTABLE_ACHIEVEMENTS_V3\n";
         for (const auto& key : earned) output << "earned " << key << '\n';
+        for (const auto& key : shown) if (earned.count(key)) output << "shown " << key << '\n';
         for (const auto& entry : progress) output << "progress " << entry.first << ' ' << entry.second << '\n';
         const auto record = output.str();
         if (!owner->WriteBytesToFile(path(), record.data(), static_cast<unsigned long>(record.size())))
@@ -198,6 +210,7 @@ void pvz_host_reset_achievement(LawnApp* app, const char* id)
     sync(app);
     if (profile < 0 || !id) return;
     if (earned.erase(id) == 0) return;
+    shown.erase(id);
     progress.erase(id);
     if (std::strcmp(id, "peking_express") == 0) progress.erase("peking_best_ms");
     if (std::strcmp(id, "enlightened") == 0)
@@ -207,6 +220,29 @@ void pvz_host_reset_achievement(LawnApp* app, const char* id)
             else ++it;
     }
     save();
+}
+
+std::vector<int> pvz_host_unshown_achievements(LawnApp* app)
+{
+    using namespace OpenPVZAchievements;
+    sync(app);
+    std::vector<int> result;
+    if (profile < 0) return result;
+    for (int i = 0; i < pvz_host_achievement_count(); ++i)
+        if (earned.count(definitions[i].id) && !shown.count(definitions[i].id))
+            result.push_back(MAX_ACHIEVEMENTS + i);
+    return result;
+}
+
+void pvz_host_mark_achievements_shown(LawnApp* app)
+{
+    using namespace OpenPVZAchievements;
+    sync(app);
+    if (profile < 0) return;
+    bool changed = false;
+    for (const auto& key : earned)
+        if (shown.insert(key).second) changed = true;
+    if (changed) save();
 }
 
 void pvz_host_earn(LawnApp* app, const char* id)
@@ -270,6 +306,7 @@ void pvz_host_clear_achievements()
     banner.reset();
     pending.clear();
     earned.clear();
+    shown.clear();
     progress.clear();
     icons.clear();
     owner = nullptr;

@@ -1,3 +1,22 @@
+# 2.0.1
+## Additions
+- Added a new entry to the Report a Bug Menu: `Also include a ZIP file of your save folder`
+
+## Changes
+- The Limbo page is now available by default
+- Adjusted the entries in the options menu so they can fit the menu
+- Improved Crazy Dave's animations
+
+## Fixes
+- Fixed an issue where the game would freeze on levels such as 4-4, 4-5 and 5-1
+- Fixed an issue where the game would freeze when you click Shop in the seed selection screen
+- Fixed an issue where you would get softlocked in the Zen Garden tutorial
+- Fixed a freeze that occurred after completing Adventure Mode for the first time
+- Fixed an issue where achievements you didn't unlock would show up after you beat a level
+- Fixed an issue where in the mystery sprouts page, if Adventure Mode had not been beaten at least once, it would say Page 5 of 4
+- Fixed an issue where the background would appear black on the screen where a new plant is unlocked
+- Fixed an issue where zombie portraits would appear glitched when returning to the almanac after playing or entering a level (Linux only)
+
 # 2.0.0
 ## Additions
 - Added Linux support

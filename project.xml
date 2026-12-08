@@ -1,5 +1,5 @@
 <project>
-    <meta title="Plants vs Zombies Plus Plus 2.0.0" package="com.thomasdarkson.pvzscriptable" version="2.0.0" company="ThomasDarkson" />
+    <meta title="Plants vs Zombies Plus Plus 2.0.1" package="com.thomasdarkson.pvzscriptable" version="2.0.1" company="ThomasDarkson" />
     <app main="Main" path="export" file="PvZ++" />
     <source path="openfl/source" />
     <haxelib name="hxcpp" version="4.3.2" />

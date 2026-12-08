@@ -51,6 +51,7 @@ Board::Board(LawnApp* theApp)
 	mApp->mBoard = this;
 #ifdef OPENFL_HOST
     pvz_host_achievement_board_reset(this, true);
+    ReportAchievement::MarkAllAchievementsShown(mApp);
 #endif
 	TodHesitationTrace("preboard");
 

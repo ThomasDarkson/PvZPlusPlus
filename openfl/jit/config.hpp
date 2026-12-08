@@ -23,6 +23,7 @@ using HMODULE = void*;
 #include <algorithm>
 #include <stdexcept>
 #include <string>
+#include <vector>
 #include <cstdint>
 #include <climits>
 #include <cstdio>
@@ -99,6 +100,8 @@ const PvzAchievementDefinition& pvz_host_achievement_definition(int index);
 bool pvz_host_achievement_earned(LawnApp*, const char* id);
 void pvz_host_reset_achievement(LawnApp*, const char* id);
 void pvz_host_earn(LawnApp*, const char* id);
+std::vector<int> pvz_host_unshown_achievements(LawnApp*);
+void pvz_host_mark_achievements_shown(LawnApp*);
 void pvz_host_achievement_progress(LawnApp*, const char* id, int amount, int target);
 void pvz_host_draw_achievement_icon(LawnApp*, Sexier::Graphics*, int index, int x, int y, bool earned);
 void pvz_host_achievement_plant(Board*, int seed, int column, int row);

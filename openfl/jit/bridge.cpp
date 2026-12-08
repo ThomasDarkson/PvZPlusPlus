@@ -333,7 +333,9 @@ namespace OpenPVZ
                 const bool tree = store->mGoToTreeNow;
                 KillStoreScreen();
                 if (mZenGarden && mBoard && mGameMode == GAMEMODE_CHALLENGE_ZEN_GARDEN)
-                    mZenGarden->FinishStoreVisit(tree);
+                {
+                    // do absolutely fuck all
+                }
                 else if (tree)
                 {
                     if (mGameSelector) KillGameSelector();

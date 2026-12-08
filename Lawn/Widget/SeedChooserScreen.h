@@ -119,6 +119,8 @@ public:
     void                    OnStartButton();
 #ifdef OPENFL_HOST
     std::deque<SexierString>  mHostedRepickWarnings;
+    bool mHostedStoreClosed = false;
+    bool mHostedStoreGoToTree = false;
     void                    ShowNextHostedRepickWarning();
     void                    UpdateHostedRepickWarning();
 #endif

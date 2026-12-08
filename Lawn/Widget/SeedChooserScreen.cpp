@@ -688,6 +688,20 @@ void SeedChooserScreen::UpdateCursor()
 void SeedChooserScreen::Update()
 {
 	Widget::Update();
+#ifdef OPENFL_HOST
+	if (mHostedStoreClosed)
+	{
+		mHostedStoreClosed = false;
+		if (mHostedStoreGoToTree)
+		{
+			mHostedStoreGoToTree = false;
+			mApp->KillBoard();
+			mApp->PreNewGame(GAMEMODE_TREE_OF_WISDOM, false);
+			return;
+		}
+		mApp->mMusic->MakeSureMusicIsPlaying(MUSIC_TUNE_CHOOSE_YOUR_SEEDS);
+	}
+#endif
 
 	float aScrollSpeed = 1 + abs(mScrollAmount) * 0.7f;
 	mScrollbar->mScrollValue = ClampFloat(mScrollbar->mScrollValue += mScrollAmount * aScrollSpeed, 0, mScrollbar->mScrollRange);
@@ -1004,6 +1018,13 @@ void SeedChooserScreen::ButtonDepress(int theId)
 	{
 		StoreScreen* aStore = mApp->ShowStoreScreen();
 		aStore->mBackButton->SetLabel(_S("[STORE_BACK_TO_GAME]"));
+#ifdef OPENFL_HOST
+		aStore->mHostedCloseCallback = [this](bool goToTree)
+		{
+			mHostedStoreGoToTree = goToTree;
+			mHostedStoreClosed = true;
+		};
+#else
 		aStore->WaitForResult();
 		if (aStore->mGoToTreeNow)
 		{
@@ -1011,6 +1032,7 @@ void SeedChooserScreen::ButtonDepress(int theId)
 			mApp->PreNewGame(GAMEMODE_TREE_OF_WISDOM, false);
 		}
 		else mApp->mMusic->MakeSureMusicIsPlaying(MUSIC_TUNE_CHOOSE_YOUR_SEEDS);
+#endif
 	}
 	else if (theId == SeedChooserScreen::SeedChooserScreen_Menu)
 	{

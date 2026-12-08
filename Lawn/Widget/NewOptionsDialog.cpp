@@ -26,9 +26,72 @@ using namespace Sexier;
 #include <SDL3/SDL.h>
 #endif
 #include <algorithm>
+#include <cstdlib>
+#include <string>
+#include <vector>
 
 namespace
 {
+    static SexierString LinuxSaveFolderText()
+    {
+#ifndef _WIN32
+        const char* xdg = std::getenv("XDG_DATA_HOME");
+        if (xdg && xdg[0] == '/')
+        {
+            SexierString path = xdg;
+            while (path.size() > 1 && path.back() == '/') path.pop_back();
+            return path == _S("/") ? _S("/pvzplusplus") : path + _S("/pvzplusplus");
+        }
+#endif
+        return _S("~/.local/share/pvzplusplus");
+    }
+
+    static const SexierChar* const BugOsNote = _S("Please state your OS and PvZ Plus Plus version");
+    static const SexierChar* const BugZipNote = _S("Also include A ZIP file of your save folder");
+    static const SexierChar* const BugWindowsLabel = _S("On Windows, your save folder is located at:");
+    static const SexierChar* const BugWindowsPath = _S("%USERPROFILE%\\AppData\\Roaming\\ThomasDarkson\\openPVZ");
+    static const SexierChar* const BugLinuxLabel = _S("On Linux, it is located at:");
+
+    static const int PathSeparatorWidth = 9;
+
+    static std::vector<SexierString> SplitPath(const SexierString& path)
+    {
+        std::vector<SexierString> parts(1);
+        for (SexierChar c : path)
+        {
+            if (c == _S('\\')) parts.emplace_back();
+            else parts.back().push_back(c);
+        }
+        return parts;
+    }
+
+    static int PathWidth(Font* font, const SexierString& path)
+    {
+        const std::vector<SexierString> parts = SplitPath(path);
+        int width = PathSeparatorWidth * int(parts.size() - 1);
+        for (const SexierString& part : parts) width += font->StringWidth(part);
+        return width;
+    }
+
+    static void DrawPathCentered(Graphics* g, Font* font, const SexierString& path, int centerX, int baseline, const Color& color)
+    {
+        const std::vector<SexierString> parts = SplitPath(path);
+        int x = centerX - PathWidth(font, path) / 2;
+        const int top = baseline - font->GetAscent() + 2;
+        for (size_t i = 0; i < parts.size(); ++i)
+        {
+            TodDrawString(g, parts[i], x, baseline, font, color, DS_ALIGN_LEFT);
+            x += font->StringWidth(parts[i]);
+            if (i + 1 < parts.size())
+            {
+                g->SetColor(color);
+                g->DrawLine(x + 2, top, x + PathSeparatorWidth - 3, baseline + 1);
+                g->DrawLine(x + 3, top, x + PathSeparatorWidth - 2, baseline + 1);
+                x += PathSeparatorWidth;
+            }
+        }
+    }
+
     static SexierString CreditsVersion(const SexierString& version)
     {
         if (std::count(version.begin(), version.end(), _S('.')) == 3 &&
@@ -57,7 +120,9 @@ namespace
     {
         static constexpr int FirstCreditBaseline = 146;
         static constexpr int CreditLineSpacing = 24;
-        static constexpr int ContentShiftLeft = 8;
+        static constexpr int ContentShiftLeft = 16;
+        static constexpr int ButtonShiftLeft = 8;
+        static constexpr int ReportBugButtonY = 336;
         int mPressedLink = -1;
         const bool mReportBug;
         const CreditsEntry* Entries() const { return mReportBug ? bugEntries : creditsEntries; }
@@ -85,11 +150,42 @@ namespace
         {
         }
 
+        int PreferredHeight(int minHeight) const
+        {
+            const int top = IMAGE_DIALOG_TOPLEFT->mHeight + DIALOG_HEADER_OFFSET;
+            const int bottom = (mTallBottom ? IMAGE_DIALOG_BIGBOTTOMLEFT : IMAGE_DIALOG_BOTTOMLEFT)->mHeight;
+            const int tile = IMAGE_DIALOG_CENTERLEFT->mHeight;
+            if (tile <= 0) return minHeight;
+            return top + bottom + ((minHeight - top - bottom + tile - 1) / tile) * tile;
+        }
+
+        int PreferredWidth(int minWidth) const
+        {
+            int textWidth = 0;
+            for (int i = 0; i < EntryCount(); ++i)
+                textWidth = pvz_max(textWidth, mLinesFont->StringWidth(Entries()[i].prefix) + mLinesFont->StringWidth(Entries()[i].name));
+            if (mReportBug)
+            {
+                textWidth = pvz_max(textWidth, PathWidth(mLinesFont, BugWindowsPath));
+                for (const SexierChar* line : {BugOsNote, BugZipNote, BugWindowsLabel, BugLinuxLabel})
+                    textWidth = pvz_max(textWidth, mLinesFont->StringWidth(line));
+                textWidth = pvz_max(textWidth, mLinesFont->StringWidth(LinuxSaveFolderText()));
+            }
+            const int insets = mBackgroundInsets.mLeft + mBackgroundInsets.mRight + mContentInsets.mLeft + mContentInsets.mRight;
+            const int needed = textWidth + insets + ContentShiftLeft * 2 + 24;
+            if (needed <= minWidth) return minWidth;
+            const int edges = IMAGE_DIALOG_TOPLEFT->mWidth + IMAGE_DIALOG_TOPRIGHT->mWidth;
+            const int tile = IMAGE_DIALOG_TOPMIDDLE->mWidth;
+            if (tile <= 0) return needed;
+            return edges + ((needed - edges + tile - 1) / tile) * tile;
+        }
+
         void Resize(int x, int y, int width, int height) override
         {
             LawnDialog::Resize(x, y, width, height);
             const int buttonWidth = mLawnYesButton->mWidth;
-            mLawnYesButton->Resize((width - buttonWidth) / 2 - ContentShiftLeft, 224, buttonWidth, mLawnYesButton->mHeight);
+            mLawnYesButton->Resize((width - buttonWidth) / 2 - ButtonShiftLeft, mReportBug ? ReportBugButtonY : 224,
+                buttonWidth, mLawnYesButton->mHeight);
         }
 
         void Draw(Graphics* g) override
@@ -111,8 +207,18 @@ namespace
             }
             if (mReportBug)
             {
-                TodDrawString(g, _S("Please state your OS and PvZ Plus Plus version"), mWidth / 2 - ContentShiftLeft, 194,
+                const int centerX = mWidth / 2 - ContentShiftLeft;
+                TodDrawString(g, BugOsNote, centerX, 194,
                     mLinesFont, mColors[Dialog::COLOR_LINES], DS_ALIGN_CENTER);
+                TodDrawString(g, BugZipNote, centerX, 222,
+                    mLinesFont, mColors[Dialog::COLOR_LINES], DS_ALIGN_CENTER);
+                TodDrawString(g, BugWindowsLabel, centerX, 242,
+                    mLinesFont, mColors[Dialog::COLOR_LINES], DS_ALIGN_CENTER);
+                DrawPathCentered(g, mLinesFont, BugWindowsPath, centerX, 262, Color(160, 220, 255));
+                TodDrawString(g, BugLinuxLabel, centerX, 282,
+                    mLinesFont, mColors[Dialog::COLOR_LINES], DS_ALIGN_CENTER);
+                TodDrawString(g, LinuxSaveFolderText(), centerX, 302,
+                    mLinesFont, Color(160, 220, 255), DS_ALIGN_CENTER);
             }
         }
 
@@ -227,6 +333,12 @@ static void PlaceReportBugButton(NewOptionsDialog* dialog)
     dialog->mReportBugButton->Resize(screenX - dialog->mX, screenY - dialog->mY, ReportBugWidth, ReportBugHeight);
 }
 
+#endif
+
+#ifdef OPENFL_HOST
+static const int OptionsEntriesOffsetY = 16;
+#else
+static const int OptionsEntriesOffsetY = 0;
 #endif
 
           
@@ -475,6 +587,18 @@ void NewOptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
     mAlmanacButton->mBtnNoDraw = true;
     mRestartButton->mBtnNoDraw = true;
     mBackToMainButton->mBtnNoDraw = true;
+    mMusicVolumeSlider->mY += OptionsEntriesOffsetY;
+    mSfxVolumeSlider->mY += OptionsEntriesOffsetY;
+    mHardwareAccelerationCheckbox->mY += OptionsEntriesOffsetY;
+    mFullscreenCheckbox->mY += OptionsEntriesOffsetY;
+    mWindowSizePreviousButton->mY += OptionsEntriesOffsetY;
+    mWindowSizeNextButton->mY += OptionsEntriesOffsetY;
+    mFpsLimitButton->mY += OptionsEntriesOffsetY;
+    mSharpnessSlider->mY += OptionsEntriesOffsetY;
+    mAlmanacButton->mY += OptionsEntriesOffsetY;
+    mRestartButton->mY += OptionsEntriesOffsetY;
+    mBackToMainButton->mY += OptionsEntriesOffsetY;
+    mScriptableCreditsButton->mY += OptionsEntriesOffsetY;
     mBackToGameButton->mY += 119;
 #endif
 
@@ -535,15 +659,15 @@ void NewOptionsDialog::Draw(Sexier::Graphics* g)
      
           
     {
-        TodDrawString(g, TodStringTranslate(_S("[MUSIC_LABEL]")), 186, 140 + aMusicOffset, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
-        TodDrawString(g, TodStringTranslate(_S("[SOUND_LABEL]")), 186, 167 + aSfxOffset, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
+        TodDrawString(g, TodStringTranslate(_S("[MUSIC_LABEL]")), 186, 140 + aMusicOffset + OptionsEntriesOffsetY, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
+        TodDrawString(g, TodStringTranslate(_S("[SOUND_LABEL]")), 186, 167 + aSfxOffset + OptionsEntriesOffsetY, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
 #ifdef OPENFL_HOST
         TodDrawString(g, _S("Resolution"), 187, mWindowSizePreviousButton->mY + 22, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
         TodDrawString(g, _S("FPS limit"), 202, mFpsLimitButton->mY + 22, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
         TodDrawString(g, StrFormat("Sharpness %d%%", pvz_sharpness()), 202, mSharpnessSlider->mY + 21, FONT_DWARVENTODCRAFT15, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
 #endif
-        TodDrawString(g, _S("VSync"), 274, 197 + a3DAccelOffset, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
-        TodDrawString(g, TodStringTranslate(_S("[FULLSCREEN_LABEL]")), 274, 229 + aFullScreenOffset, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
+        TodDrawString(g, _S("VSync"), 274, 197 + a3DAccelOffset + OptionsEntriesOffsetY, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
+        TodDrawString(g, TodStringTranslate(_S("[FULLSCREEN_LABEL]")), 274, 229 + aFullScreenOffset + OptionsEntriesOffsetY, FONT_DWARVENTODCRAFT18, aTextColor, DrawStringJustification::DS_ALIGN_RIGHT);
     }
 }
 
@@ -673,7 +797,7 @@ void NewOptionsDialog::ButtonDepress(int theId)
     if (theId == NewOptionsDialog_ReportBug)
     {
         auto* report = new ScriptableCreditsDialog(mApp, true);
-        mApp->CenterDialog(report, 630, 310);
+        mApp->CenterDialog(report, report->PreferredWidth(630), report->PreferredHeight(408));
         mApp->AddDialog(report);
         mWidgetManager->SetFocus(report);
         return;

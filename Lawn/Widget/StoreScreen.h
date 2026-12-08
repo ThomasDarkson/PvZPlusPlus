@@ -5,6 +5,9 @@
 #include "../System/PlayerInfo.h"
 #include "../../Sexier.TodLib/DataArray.h"
 #include "../../SexierAppFramework/Dialog.h"
+#ifdef OPENFL_HOST
+#include <functional>
+#endif
 using namespace std;
 using namespace Sexier;
 
@@ -84,6 +87,7 @@ public:
                bool             CanAffordItem(StoreItem theStoreItem);
     void                        PurchaseItem(StoreItem theStoreItem);
 #ifdef OPENFL_HOST
+    std::function<void(bool)> mHostedCloseCallback;
     int mHostedDialog = -1;
     int mHostedDialogAction = 0;
     StoreItem mHostedPendingItem = STORE_ITEM_INVALID;

@@ -615,15 +615,20 @@ void StoreScreen::Draw(Graphics* g)
     if (!mPrevButton->mDisabled)
     {
         int aNumPages = 0;
+        int aCurrentPageNumber = 0;
         for (StorePages aPage = STORE_PAGE_SLOT_UPGRADES; aPage < NUM_STORE_PAGES; aPage = (StorePages)(aPage + 1))
         {
             if (IsPageShown(aPage))
             {
                 aNumPages++;
+                if (aPage <= mPage)
+                {
+                    aCurrentPageNumber = aNumPages;
+                }
             }
         }
 
-        SexierString aPageString = TodReplaceNumberString(TodReplaceNumberString(_S("[STORE_PAGE]"), _S("{PAGE}"), mPage + 1), _S("{NUM_PAGES}"), aNumPages);
+        SexierString aPageString = TodReplaceNumberString(TodReplaceNumberString(_S("[STORE_PAGE]"), _S("{PAGE}"), aCurrentPageNumber), _S("{NUM_PAGES}"), aNumPages);
         TodDrawString(g, aPageString, STORESCREEN_PAGESTRING_X, STORESCREEN_COINBANK_Y - 60, Sexier::FONT_BRIANNETOD12, Color(125, 125, 125), DS_ALIGN_CENTER);
     }
 
@@ -790,6 +795,11 @@ void StoreScreen::Update()
 {
 #ifdef OPENFL_HOST
     UpdateHostedDialog();
+    if (mResult != 0x7fffffff)
+    {
+        mApp->KillDialog(mId);
+        return;
+    }
 #endif
     mApp->mMusic->MakeSureMusicIsPlaying(MUSIC_TUNE_TITLE_CRAZY_DAVE_MAIN_THEME);
     mApp->UpdateCrazyDave();
@@ -976,6 +986,13 @@ void StoreScreen::RemovedFromManager(WidgetManager* theWidgetManager)
     RemoveWidget(mNextButton);
     RemoveWidget(mOverlayWidget);
     mApp->CrazyDaveDie();
+#ifdef OPENFL_HOST
+    if (mHostedCloseCallback)
+    {
+        auto callback = std::move(mHostedCloseCallback);
+        callback(mGoToTreeNow);
+    }
+#endif
 }
 
           

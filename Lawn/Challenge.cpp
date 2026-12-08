@@ -5625,7 +5625,7 @@ void Challenge::SquirrelFound(GridItem* theSquirrel)
 		Zombie* aZombie = mBoard->AddZombieInRow(ZOMBIE_NORMAL, theSquirrel->mGridY, 0);
 		aZombie->mPosX = mBoard->GridToPixelX(theSquirrel->mGridX, theSquirrel->mGridY);
 		theSquirrel->GridItemDie();
-		mBoard->DisplayAdvice(_S("[ADVICE_SQUIRREL_ZOMBIE]"), MESSAGE_STYLE_HINT_FAST, ADVICE_NONE);
+		mBoard->DisplayAdvice(_S("[ADVICE_SQUIRREL_ZOMBIE]"), MESSAGE_STYLE_HINT_TALL_FAST, ADVICE_NONE);
 	}
 	else
 	{

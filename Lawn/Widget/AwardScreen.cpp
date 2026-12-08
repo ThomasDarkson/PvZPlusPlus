@@ -14,6 +14,9 @@
 #include "../../Sexier.TodLib/TodFoley.h"
 #include "../../Sexier.TodLib/TodCommon.h"
 #include "../../Sexier.TodLib/TodStringFile.h"
+#ifdef OPENFL_HOST
+#include "../../openfl/jit/config.hpp"
+#endif
 #include "AchievementsScreen.h"
 #include "../../SexierAppFramework/WidgetManager.h"
 
@@ -46,6 +49,21 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 			}
 		}
 
+#ifdef OPENFL_HOST
+		for (int aId : pvz_host_unshown_achievements(mApp)) {
+			mShowingAchievements = true;
+
+			AchievementScreenItem aAchievementItem{};
+			aAchievementItem.mId = aId;
+			aAchievementItem.mStartAnimTime = 100 * mAchievementItems.size() + 150;
+			aAchievementItem.mEndAnimTime = aAchievementItem.mStartAnimTime + 100;
+			aAchievementItem.mStartY = 750;
+			aAchievementItem.mY = aAchievementItem.mStartY;
+			mAchievementItems.push_back(aAchievementItem);
+		}
+		pvz_host_mark_achievements_shown(mApp);
+#endif
+
 		if (mShowingAchievements)
 		{
 			TodLoadResources("DelayLoad_ChallengeScreen");
@@ -53,11 +71,14 @@ AwardScreen::AwardScreen(LawnApp* theApp, AwardType theAwardType, bool theShowin
 
 		if (!mAchievementItems.empty()) {
 			                                                            
-			int aDestY = 284 - ((76 * mAchievementItems.size()) / 2);
+			int aStep = 76;
+			if (mAchievementItems.size() > 6)
+				aStep = 456 / (int)mAchievementItems.size();
+			int aDestY = 284 - ((aStep * (int)mAchievementItems.size()) / 2);
 
 			for (size_t j = 0; j < mAchievementItems.size(); j++) {
 				mAchievementItems[j].mDestY = aDestY;
-				aDestY += 76;
+				aDestY += aStep;
 			}
 		}
 
@@ -251,7 +272,17 @@ bool AwardScreen::IsPaperNote()
           
 void AwardScreen::DrawBottom(Graphics* g, const SexierString& theTitle, const SexierString& theAward, const SexierString& theMessage)
 {
-	g->DrawImage(Sexier::IMAGE_AWARDSCREEN_BACK, 0, 0);
+	static Image* aWideBack = nullptr;
+	static bool aWideBackTried = false;
+	if (!aWideBackTried)
+	{
+		aWideBackTried = true;
+		aWideBack = gSexierAppBase->GetImage(_S("../widescreen-assets/menu/awardscreen_back"), false);
+	}
+	if (aWideBack)
+		g->DrawImage(aWideBack, (BOARD_WIDTH - aWideBack->mWidth) / 2, (BOARD_HEIGHT - aWideBack->mHeight) / 2);
+	else
+		g->DrawImage(Sexier::IMAGE_AWARDSCREEN_BACK, 0, 0);
 	TodDrawString(g, theTitle, BOARD_WIDTH / 2, 58, Sexier::FONT_DWARVENTODCRAFT24, Color(213, 159, 43), DS_ALIGN_CENTER);
 	TodDrawString(g, theAward, BOARD_WIDTH / 2, 326, Sexier::FONT_DWARVENTODCRAFT18YELLOW, Color::White, DS_ALIGN_CENTER);
 	TodDrawStringWrapped(g, theMessage, Rect(285, 360, 230, 90), Sexier::FONT_BRIANNETOD16, Color(40, 50, 90), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
@@ -543,13 +574,33 @@ void AwardScreen::StartButtonPressed()
 			{
 				StoreScreen* aStore = mApp->ShowStoreScreen();
 				aStore->SetupForIntro(601);
+#ifdef OPENFL_HOST
+				LawnApp* app = mApp;
+				aStore->mHostedCloseCallback = [app](bool)
+				{
+					app->KillAwardScreen();
+					app->PreNewGame(GAMEMODE_ADVENTURE, false);
+				};
+				return;
+#else
 				aStore->WaitForResult(true);
+#endif
 			}
 			else if (aLevel == 42)
 			{
 				StoreScreen* aStore = mApp->ShowStoreScreen();
 				aStore->SetupForIntro(3100);
+#ifdef OPENFL_HOST
+				LawnApp* app = mApp;
+				aStore->mHostedCloseCallback = [app](bool)
+				{
+					app->KillAwardScreen();
+					app->PreNewGame(GAMEMODE_ADVENTURE, false);
+				};
+				return;
+#else
 				aStore->WaitForResult(true);
+#endif
 			}
 			else if (aLevel == 45)
 			{
@@ -610,8 +661,24 @@ void AwardScreen::DrawAchievements(Graphics* g) {
 	TodDrawString(g, _S("ACHIEVEMENTS"), BOARD_WIDTH / 2, 58, FONT_HOUSEOFTERROR28, Color(220, 220, 220), DS_ALIGN_CENTER);
 
 	for (int i = 0; i < (int)mAchievementItems.size(); i++) {
-		SexierString aAchievementName = TodStringTranslate(gAchievementList[mAchievementItems[i].mId].name);
-		SexierString aAchievementDesc = gAchievementList[mAchievementItems[i].mId].description;
+		SexierString aAchievementName;
+		SexierString aAchievementDesc;
+		const int aId = mAchievementItems[i].mId;
+#ifdef OPENFL_HOST
+		if (aId >= (int)MAX_ACHIEVEMENTS) {
+			const auto& aDef = pvz_host_achievement_definition(aId - (int)MAX_ACHIEVEMENTS);
+			aAchievementName = StringToSexierString(aDef.title);
+			aAchievementDesc = StringToSexierString(aDef.description);
+			aAchievementName.append(_S(" Earned!"));
+			pvz_host_draw_achievement_icon(mApp, g, aId, 240 + 7, mAchievementItems[i].mY + 17, true);
+			TodDrawString(g, aAchievementName, BOARD_WIDTH / 2 + 50, mAchievementItems[i].mY + 25, FONT_DWARVENTODCRAFT15, Color(224, 187, 98), DS_ALIGN_CENTER);
+			Rect aScriptRect = Rect(300, mAchievementItems[i].mY + 20, 300, 60);
+			TodDrawStringWrapped(g, aAchievementDesc, aScriptRect, FONT_DWARVENTODCRAFT12, Color(255, 255, 255), DS_ALIGN_CENTER_VERTICAL_MIDDLE);
+			continue;
+		}
+#endif
+		aAchievementName = TodStringTranslate(gAchievementList[aId].name);
+		aAchievementDesc = gAchievementList[aId].description;
 
 		aAchievementName.append(_S(" Earned!"));
 #ifdef _HAS_UNUSED_ACHIEVEMENTS

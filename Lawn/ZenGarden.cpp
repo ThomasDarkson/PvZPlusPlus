@@ -2571,7 +2571,15 @@ void ZenGarden::OpenStore()
     }
     aStore->mBackButton->SetLabel(_S("[STORE_BACK_TO_GAME]"));
     aStore->mPage = StorePages::STORE_PAGE_ZEN1;
-#ifndef OPENFL_HOST
+#ifdef OPENFL_HOST
+    {
+        ZenGarden* aGarden = this;
+        aStore->mHostedCloseCallback = [aGarden](bool goToTree)
+        {
+            aGarden->FinishStoreVisit(goToTree);
+        };
+    }
+#else
     aStore->WaitForResult(false);
     const bool goToTree = aStore->mGoToTreeNow;
     mApp->KillStoreScreen();
