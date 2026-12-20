@@ -1,3 +1,4 @@
+#include "CloudyDay.h"
 #include "Coin.h"
 #include "Board.h"
 #include "Plant.h"
@@ -2353,6 +2354,7 @@ void Challenge::Update()
         mZombieTrap.Update();
         return;
     }
+    CloudyDay::Update(mBoard);
     if (mApp->mGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON)
     {
         mHeavyWeapon.Update();
@@ -3462,7 +3464,14 @@ void Challenge::DrawStormFlash(Graphics* g, int theTime, int theMaxAmount)
           
 void Challenge::DrawWeather(Graphics* g)
 {
-	if (mApp->IsStormyNightLevel() || mApp->mGameMode == GAMEMODE_CHALLENGE_RAINING_SEEDS)
+	const int cloudyPhase = CloudyDay::WeatherPhase(mBoard);
+	const bool cloudyRain = CloudyDay::Active(mApp) &&
+		(cloudyPhase == 2 || (cloudyPhase == 4 && CloudyDay::PhaseSeconds(mBoard) < 1.0));
+	if (!cloudyRain && (mBoard->mPaused || mApp->GetDialogCount() > 0 ||
+		(mApp->mWidgetManager && mApp->mWidgetManager->mBaseModalWidget)))
+		return;
+
+	if (cloudyRain || mApp->IsStormyNightLevel() || mApp->mGameMode == GAMEMODE_CHALLENGE_RAINING_SEEDS)
 		DrawRain(g);
 
 	if (mApp->IsStormyNightLevel())
@@ -3472,7 +3481,12 @@ void Challenge::DrawWeather(Graphics* g)
           
 void Challenge::DrawRain(Graphics* g)
 {
-	if (mBoard->mCutScene->IsBeforePreloading() || !mApp->Is3DAccelerated())
+	const int cloudyPhase = CloudyDay::WeatherPhase(mBoard);
+	const bool cloudyRain = CloudyDay::Active(mApp) &&
+		(cloudyPhase == 2 || (cloudyPhase == 4 && CloudyDay::PhaseSeconds(mBoard) < 1.0));
+	if ((!cloudyRain && (mBoard->mPaused || mApp->GetDialogCount() > 0 ||
+		(mApp->mWidgetManager && mApp->mWidgetManager->mBaseModalWidget))) ||
+		mBoard->mCutScene->IsBeforePreloading() || (!cloudyRain && !mApp->Is3DAccelerated()))
 		return;
 
 	int aBoardOffsetX;
@@ -6224,6 +6238,13 @@ void Challenge::TreeOfWisdomOpenStore()
 	StoreScreen* aStore = mApp->ShowStoreScreen();
 	aStore->mBackButton->SetLabel(_S("[STORE_BACK_TO_GAME]"));
 	aStore->mPage = STORE_PAGE_ZEN2;
+#ifdef OPENFL_HOST
+	aStore->mHostedCloseCallback = [app = mApp](bool)
+	{
+		if (app->mMusic && app->mGameMode == GAMEMODE_TREE_OF_WISDOM)
+			app->mMusic->MakeSureMusicIsPlaying(MUSIC_TUNE_ZEN_GARDEN);
+	};
+#endif
 #ifndef OPENFL_HOST
 	aStore->WaitForResult(true);
 	mApp->mMusic->MakeSureMusicIsPlaying(MUSIC_TUNE_ZEN_GARDEN);

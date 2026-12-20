@@ -82,6 +82,7 @@ void pvz_host_fill_viewport(Sexier::Graphics* g);
 
 class LawnApp;
 void pvz_host_queue_achievement(LawnApp* app, const std::string& name);
+void pvz_host_queue_achievement(LawnApp* app, int achievementIndex);
 void pvz_host_update_achievements(LawnApp* app);
 void pvz_host_draw_achievements(LawnApp* app, Sexier::Graphics* g);
 void pvz_host_clear_achievements();
@@ -119,6 +120,7 @@ void pvz_host_achievement_mower_lost(LawnMower*, bool activated);
 int pvz_host_peking_best_time(LawnApp*);
 void pvz_host_peking_finish(LawnApp*, int elapsedMs);
 void pvz_host_achievement_garden(LawnApp*, int seed);
+void pvz_host_achievement_rip_lost(Board*);
 
 namespace Sexier { class Buffer; }
 void pvz_host_achievement_fog(Board*);

@@ -1,3 +1,6 @@
+#include <map>
+#include "../CloudyDay.h"
+#include "../../openfl/jit/config.hpp"
 #include "QuickplayScreen.h"
 #include "../../Resources.h"
 #include "../../LawnApp.h"
@@ -109,16 +112,36 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 	mDayStageButton->mTranslateX = 0;
 	mDayStageButton->mTranslateY = 0;
 
+    mCloudyButton = MakeNewButton(-100, this, _S(""), nullptr, IMAGE_BLANK, IMAGE_BLANK, IMAGE_BLANK);
+    mCloudyButton->mBtnNoDraw = true;
+    mCloudyButton->Resize(584, 291, 154, 197);
+#ifdef OPENFL_HOST
+    mCloudyButton->mHostedHitImage = pvz_host_dialog_image("cloudy_day_button");
+#endif
+    for (int index = 0; index < 13; ++index)
+    {
+        auto* button = new ButtonWidget(200 + index, this);
+        button->mFrameNoDraw = true;
+        button->mDoFinger = true;
+        button->mVisible = button->mMouseVisible = false;
+        button->Resize(10 + index * 186, 35, IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT->mWidth,
+            IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT->mHeight);
+        mCloudyLevelButtons[index] = button;
+    }
+    mCloudyButton->SetDisabled(!CloudyDay::Unlocked(mApp));
+    mCloudyButton->mVisible = true;
+    mCloudyButton->mMouseVisible = CloudyDay::Unlocked(mApp);
+
 	thePreviousId = -1;
 	theCurrentId = 1;
 
-	const int aPlayerLevel = mApp->mPlayerInfo ? mApp->mPlayerInfo->mLevel : 1;
+	const int aPlayerLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel;
 
 	for (int i = 0; i < FINAL_LEVEL; i++) {
 		int aLevel = i + 1;
 		int aStage = (int) (i / 10.0f);
 		int aSubLevel = aLevel % 10;
-		ButtonWidget* aLevelButton = new ButtonWidget(QuickplayWidget::Quickplay_LevelBase + aLevel, this);
+		ButtonWidget* aLevelButton = new ButtonWidget(QuickplayWidget::Quickplay_RIP + aLevel, this);
 		mLevelButtons[i] = aLevelButton;
 		aLevelButton->mDoFinger = true;
 		aLevelButton->mFrameNoDraw = true;
@@ -126,7 +149,7 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
         aLevelButton->mMouseVisible = false;
 #endif
 		aLevelButton->Resize(10 + 186 * aSubLevel, -IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT->mHeight, IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT->mWidth, IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT->mHeight);
-		if (mApp->HasFinishedAdventure())
+		if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 		{
 			aLevelButton->mVisible = true;
 		}
@@ -138,7 +161,7 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 
 	mPreviousScrollPosition = 0;
 
-	if (mApp->HasFinishedAdventure())
+	if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 	{
 		mMaxScrollPosition = 1069;
 	}
@@ -147,7 +170,7 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 		mMaxScrollPosition = 20 + 186 * pvz_min(aPlayerLevel - 1, 9) + 175 - BOARD_WIDTH;
 	}
 
-	if (mApp->HasFinishedAdventure())
+	if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 	{
 		mNightStageButton->SetDisabled(false);
 		mPoolStageButton->SetDisabled(false);
@@ -181,10 +204,26 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 	mBackButton->mTranslateX = 0;
 	mBackButton->mTranslateY = 0;
 
-
+	mRIPButton = MakeNewButton(
+		QuickplayWidget::Quickplay_RIP,
+		this,
+		_S(""),
+		nullptr,
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK,
+		Sexier::IMAGE_BLANK
+	);
+	mRIPButton->mClip = false;
+	mRIPButton->Resize(11.85f, 311, 99, 96);
+	mRIPButton->mTranslateX = 0;
+	mRIPButton->mTranslateY = 0;
+	mRIPButton->mVisible = mRIPButton->mMouseVisible = mApp->HasFinishedAdventure();
+	mRIPButton->SetDisabled(!mApp->HasFinishedAdventure());
 }
 
 QuickplayWidget::~QuickplayWidget() {
+    delete mCloudyButton;
+    for (auto* button : mCloudyLevelButtons) delete button;
 	if (mPoolStageButton)
 		delete mPoolStageButton;
 	if (mNightStageButton)
@@ -198,6 +237,8 @@ QuickplayWidget::~QuickplayWidget() {
 	for (ButtonWidget* aLevelButton : mLevelButtons) delete aLevelButton;
 	if (mBackButton)
 		delete mBackButton;
+	if (mRIPButton)
+		delete mRIPButton;
 }
 
 void QuickplayWidget::Update() {
@@ -309,9 +350,9 @@ void QuickplayWidget::Update() {
 			mSwitchStagesCounter = 50;
 			mHasFinishedSliding = true;
 
-			const int aPlayerLevel = mApp->mPlayerInfo ? mApp->mPlayerInfo->mLevel : 1;
+			const int aPlayerLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel;
 
-			if (mApp->HasFinishedAdventure())
+			if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 			{
 				mNightStageButton->SetDisabled(false);
 				mPoolStageButton->SetDisabled(false);
@@ -337,7 +378,7 @@ void QuickplayWidget::Update() {
 					const int theLevel = 10 * aCurStage + aLevel;
 					ButtonWidget* aLevelButton = mLevelButtons[theLevel];
 
-					if (mApp->HasFinishedAdventure())
+					if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 					{
 						aLevelButton->mVisible = true;
 					}
@@ -421,12 +462,68 @@ void QuickplayWidget::Update() {
 	mScrollPosition = ClampFloat(mScrollPosition + mScrollAmount * aScrollSpeed, 0, mMaxScrollPosition);
 	mScrollAmount *= 0.9f;
 #ifdef OPENFL_HOST
+    if (mCloudySelected && mHasFinishedSliding && !mIsSlidingOut && mCloudySlideInCounter > 0)
+        --mCloudySlideInCounter;
     LayoutHostedLevels();
 #endif
 }
 
+static Image* TryRIPImage(const char* theName)
+{
+	static std::map<std::string, Image*> aCache;
+	auto aFound = aCache.find(theName);
+	if (aFound != aCache.end()) return aFound->second;
+	Image* anImage = nullptr;
+#ifdef OPENFL_HOST
+	anImage = gSexierAppBase->GetImage(std::string("../widescreen-assets/dialogs/") + theName, false);
+#endif
+	aCache[theName] = anImage;
+	return anImage;
+}
+
+static void DrawRIPLever(Graphics* g, bool theOn)
+{
+	Image* aHolder = TryRIPImage("rip_lever_holder");
+	Image* aStick = TryRIPImage(theOn ? "rip_lever_stick_pressed" : "rip_lever_stick");
+	if (aHolder && aStick)
+	{
+		g->DrawImageF(aHolder, 11.85f, 311.0f);
+		if (!theOn) g->DrawImage(aStick, 72, 318);
+		else g->DrawImage(aStick, 69, 374);
+		return;
+	}
+	g->SetColor(Color(40, 40, 40));
+	g->FillRect(12, 311, 99, 96);
+	g->SetColor(theOn ? Color(200, 40, 40) : Color(110, 110, 110));
+	g->FillRect(16, 315, 91, 88);
+	g->SetColor(Color::White);
+	TodDrawString(g, _S("R.I.P."), 61, 355, FONT_DWARVENTODCRAFT18, Color::White, DS_ALIGN_CENTER);
+	TodDrawString(g, theOn ? _S("ON") : _S("OFF"), 61, 377, FONT_DWARVENTODCRAFT18, Color::White, DS_ALIGN_CENTER);
+}
+
 void QuickplayWidget::Draw(Graphics* g) {
+    const bool cloudyUnlocked = CloudyDay::Unlocked(mApp);
+    mCloudyButton->SetDisabled(!cloudyUnlocked || mIsSlidingOut || !mHasFinishedSliding);
+    mCloudyButton->mVisible = true;
+    mCloudyButton->mMouseVisible = cloudyUnlocked && !mIsSlidingOut && mHasFinishedSliding;
 	g->DrawImage(IMAGE_ZOMBATAR_MAIN_BG, 0, 0);
+	if (mApp->HasFinishedAdventure()) DrawRIPLever(g, mApp->mRIPMode);
+
+    if (mCloudyButton->mVisible)
+    {
+        const char* cloudyImage = !cloudyUnlocked ? "cloudy_day_button_blank" :
+            (mCloudySelected || mCloudyButton->mIsDown) && !mIsSlidingOut ? "cloudy_day_button_pressed" :
+            mCloudyButton->mIsOver && !mCloudyButton->mDisabled && !mIsSlidingOut ? "cloudy_day_button_hover" :
+            "cloudy_day_button";
+        const bool normalImage = std::string(cloudyImage) == "cloudy_day_button";
+        const int drawWidth = normalImage ? 161 : mCloudyButton->mWidth;
+        const int drawHeight = normalImage ? 203 : mCloudyButton->mHeight;
+        const int drawX = normalImage ? mCloudyButton->mX - (drawWidth - mCloudyButton->mWidth) / 2 : mCloudyButton->mX;
+        const int drawY = normalImage ? mCloudyButton->mY - (drawHeight - mCloudyButton->mHeight) / 2 : mCloudyButton->mY;
+        g->DrawImage(pvz_host_dialog_image(cloudyImage), drawX, drawY, drawWidth, drawHeight);
+    }
+
+
 	Graphics leafG(*g);
 	leafG.mTransX -= BOARD_WIDTH;
 	for (int i = 0; i < 3; i++)
@@ -434,16 +531,18 @@ void QuickplayWidget::Draw(Graphics* g) {
 		mApp->ReanimationGet(mApp->mGameSelector->mFlowerReanimID[i])->Draw(&leafG);
 	}
 
+    if (mCloudySelected) DrawCloudyLevels(g);
+    else
     {
 	if (thePreviousId != theCurrentId)
 	{
-		int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(thePreviousId, QuickplayWidget::Quickplay_LevelBase)) - 1;
+		int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(thePreviousId, QuickplayWidget::Quickplay_RIP)) - 1;
 		for (int aLevel = 0; aLevel < 10; aLevel++)
 			DrawButton(g, 10 * aCurStage + aLevel);
 	}
 
 	{
-		int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(theCurrentId, QuickplayWidget::Quickplay_LevelBase)) - 1;
+		int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(theCurrentId, QuickplayWidget::Quickplay_RIP)) - 1;
 		for (int aLevel = 0; aLevel < 10; aLevel++)
 			DrawButton(g, 10 * aCurStage + aLevel);
 	}
@@ -495,6 +594,10 @@ void QuickplayWidget::AddedToManager(WidgetManager* theWidgetManager)
 	this->AddWidget(mDayStageButton);
 	for (ButtonWidget* aButton : mLevelButtons)	this->AddWidget(aButton);
 	this->AddWidget(mBackButton);
+	this->AddWidget(mRIPButton);
+    AddWidget(mCloudyButton);
+    PutBehind(mCloudyButton, mRoofStageButton);
+    for (auto* button : mCloudyLevelButtons) AddWidget(button);
 }
 
           
@@ -508,6 +611,9 @@ void QuickplayWidget::RemovedFromManager(WidgetManager* theWidgetManager)
 	this->RemoveWidget(mDayStageButton);
 	for (ButtonWidget* aButton : mLevelButtons)	this->RemoveWidget(aButton);
 	this->RemoveWidget(mBackButton);
+	this->RemoveWidget(mRIPButton);
+    RemoveWidget(mCloudyButton);
+    for (auto* button : mCloudyLevelButtons) RemoveWidget(button);
 }
 
           
@@ -520,17 +626,110 @@ void QuickplayWidget::OrderInManagerChanged()
 	this->PutInfront(mDayStageButton, this);
 	for (ButtonWidget* aButton : mLevelButtons)	this->PutInfront(aButton, this);
 	this->PutInfront(mBackButton, this);
+	this->PutInfront(mRIPButton, this);
+    PutBehind(mCloudyButton, mRoofStageButton);
+    for (auto* button : mCloudyLevelButtons) PutInfront(button, this);
 	this->PutBehind(mApp->mGameSelector->mOverlayWidget, this);
 }
 
 void QuickplayWidget::ButtonDepress(int theId)
 {
-    
-    
-	
-	if (theId > QuickplayWidget::Quickplay_LevelBase)
+    if (theId == Quickplay_RIP && mCloudySelected) SelectStage(theCurrentId, false);
+    if (theId >= 200 && theId < 213)
+    {
+        if (mCloudySlideInCounter == 0 && mHasFinishedSliding && !mIsSlidingOut)
+            CloudyDay::Start(mApp, theId - 200);
+        return;
+    }
+    if (theId == -100)
+    {
+        SelectCloudy();
+        return;
+    }
+	if (theId == QuickplayWidget::Quickplay_RIP)
 	{
-		int level = theId - QuickplayWidget::Quickplay_LevelBase;
+		if (!mApp->HasFinishedAdventure()) return;
+		if (!mApp->mRIPMode)
+		{
+			mApp->DoConfirmRIPMode();
+			return;
+		}
+		else
+		{
+			mApp->mRIPMode = false;
+		}
+		mApp->mPlayerInfo->mRIPMode = mApp->mRIPMode;
+		mApp->mPlayerInfo->SaveDetails();
+		if (mApp->mGameSelector)
+		{
+			mApp->mGameSelector->mLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->GetLevel();
+			mApp->mGameSelector->MarkDirty();
+		}
+
+#ifdef OPENFL_HOST
+        RefreshModeSelection();
+#else
+		const int aPlayerLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel;
+
+		if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
+		{
+			mNightStageButton->SetDisabled(false);
+			mPoolStageButton->SetDisabled(false);
+			mFogStageButton->SetDisabled(false);
+			mRoofStageButton->SetDisabled(false);
+		}
+		else
+		{
+			mNightStageButton->SetDisabled(aPlayerLevel < 11);
+			mPoolStageButton->SetDisabled(aPlayerLevel < 21);
+			mFogStageButton->SetDisabled(aPlayerLevel < 31);
+			mRoofStageButton->SetDisabled(aPlayerLevel < 41);
+		}
+
+		mNightStageButton->mVisible = !mNightStageButton->mDisabled;
+		mPoolStageButton->mVisible = !mPoolStageButton->mDisabled;
+		mFogStageButton->mVisible = !mFogStageButton->mDisabled;
+		mRoofStageButton->mVisible = !mRoofStageButton->mDisabled;
+
+		{
+			int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(theCurrentId, QuickplayWidget::Quickplay_RIP)) - 1;
+			for (int aLevel = 0; aLevel < 10; aLevel++) {
+				const int theLevel = 10 * aCurStage + aLevel;
+				ButtonWidget* aLevelButton = mLevelButtons[theLevel];
+				if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
+				{
+					aLevelButton->mVisible = true;
+				}
+				else
+				{
+					aLevelButton->mVisible = theLevel < aPlayerLevel;
+				}
+			}
+
+			mPreviousScrollPosition = mScrollPosition;
+			if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
+			{
+				mMaxScrollPosition = 1069;
+			}
+			else
+			{
+				mMaxScrollPosition = 20 + 186 * pvz_min(pvz_max(0, aPlayerLevel - 1 - (10 * aCurStage)), 9) + 175 - BOARD_WIDTH;
+			}
+		}
+
+		mIsScrollable = mMaxScrollPosition > 0;
+
+		int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min((aPlayerLevel + 10) / 10, QuickplayWidget::Quickplay_RoofStage));
+
+		if (aCurStage > theCurrentId) aCurStage = theCurrentId;
+
+		if (theCurrentId != thePreviousId)
+			SelectStage(aCurStage, true);
+#endif
+	}
+	if (theId > QuickplayWidget::Quickplay_RIP)
+	{
+		int level = theId - QuickplayWidget::Quickplay_RIP;
 		mApp->KillGameSelector();
 		mApp->PreNewGame(GameMode::GAMEMODE_ADVENTURE, false, level, true);
 	}
@@ -546,21 +745,32 @@ void QuickplayWidget::ButtonMouseEnter(int theId)
 
 void QuickplayWidget::ButtonPress(int theId, int theClickCount)
 {
-    
-	if (theId < QuickplayWidget::Quickplay_LevelBase)
+    if (theId >= 200 && theId < 213)
+    {
+        mApp->PlaySample(SOUND_TAP);
+        return;
+    }
+    if (theId == -100) return;
+	if (theId < QuickplayWidget::Quickplay_RIP)
 	{
 		SelectStage(theId, true);
 		return;
 	}
-	
+	else if (theId == QuickplayWidget::Quickplay_RIP)
+	{
+		mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
+		return;
+	}
 	mApp->PlaySample(Sexier::SOUND_TAP);
 }
 
 void QuickplayWidget::SelectStage(int theId, bool doTransition)
 {
+	mCloudySelected = false;
+	for (auto* button : mCloudyLevelButtons) button->mVisible = button->mMouseVisible = false;
 	mIsScrollable = false;
 
-	bool isStageButton = theId < QuickplayWidget::Quickplay_LevelBase;
+	bool isStageButton = theId < QuickplayWidget::Quickplay_RIP;
 
 	if (theId == QuickplayWidget::Quickplay_Back)
 	{
@@ -580,13 +790,13 @@ void QuickplayWidget::SelectStage(int theId, bool doTransition)
 		mSwitchStagesCounter = 100;
 
 		{
-			const int aPlayerLevel = mApp->mPlayerInfo ? mApp->mPlayerInfo->mLevel : 1;
+			const int aPlayerLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel;
 
-			int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(theCurrentId, QuickplayWidget::Quickplay_LevelBase)) - 1;
+			int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(theCurrentId, QuickplayWidget::Quickplay_RIP)) - 1;
 			for (int aLevel = 0; aLevel < 10; aLevel++) {
 				const int theLevel = 10 * aCurStage + aLevel;
 				ButtonWidget* aLevelButton = mLevelButtons[theLevel];
-				if (mApp->HasFinishedAdventure())
+				if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 				{
 					aLevelButton->mVisible = true;
 				}
@@ -597,7 +807,7 @@ void QuickplayWidget::SelectStage(int theId, bool doTransition)
 			}
 
 			mPreviousScrollPosition = mScrollPosition;
-			if (mApp->HasFinishedAdventure())
+			if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 			{
 				mMaxScrollPosition = 1069;
 			}
@@ -750,6 +960,9 @@ void QuickplayWidget::MouseMove(int theX, int theY)
 
 void QuickplayWidget::DisableButtons(bool isDisabled)
 {
+    mCloudyButton->SetDisabled(isDisabled || !CloudyDay::Unlocked(mApp));
+    mCloudyButton->mVisible = true;
+    mCloudyButton->mMouseVisible = CloudyDay::Unlocked(mApp) && !isDisabled;
 	mPoolStageButton->SetDisabled(isDisabled);
 	mNightStageButton->SetDisabled(isDisabled);
 	mFogStageButton->SetDisabled(isDisabled);
@@ -762,14 +975,14 @@ void QuickplayWidget::DisableButtons(bool isDisabled)
 #ifdef OPENFL_HOST
 void QuickplayWidget::RefreshModeSelection()
 {
-		const int aPlayerLevel = mApp->mPlayerInfo ? mApp->mPlayerInfo->mLevel : 1;
+		const int aPlayerLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel;
 
-    const int maxStage = mApp->HasFinishedAdventure() ? int(Quickplay_RoofStage) :
+    const int maxStage = mApp->HasFinishedAdventure() && !mApp->mRIPMode ? int(Quickplay_RoofStage) :
         pvz_min(int(Quickplay_RoofStage), (pvz_max(1, aPlayerLevel) - 1) / 10 + 1);
     const int stage = pvz_min(pvz_max(int(Quickplay_DayStage), theCurrentId), maxStage);
     if (stage != theCurrentId) SelectStage(stage, true);
 
-		if (mApp->HasFinishedAdventure())
+		if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 		{
 			mNightStageButton->SetDisabled(false);
 			mPoolStageButton->SetDisabled(false);
@@ -790,11 +1003,11 @@ void QuickplayWidget::RefreshModeSelection()
 		mRoofStageButton->mVisible = !mRoofStageButton->mDisabled;
 
 		{
-			int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(theCurrentId, QuickplayWidget::Quickplay_LevelBase)) - 1;
+			int aCurStage = pvz_max(QuickplayWidget::Quickplay_DayStage, pvz_min(theCurrentId, QuickplayWidget::Quickplay_RIP)) - 1;
 			for (int aLevel = 0; aLevel < 10; aLevel++) {
 				const int theLevel = 10 * aCurStage + aLevel;
 				ButtonWidget* aLevelButton = mLevelButtons[theLevel];
-				if (mApp->HasFinishedAdventure())
+				if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 				{
 					aLevelButton->mVisible = true;
 				}
@@ -805,7 +1018,7 @@ void QuickplayWidget::RefreshModeSelection()
 			}
 
 			mPreviousScrollPosition = mScrollPosition;
-			if (mApp->HasFinishedAdventure())
+			if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 			{
 				mMaxScrollPosition = 1069;
 			}
@@ -826,7 +1039,12 @@ void QuickplayWidget::RefreshModeSelection()
 #ifdef OPENFL_HOST
 void QuickplayWidget::LayoutHostedLevels()
 {
-    
+    if (mCloudySelected)
+    {
+        for (auto* button : mLevelButtons) button->mVisible = button->mMouseVisible = false;
+        LayoutCloudyLevels();
+        return;
+    }
     const int stage = pvz_max(Quickplay_DayStage, pvz_min(theCurrentId, Quickplay_RoofStage)) - 1;
     bool changed = false;
     for (int i = 0; i < FINAL_LEVEL; ++i)
@@ -850,8 +1068,79 @@ void QuickplayWidget::LayoutHostedLevels()
 }
 #endif
 
+void QuickplayWidget::SelectCloudy()
+{
+    if (!CloudyDay::Unlocked(mApp) || mCloudySelected) return;
+    mCloudySelected = true;
+    mCloudySlideInCounter = 50;
+    mIsSlidingOut = false;
+    mSwitchStagesCounter = -1;
+    mScrollPosition = mScrollAmount = mSwipeVelocityX = 0;
+    mIsSwiping = mSwipeJustReleased = false;
+    mMaxScrollPosition = 20 + 12 * 186 + mCloudyLevelButtons[12]->mWidth - BOARD_WIDTH;
+    mIsScrollable = true;
+    DisableButtons(false);
+    for (auto* button : mLevelButtons) button->mVisible = button->mMouseVisible = false;
+    for (auto* button : {mDayStageButton, mNightStageButton, mPoolStageButton, mFogStageButton, mRoofStageButton})
+        button->mMouseVisible = true;
+    mDayStageButton->mButtonImage = IMAGE_LEVELSELECTOR_DAY_BUTTON;
+    mDayStageButton->mOverImage = IMAGE_LEVELSELECTOR_DAY_BUTTON_HIGHLIGHT;
+    mNightStageButton->mButtonImage = IMAGE_LEVELSELECTOR_NIGHT_BUTTON;
+    mNightStageButton->mOverImage = IMAGE_LEVELSELECTOR_NIGHT_BUTTON_HIGHLIGHT;
+    mPoolStageButton->mButtonImage = IMAGE_LEVELSELECTOR_POOL_BUTTON;
+    mPoolStageButton->mOverImage = IMAGE_LEVELSELECTOR_POOL_BUTTON_HIGHLIGHT;
+    mFogStageButton->mButtonImage = IMAGE_LEVELSELECTOR_FOG_BUTTON;
+    mFogStageButton->mOverImage = IMAGE_LEVELSELECTOR_FOG_BUTTON_HIGHLIGHT;
+    mRoofStageButton->mButtonImage = IMAGE_LEVELSELECTOR_ROOF_BUTTON;
+    mRoofStageButton->mOverImage = IMAGE_LEVELSELECTOR_ROOF_BUTTON_HIGHLIGHT;
+    LayoutCloudyLevels();
+    MarkDirty();
+}
 
+void QuickplayWidget::LayoutCloudyLevels()
+{
+    bool changed = false;
+    for (int index = 0; index < 13; ++index)
+    {
+        auto* button = mCloudyLevelButtons[index];
+        const int x = 10 + index * 186 - int(mScrollPosition);
+        const int left = pvz_max(0, -x), right = pvz_max(0, x + button->mWidth - BOARD_WIDTH);
+        const bool mouse = mVisible && !mIsSlidingOut && mHasFinishedSliding && mCloudySlideInCounter == 0 &&
+            CloudyDay::LevelUnlocked(mApp, index) && left + right < button->mWidth;
+        const int y = mIsSlidingOut ? TodAnimateCurveFloatTime(50, 0, mSlidingOutCounter, 35,
+            -IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT->mHeight, CURVE_LINEAR) :
+            TodAnimateCurveFloatTime(50, 0, mCloudySlideInCounter,
+                -IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT->mHeight, 35, CURVE_LINEAR);
+        changed = changed || button->mX != x || button->mY != y || button->mMouseVisible != mouse;
+        button->mX = x;
+        button->mY = y;
+        button->mVisible = true;
+        button->SetDisabled(!CloudyDay::LevelUnlocked(mApp, index));
+        button->mMouseVisible = mouse;
+        button->mMouseInsets = Insets(left, 0, right, 0);
+    }
+    if (changed && mWidgetManager) mWidgetManager->RehupMouse();
+}
 
-
-
-
+void QuickplayWidget::DrawCloudyLevels(Graphics* g)
+{
+    for (int index = 0; index < 13; ++index)
+    {
+        auto* button = mCloudyLevelButtons[index];
+        Image* thumbnail = index < 4 || index == 12 ? IMAGE_LEVELSELECTOR_DAY_THUMBNAIL :
+            index < 8 ? IMAGE_LEVELSELECTOR_POOL_THUMBNAIL : IMAGE_LEVELSELECTOR_ROOF_THUMBNAIL;
+        g->DrawImage(thumbnail, button->mX + 15, button->mY + 20);
+        g->DrawImage(button->mIsOver ? IMAGE_LEVELSELECTOR_LEVEL_BUTTON_HIGHLIGHT : IMAGE_LEVELSELECTOR_LEVEL_BUTTON,
+            button->mX, button->mY);
+        const SexierString label = index == 12 ? _S("Endless") : _S("Cloudy Day ") + std::to_string(index + 1);
+        TodDrawString(g, label, button->mX + 86, button->mY + 151,
+            button->mIsOver ? FONT_DWARVENTODCRAFT18 : FONT_DWARVENTODCRAFT18YELLOW,
+            button->mIsOver ? Color(0,255,0) : Color::White, DS_ALIGN_CENTER);
+        if (!CloudyDay::LevelUnlocked(mApp, index))
+        {
+            g->SetColor(Color(0,0,0,155));
+            g->FillRect(button->mX, button->mY, button->mWidth, button->mHeight);
+        }
+    }
+    g->SetColor(Color::White);
+}

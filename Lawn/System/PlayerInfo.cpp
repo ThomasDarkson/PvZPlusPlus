@@ -106,8 +106,22 @@ void PlayerInfo::SyncDetails(DataSync& theSync)
 #ifdef _HAS_ZOMBATAR
 	SafeSync(theSync.SyncBool(mAckZombatarTOS));
 #endif
-	SafeSync(theSync.SyncBool(mReservedModeSeen));
-	SafeSync(theSync.SyncLong(mReservedModeLevel));
+	SafeSync(theSync.SyncBool(mDidRIPMode));
+	int aRIPModeData = 0x52500000 | (mRIPLevel & 0xFF) | (mRIPMode ? 0x100 : 0);
+	SafeSync(theSync.SyncLong(aRIPModeData));
+	if (theSync.GetReader())
+	{
+		if ((aRIPModeData & 0xFFFF0000) == 0x52500000)
+		{
+			mRIPLevel = ClampInt(aRIPModeData & 0xFF, 1, FINAL_LEVEL);
+			mRIPMode = (aRIPModeData & 0x100) != 0;
+		}
+		else
+		{
+			mRIPLevel = 1;
+			mRIPMode = false;
+		}
+	}
 }
 
           
@@ -132,6 +146,7 @@ void PlayerInfo::LoadDetails()
 			mLevel = 1;
 			mFinishedAdventure++;
 		}
+		mRIPLevel = ClampInt(mRIPLevel, 1, FINAL_LEVEL);
 	}
 	catch (DataReaderException&)
 	{
@@ -212,8 +227,9 @@ void PlayerInfo::Reset()
 #ifdef _HAS_ZOMBATAR
 	mAckZombatarTOS = false;
 #endif
-	mReservedModeSeen = false;
-	mReservedModeLevel = 1;
+	mDidRIPMode = false;
+	mRIPLevel = 1;
+	mRIPMode = false;
 }
 
 void PlayerInfo::AddCoins(int theAmount)

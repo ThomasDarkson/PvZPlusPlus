@@ -292,7 +292,8 @@ void GameSelector::DrawHostedMenu(Graphics* g)
             buttonArt.SetColorizeImages(true);
             buttonArt.SetColor(Color(105, 105, 105));
         }
-        Image* image = HostedMenuImage((button->mIsOver || button->mIsDown) && !button->mDisabled ? hover : normal);
+        const bool highlighted = (button->mIsOver || button->mIsDown) && !button->mDisabled;
+        Image* image = HostedMenuImage(highlighted ? hover : normal);
         buttonArt.DrawImage(image, Rect(button->mX, button->mY, button->mWidth, button->mHeight),
             Rect(0, 0, image->GetWidth(), image->GetHeight()));
     };

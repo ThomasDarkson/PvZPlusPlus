@@ -1,11 +1,11 @@
 <project>
-    <meta title="Plants vs Zombies Plus Plus 2.0.1" package="com.thomasdarkson.pvzscriptable" version="2.0.1" company="ThomasDarkson" />
+    <meta title="Plants vs Zombies Plus Plus 3.0.0" package="com.thomasdarkson.pvzscriptable" version="3.0.0" company="ThomasDarkson" />
     <app main="Main" path="export" file="PvZ++" />
     <source path="openfl/source" />
     <haxelib name="hxcpp" version="4.3.2" />
     <haxelib name="lime" version="8.3.2" />
     <haxelib name="openfl" version="9.5.2" />
-    <haxelib name="hxcpp_JIT" version="0.1.5" />
+    <haxelib name="hxcpp_JIT" version="0.1.6" />
     <haxelib name="HxSysInfo" version="1.2.1" />
     <haxedef name="PVZ_GOTY_SHA256" value="5878326408285CB01F83B4FA4EDCC66D65E727F6D6EE88563B5B3B287DD259FC" />
     <haxedef name="HXCPP_M64" />
@@ -27,16 +27,17 @@
     <assets path="Resources.h" rename="pvz-src/Resources.h" embed="false" />
     <assets path="ConstEnums.h" rename="pvz-src/ConstEnums.h" embed="false" />
     <assets path="GameConstants.h" rename="pvz-src/GameConstants.h" embed="false" />
-    <assets path="openfl/achievement-icons" exclude="final_rest.jpg|life_well_lived.jpg" rename="game-data/achievement-icons" embed="false" />
+    <assets path="openfl/achievement-icons" rename="game-data/achievement-icons" embed="false" />
     <assets path="openfl/widescreen-assets/menu" rename="game-data/widescreen-assets/menu" embed="false" />
-    <assets path="openfl/widescreen-assets/dialogs" exclude="cloudy_day_button.png|cloudy_day_button_hover.png|cloudy_day_button_pressed.png" rename="game-data/widescreen-assets/dialogs" embed="false" />
+    <assets path="openfl/widescreen-assets/dialogs" rename="game-data/widescreen-assets/dialogs" embed="false" />
     <assets path="openfl/widescreen-assets/zombie-trap" rename="game-data/widescreen-assets/zombie-trap" embed="false" />
+    <assets path="openfl/widescreen-assets/cloudy-day" rename="game-data/widescreen-assets/cloudy-day" embed="false" />
     <assets path="openfl/intro" rename="game-data/intro" embed="false" />
     <assets path="openfl/runtime" rename="pvz-runtime" embed="false" if="windows" />
     <assets path="openfl/runtime-linux" rename="pvz-runtime" embed="false" if="linux" />
     <assets path="openfl/heavy-weapon" rename="game-data/heavy-weapon" embed="false" />
     <assets path="openfl/game-data" rename="game-data" embed="false" />
-    <assets path="assets/dependency.pak" rename="game-data/dependency.pak" embed="false" />
+    <assets path="assets/dependency-files" rename="game-data/dependency-files" embed="false" />
     <assets path="dlls.json" rename="dlls_are_here.json" embed="false" if="windows" unless="linux"/>
     <assets path="linux_dlls.json" rename="dlls_are_here.json" embed="false" if="linux" unless="windows"/>
 </project>

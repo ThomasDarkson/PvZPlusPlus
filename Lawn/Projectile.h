@@ -89,7 +89,8 @@ public:
     void                    ConvertToPea(int theGridX);
     bool                    IsSplashDamage(Zombie* theZombie              );
     void                    PlayImpactSound(Zombie* theZombie);
-    bool                    IsZombieHitBySplash(Zombie* theZombie);
+    bool                    IsZombieHitBySplash(Zombie* theZombie, Zombie* theDirectHit);
+    bool                    CanHitVersusGrave(Zombie* theZombie) const;
     bool                    PeaAboutToHitTorchwood();
     void                    OverrideAngle(float theAngle);
 

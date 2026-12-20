@@ -36,7 +36,9 @@ protected:
         NewOptionsDialog_Sharpness,
         NewOptionsDialog_ScriptableCredits,
         NewOptionsDialog_WindowSizePrevious,
-        NewOptionsDialog_ReportBug
+        NewOptionsDialog_ReportBug,
+        NewOptionsDialog_GameplayModifiers,
+        NewOptionsDialog_Controls
 #endif
 	};
 
@@ -48,6 +50,8 @@ public:
     Sexier::Slider* mSharpnessSlider;
     LawnStoneButton* mScriptableCreditsButton;
     LawnStoneButton* mReportBugButton;
+    LawnStoneButton* mGameplayModifiersButton;
+    LawnStoneButton* mControlsButton;
 #endif
 	LawnApp*				mApp;								        
 	Sexier::Slider*			mMusicVolumeSlider;					        

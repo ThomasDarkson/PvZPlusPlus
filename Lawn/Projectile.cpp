@@ -349,6 +349,7 @@ Zombie* Projectile::FindCollisionTarget()
 	Zombie* aZombie = nullptr;
 	while (mBoard->IterateZombies(aZombie))
 	{
+		if (!CanHitVersusGrave(aZombie)) continue;
 		bool isEffected = aZombie->EffectedByDamage((unsigned int)mDamageRangeFlags);
 
 		if (mProjectileType == ProjectileType::PROJECTILE_ZOMBIE_PEA && aZombie->mMindControlled) {
@@ -615,8 +616,24 @@ unsigned int Projectile::GetDamageFlags(Zombie* theZombie)
 }
 
           
-bool Projectile::IsZombieHitBySplash(Zombie* theZombie)
+bool Projectile::IsZombieHitBySplash(Zombie* theZombie, Zombie* theDirectHit)
 {
+	if (!CanHitVersusGrave(theZombie)) return false;
+	const bool isVersusGrave = mApp->mGameMode == GameMode::GAMEMODE_VERSUS &&
+		theZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE;
+	if (isVersusGrave && theZombie != theDirectHit) return false;
+	const bool isMelonProjectile = mProjectileType == ProjectileType::PROJECTILE_MELON ||
+		mProjectileType == ProjectileType::PROJECTILE_WINTERMELON;
+	if (isMelonProjectile && mApp->mGameMode == GameMode::GAMEMODE_VERSUS && theZombie != theDirectHit && !isVersusGrave)
+	{
+		Zombie* grave = nullptr;
+		while (mBoard->IterateZombies(grave))
+		{
+			if (grave->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE && grave->mBodyHealth > 0 && grave->mRow == theZombie->mRow &&
+				grave->mX < theZombie->mX)
+				return false;
+		}
+	}
 	int aDamageFlags = mDamageRangeFlags;
 
 	Rect aProjectileRect = GetProjectileRect();
@@ -674,6 +691,39 @@ bool Projectile::IsZombieHitBySplash(Zombie* theZombie)
 	return theZombie->EffectedByDamage((unsigned int)aDamageFlags) && GetRectOverlap(aProjectileRect, aZombieRect) >= 0;
 }
 
+bool Projectile::CanHitVersusGrave(Zombie* theZombie) const
+{
+	if (!theZombie || mApp->mGameMode != GameMode::GAMEMODE_VERSUS ||
+		theZombie->mFromWave != Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+		return true;
+
+	const bool isCatapultProjectile = mProjectileType == ProjectileType::PROJECTILE_CABBAGE ||
+		mProjectileType == ProjectileType::PROJECTILE_KERNEL || mProjectileType == ProjectileType::PROJECTILE_MELON ||
+		mProjectileType == ProjectileType::PROJECTILE_WINTERMELON;
+	const bool isDirectShooterProjectile = mProjectileType == ProjectileType::PROJECTILE_PEA ||
+		mProjectileType == ProjectileType::PROJECTILE_SNOWPEA || mProjectileType == ProjectileType::PROJECTILE_PUFF ||
+		mProjectileType == ProjectileType::PROJECTILE_FIREBALL || mProjectileType == ProjectileType::PROJECTILE_STAR ||
+		mProjectileType == ProjectileType::PROJECTILE_SPIKE
+#ifdef _PIERCING_CACTUS
+		|| mProjectileType == ProjectileType::PROJECTILE_PIERCE_SPIKE
+#endif
+#ifdef _HAS_BLOOM_AND_DOOM_CONTENTS
+		|| mProjectileType == ProjectileType::PROJECTILE_BEE
+#endif
+		;
+	if (isDirectShooterProjectile) return true;
+	if (!isCatapultProjectile) return false;
+
+	Zombie* zombie = nullptr;
+	while (mBoard->IterateZombies(zombie))
+	{
+		if (zombie->mRow == theZombie->mRow && !zombie->IsVersusProp() &&
+			zombie->EffectedByDamage(static_cast<unsigned int>(mDamageRangeFlags)))
+			return false;
+	}
+	return true;
+}
+
           
 void Projectile::DoSplashDamage(Zombie* theZombie)
 {
@@ -683,7 +733,7 @@ void Projectile::DoSplashDamage(Zombie* theZombie)
 	Zombie* aZombie = nullptr;
 	while (mBoard->IterateZombies(aZombie))
 	{
-		if (aZombie != theZombie && IsZombieHitBySplash(aZombie))
+		if (aZombie != theZombie && IsZombieHitBySplash(aZombie, theZombie))
 		{
 			aZombiesGetSplashed++;
 		}
@@ -707,7 +757,7 @@ void Projectile::DoSplashDamage(Zombie* theZombie)
 	aZombie = nullptr;
 	while (mBoard->IterateZombies(aZombie))
 	{
-		if (IsZombieHitBySplash(aZombie))
+		if (IsZombieHitBySplash(aZombie, theZombie))
 		{
 			unsigned int aDamageFlags = GetDamageFlags(aZombie);
 			if (aZombie == theZombie)

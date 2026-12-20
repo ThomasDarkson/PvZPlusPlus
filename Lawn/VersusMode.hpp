@@ -121,6 +121,8 @@ class VersusMode
     static constexpr int WinningCueTicks = 445;
     static constexpr int BrainBankX = 1008;
     static constexpr int BrainBankY = BankTop + 34;
+    static constexpr unsigned PlayerTwoJoinButton = 1u << 31;
+    static constexpr unsigned PlayerOneSelectButton = 1u << 30;
 
     LawnApp& app;
     Screen screen = Screen::Closed;
@@ -144,6 +146,18 @@ class VersusMode
     ReanimationID readyAnimation = REANIMATIONID_NULL;
     float controllerX = Width / 2.0f;
     float controllerY = Height / 2.0f;
+    float primaryCursorX = Width / 2.0f;
+    float primaryCursorY = Height / 2.0f;
+    SDL_JoystickID primaryController = 0;
+    bool primaryCursorVisible = false;
+    bool primaryControllerMode = false;
+    bool primaryLeftHeld = false;
+    bool primaryRightHeld = false;
+    bool primaryCustomDown = false;
+    bool primaryXbox = false;
+    int primaryLeftSnapX = -1, primaryLeftSnapY = -1;
+    int primaryLeftStartX = 0, primaryLeftStartY = 0;
+    SharedImageRef primaryCursorImages[2];
     int controllerAxisX = 0;
     int controllerAxisY = 0;
     int selected[2] = {1, 1};
@@ -179,10 +193,45 @@ class VersusMode
     bool SuddenDeath() const { return time >= SuddenDeathTick; }
     int MouseSide() const { return p1Plants ? 0 : 1; }
     int ControllerSide() const { return 1 - MouseSide(); }
-    int DraftSide() const { return draftTurn % 2; }
+    int DraftSide() const { return 1 - draftTurn % 2; }
     static const Card& GetCard(int side, int id) { return side == 0 ? Plants[id] : Zombies[id]; }
     int GridScreenX(int x, int y) const { return app.mBoard->mX + app.mDDInterface->mWideScreenOffsetX + app.mBoard->GridToPixelX(x, y); }
     int GridScreenY(int x, int y) const { return app.mBoard->mY + app.mDDInterface->mWideScreenOffsetY + app.mBoard->GridToPixelY(x, y); }
+
+    void MapPrimaryCursor(int& x, int& y)
+    {
+        Widget* canvas = app.GetDialog(DIALOG_ALMANAC);
+        if (!canvas) canvas = app.GetDialog(DIALOG_STORE);
+        if (!canvas || !canvas->mVisible) return;
+        const Point origin = canvas->GetAbsPos();
+        x = origin.mX - DialogPad + int(std::floor(double(x) * DialogWidth / Width));
+        y = origin.mY + int(std::floor(double(y) * canvas->mHeight / Height));
+    }
+
+    void ExpandPrimaryClickTarget(int& x, int& y)
+    {
+        if (app.mWidgetManager->GetWidgetAt(x, y, nullptr, nullptr)) return;
+        for (int radius = 4; radius <= 16; radius += 4)
+        {
+            int bestX = 0, bestY = 0, bestDistance = radius * radius + 1;
+            for (int dy = -radius; dy <= radius; dy += 4)
+            for (int dx = -radius; dx <= radius; dx += 4)
+            {
+                if (pvz_max(std::abs(dx), std::abs(dy)) != radius) continue;
+                const int distance = dx * dx + dy * dy;
+                if (distance >= bestDistance || !app.mWidgetManager->GetWidgetAt(x + dx, y + dy, nullptr, nullptr)) continue;
+                bestX = dx;
+                bestY = dy;
+                bestDistance = distance;
+            }
+            if (bestDistance <= radius * radius)
+            {
+                x += bestX;
+                y += bestY;
+                return;
+            }
+        }
+    }
 
     SharedImageRef ImageAsset(const char* name)
     {
@@ -219,9 +268,11 @@ class VersusMode
     int coopButterHold = 0;
     ZombieID coopButterTarget = ZombieID::ZOMBIEID_NULL;
     bool coopButterSpent = false;
+    PlantID coopGlovePlantID = PlantID::PLANTID_NULL;
     int versusStreak[2]{};
     int concedingPlayer = -1;
     bool concedeMouseDown = false;
+    bool controllerShovelSelected = false;
     SharedImageRef xboxZombieSelected, xboxGamepad;
     bool xboxPad = false;
     bool coopShovelSelected = false;
@@ -349,6 +400,71 @@ class VersusMode
         }
     }
 
+    bool UseDropInUtility(Board& board, Point position)
+    {
+        if (app.IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES))
+        {
+            app.PlaySample(Sexier::SOUND_BUZZER);
+            return false;
+        }
+        if (!CoopPointOnLawn(board, position)) return false;
+        CursorObject cursor;
+        cursor.mApp = &app;
+        cursor.mBoard = &board;
+        CursorObject* previousCursor = board.mCursorObject;
+        board.mCursorObject = &cursor;
+
+        if (app.IsGardeningGlovesActive())
+        {
+            if (coopGlovePlantID != PlantID::PLANTID_NULL)
+            {
+                Plant* carriedPlant = board.mPlants.DataArrayTryToGet(static_cast<unsigned int>(coopGlovePlantID));
+                if (!carriedPlant)
+                {
+                    coopGlovePlantID = PlantID::PLANTID_NULL;
+                    board.mCursorObject = previousCursor;
+                    return false;
+                }
+                cursor.mCursorType = CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE;
+                cursor.mType = carriedPlant->mSeedType;
+                cursor.mImitaterType = carriedPlant->mImitaterType;
+                cursor.mGlovePlantID = coopGlovePlantID;
+                board.MouseDownWithPlant(position.mX, position.mY, 1);
+                const bool stillCarried = !carriedPlant->mVisible;
+                if (!stillCarried) coopGlovePlantID = PlantID::PLANTID_NULL;
+                board.mCursorObject = previousCursor;
+                return stillCarried;
+            }
+
+            cursor.mCursorType = CursorType::CURSOR_TYPE_GLOVE;
+            const bool previousIgnoreMouseUp = board.mIgnoreMouseUp;
+            board.MouseDownWithTool(position.mX, position.mY, 1, CursorType::CURSOR_TYPE_GLOVE);
+            board.mIgnoreMouseUp = previousIgnoreMouseUp;
+            if (cursor.mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE)
+                coopGlovePlantID = cursor.mGlovePlantID;
+            board.mCursorObject = previousCursor;
+            return coopGlovePlantID != PlantID::PLANTID_NULL;
+        }
+
+        const CursorType tool = app.IsChocolateModifierActive() ? CursorType::CURSOR_TYPE_CHOCOLATE :
+            CursorType::CURSOR_TYPE_SHOVEL;
+        cursor.mCursorType = tool;
+        board.MouseDownWithTool(position.mX, position.mY, 1, tool);
+        board.mCursorObject = previousCursor;
+        return false;
+    }
+
+    void ResetDropInUtility()
+    {
+        if (app.mBoard && coopGlovePlantID != PlantID::PLANTID_NULL)
+        {
+            Plant* carriedPlant = app.mBoard->mPlants.DataArrayTryToGet(static_cast<unsigned int>(coopGlovePlantID));
+            if (carriedPlant) carriedPlant->mVisible = true;
+        }
+        coopGlovePlantID = PlantID::PLANTID_NULL;
+        coopShovelSelected = false;
+    }
+
     void CoopController(unsigned pressed)
     {
         const bool accept = pressed & Button(SDL_GAMEPAD_BUTTON_SOUTH);
@@ -367,8 +483,10 @@ class VersusMode
         Board* board = app.mBoard;
         if (!board) return;
         const bool coopPlaying = app.mLocalCoop && app.mGameScene == SCENE_PLAYING;
+        const bool shovelControls = coopPlaying || dropIn;
+        const bool butterModifier = app.IsButterModifierActive();
         const bool pause = pressed & Button(SDL_GAMEPAD_BUTTON_START);
-        if (pause || (back && (!coopPlaying || app.GetDialogCount())))
+        if (pause || (back && (!shovelControls || app.GetDialogCount())))
         {
             if (app.GetDialog(DIALOG_NEWOPTIONS)) app.KillNewOptionsDialog();
             else if (app.GetDialog(DIALOG_PAUSED)) app.KillDialog(DIALOG_PAUSED);
@@ -404,17 +522,24 @@ class VersusMode
         if (count > 0)
             coopPacket = firstPacket + (ClampInt(coopPacket - firstPacket, 0, count - 1) + count + next) % count;
 
-        if (coopPlaying && back)
+        if (butterModifier) coopShovelSelected = false;
+        if (shovelControls && back && !butterModifier)
         {
-            coopShovelSelected = !coopShovelSelected;
+            coopShovelSelected = dropIn && coopGlovePlantID != PlantID::PLANTID_NULL ? true : !coopShovelSelected;
             return;
         }
-        if (next) coopShovelSelected = false;
+        if (next && coopGlovePlantID == PlantID::PLANTID_NULL) coopShovelSelected = false;
 
         const auto pos = CoopBoardPoint(int(controllerX), int(controllerY));
+        if (dropIn && (coopShovelSelected || coopGlovePlantID != PlantID::PLANTID_NULL) &&
+            (pressed & Button(SDL_GAMEPAD_BUTTON_WEST)))
+        {
+            coopShovelSelected = UseDropInUtility(*board, pos);
+            return;
+        }
         if (!accept) return;
 
-        if (coopPlaying && coopShovelSelected)
+        if (!dropIn && shovelControls && coopShovelSelected && !butterModifier)
         {
             if (CoopPointOnLawn(*board, pos))
             {
@@ -545,11 +670,14 @@ class VersusMode
         const auto mouse = CoopBoardPoint(pointerX, pointerY);
         const auto pad = CoopBoardPoint(x, y);
         const int offsetX = x - pad.mX, offsetY = y - pad.mY;
-        if (app.mLocalCoop)
+        if (app.mLocalCoop && !app.IsButterModifierActive())
         {
             const Rect shovel = board->GetShovelButtonRect();
             DrawPadButton(g, 1, offsetX + shovel.mX + shovel.mWidth - 30,
                 offsetY + shovel.mY + shovel.mHeight - 27, false, playStationPad, 32);
+        }
+        if (app.mLocalCoop || (dropIn && app.IsButterModifierActive()))
+        {
             const Rect butter = board->GetCoopButterButtonRect();
             DrawPadButton(g, 2, offsetX + butter.mX + butter.mWidth - 30,
                 offsetY + butter.mY + butter.mHeight - 27, false, playStationPad, 32);
@@ -582,8 +710,24 @@ class VersusMode
                 g.PopState();
             }
         }
-        if (app.mLocalCoop && coopShovelSelected)
-            ImageAt(g, Sexier::IMAGE_SHOVEL_HI_RES, Rect(x - 28, y - 32, 56, 56));
+        if ((app.mLocalCoop || dropIn) &&
+            (coopShovelSelected || (dropIn && coopGlovePlantID != PlantID::PLANTID_NULL)) &&
+            !app.IsButterModifierActive())
+        {
+            if (dropIn && coopGlovePlantID != PlantID::PLANTID_NULL)
+            {
+                Plant* carriedPlant = board->mPlants.DataArrayTryToGet(static_cast<unsigned int>(coopGlovePlantID));
+                if (carriedPlant)
+                    Plant::DrawSeedType(&g, carriedPlant->mSeedType, carriedPlant->mImitaterType,
+                        VARIATION_NORMAL, x - 30, y - 28);
+            }
+            else if (app.IsGardeningGlovesActive())
+                ImageAt(g, Sexier::IMAGE_ZEN_GARDENGLOVE, Rect(x - 28, y - 32, 56, 56));
+            else if (app.IsChocolateModifierActive())
+                ImageAt(g, Sexier::IMAGE_CHOCOLATE, Rect(x - 28, y - 32, 56, 56));
+            else
+                ImageAt(g, Sexier::IMAGE_SHOVEL_HI_RES, Rect(x - 28, y - 32, 56, 56));
+        }
         DrawCursor(g, Rect(x - 38, y - 48, 76, 96), 1, true);
         if (CoopPointOnLawn(*board, mouse))
             DrawCursor(g, Rect(pointerX - 38, pointerY - 48, 76, 96), 0, true);
@@ -609,6 +753,7 @@ class VersusMode
         static auto list = Sdl<decltype(&SDL_GetGamepads)>("SDL_GetGamepads");
         static auto open = Sdl<decltype(&SDL_OpenGamepad)>("SDL_OpenGamepad");
         static auto freeList = Sdl<decltype(&SDL_free)>("SDL_free");
+        static auto getType = Sdl<decltype(&SDL_GetGamepadType)>("SDL_GetGamepadType");
         for (auto it = pads.begin(); it != pads.end();)
         {
             if (connected(it->handle)) { ++it; continue; }
@@ -616,7 +761,10 @@ class VersusMode
             {
                 playerTwo = 0;
                 if (screen == Screen::Closed)
+                {
+                    ResetDropInUtility();
                     dropIn = false;
+                }
                 else if (coop && screen == Screen::CoopPlay)
                 {
                     resume = screen;
@@ -639,6 +787,18 @@ class VersusMode
                     screen = Screen::Join;
                 }
             }
+            if (primaryController == it->id)
+            {
+                primaryController = 0;
+                primaryCursorVisible = false;
+                primaryControllerMode = false;
+                app.SetCursor(CURSOR_POINTER);
+                if (primaryLeftHeld) app.mWidgetManager->MouseUp(app.mWidgetManager->mLastMouseX, app.mWidgetManager->mLastMouseY, 1);
+                if (primaryRightHeld) app.mWidgetManager->MouseUp(app.mWidgetManager->mLastMouseX, app.mWidgetManager->mLastMouseY, -1);
+                if (primaryCustomDown) HandleControllerCustomMouse(&app, 2, mouseX, mouseY, 1);
+                primaryLeftHeld = primaryRightHeld = primaryCustomDown = false;
+                primaryLeftSnapX = primaryLeftSnapY = -1;
+            }
             close(it->handle);
             it = pads.erase(it);
         }
@@ -648,7 +808,15 @@ class VersusMode
         {
             const auto id = ids[i];
             if (std::none_of(pads.begin(), pads.end(), [id](const Pad& pad) { return pad.id == id; }))
-                if (auto* handle = open(id)) pads.push_back({id, handle, 0});
+                if (auto* handle = open(id))
+                {
+                    pads.push_back({id, handle, 0});
+                    if (pads.size() == 1)
+                    {
+                        const auto type = getType(handle);
+                        primaryXbox = type == SDL_GAMEPAD_TYPE_XBOX360 || type == SDL_GAMEPAD_TYPE_XBOXONE;
+                    }
+                }
         }
         freeList(ids);
     }
@@ -658,6 +826,7 @@ class VersusMode
         static auto update = Sdl<decltype(&SDL_UpdateGamepads)>("SDL_UpdateGamepads");
         static auto button = Sdl<decltype(&SDL_GetGamepadButton)>("SDL_GetGamepadButton");
         static auto axis = Sdl<decltype(&SDL_GetGamepadAxis)>("SDL_GetGamepadAxis");
+        static auto getType = Sdl<decltype(&SDL_GetGamepadType)>("SDL_GetGamepadType");
         update();
         if (--nextScan <= 0)
         {
@@ -669,20 +838,170 @@ class VersusMode
             unsigned buttons = 0;
             for (int i = 0; i <= SDL_GAMEPAD_BUTTON_DPAD_RIGHT; ++i)
                 if (button(pad.handle, static_cast<SDL_GamepadButton>(i))) buttons |= 1u << i;
+            if (axis(pad.handle, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16000)
+                buttons |= PlayerTwoJoinButton;
+            if (axis(pad.handle, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16000)
+                buttons |= PlayerOneSelectButton;
             unsigned pressed = buttons & ~pad.buttons;
             pad.buttons = buttons;
-            if (screen == Screen::Closed && !playerTwo)
+            const bool inGame = app.mBoard && (app.mGameScene == SCENE_PLAYING || app.mGameScene == SCENE_LEVEL_INTRO);
+
+            if (inGame && !app.mLocalCoop && app.mGameMode != GAMEMODE_VERSUS &&
+                screen == Screen::Closed && !playerTwo && (pressed & PlayerTwoJoinButton) &&
+                !app.GetDialogCount() && !app.mBoard->mPaused)
             {
-                if ((pressed & Button(SDL_GAMEPAD_BUTTON_SOUTH)) && !app.GetDialogCount() && !app.mBoard->mPaused)
+                if (primaryLeftHeld) app.mWidgetManager->MouseUp(app.mWidgetManager->mLastMouseX, app.mWidgetManager->mLastMouseY, 1);
+                if (primaryRightHeld) app.mWidgetManager->MouseUp(app.mWidgetManager->mLastMouseX, app.mWidgetManager->mLastMouseY, -1);
+                primaryLeftHeld = primaryRightHeld = false;
+                primaryLeftSnapX = primaryLeftSnapY = -1;
+                primaryController = 0;
+                primaryControllerMode = false;
+                primaryCursorVisible = false;
+                app.SetCursor(CURSOR_POINTER);
+                playerTwo = pad.id;
+                dropIn = true;
+                ResetDropInUtility();
+                coopPacket = 0;
+                controllerX = Width * 0.6f;
+                controllerY = Height * 0.52f;
+                LoadCoopCursors();
+                return;
+            }
+
+            const auto p1Button = PlayerOneSelectButton;
+            if (inGame && !app.mLocalCoop && app.mGameMode != GAMEMODE_VERSUS && (pressed & p1Button))
+            {
+                const bool choosingSeeds = app.mSeedChooserScreen && app.mSeedChooserScreen->mVisible;
+                if (primaryControllerMode && choosingSeeds)
                 {
-                    playerTwo = pad.id;
-                    dropIn = true;
-                    coopPacket = 0;
-                    controllerX = Width * 0.6f;
-                    controllerY = Height * 0.52f;
-                    LoadCoopCursors();
-                    return;
+                    primaryControllerMode = false;
+                    primaryController = 0;
+                    primaryCursorVisible = false;
+                    app.SetCursor(CURSOR_POINTER);
                 }
+                else
+                {
+                    primaryController = pad.id;
+                    primaryControllerMode = true;
+                    playerTwo = 0;
+                    ResetDropInUtility();
+                    dropIn = false;
+                    primaryCursorVisible = true;
+                    primaryLeftHeld = primaryRightHeld = false;
+                    const auto type = getType(pad.handle);
+                    primaryXbox = type == SDL_GAMEPAD_TYPE_XBOX360 || type == SDL_GAMEPAD_TYPE_XBOXONE;
+                }
+            }
+
+            const int analogX = axis(pad.handle, SDL_GAMEPAD_AXIS_LEFTX);
+            const int analogY = axis(pad.handle, SDL_GAMEPAD_AXIS_LEFTY);
+            const bool cursorMoved = std::abs(analogX) > 5000 || std::abs(analogY) > 5000 ||
+                (buttons & (Button(SDL_GAMEPAD_BUTTON_DPAD_UP) | Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN) |
+                    Button(SDL_GAMEPAD_BUTTON_DPAD_LEFT) | Button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT)));
+            const bool zenGardenLevel = app.mGameMode == GAMEMODE_CHALLENGE_ZEN_GARDEN;
+            if (inGame && zenGardenLevel && !app.mLocalCoop && (pressed || cursorMoved))
+            {
+                primaryController = pad.id;
+                primaryControllerMode = true;
+                primaryCursorVisible = true;
+            }
+            const bool playerOneEligible = !Active() && inGame && !app.mLocalCoop &&
+                app.mGameMode != GAMEMODE_VERSUS && primaryControllerMode;
+            const bool menuEligible = !Active() && !inGame;
+            if (playerOneEligible && (pressed || cursorMoved))
+            {
+                primaryController = pad.id;
+                primaryCursorVisible = true;
+            }
+            if (menuEligible && (pressed || cursorMoved) && (!primaryController || primaryController == pad.id))
+            {
+                if (!primaryController)
+                {
+                    primaryController = pad.id;
+                    const auto type = getType(pad.handle);
+                    primaryXbox = type == SDL_GAMEPAD_TYPE_XBOX360 || type == SDL_GAMEPAD_TYPE_XBOXONE;
+                }
+                primaryCursorVisible = true;
+            }
+            const bool routeToPlayerOne = playerOneEligible && primaryController == pad.id && primaryCursorVisible;
+            const bool routeToMenuMouse = menuEligible && primaryController == pad.id && primaryCursorVisible;
+            if (playerOneEligible && primaryController == pad.id && (pressed & Button(SDL_GAMEPAD_BUTTON_START)))
+            {
+                if (app.GetDialogCount() == 1 && app.GetDialog(DIALOG_NEWOPTIONS))
+                    app.KillNewOptionsDialog();
+                else if (app.GetDialogCount() == 1 && app.GetDialog(DIALOG_PAUSED))
+                    app.KillDialog(DIALOG_PAUSED);
+                else if (app.mGameScene == SCENE_PLAYING && app.CanPauseNow())
+                {
+                    app.PlaySample(Sexier::SOUND_PAUSE);
+                    app.DoNewOptions(false);
+                }
+                return;
+            }
+            if (routeToPlayerOne || routeToMenuMouse)
+            {
+                if (buttons || std::abs(analogX) > 5000 || std::abs(analogY) > 5000)
+                    app.mLastUserInputTick = timeGetTime();
+                const bool leftHeld = (buttons & Button(SDL_GAMEPAD_BUTTON_SOUTH)) != 0;
+                const bool escapeHeld = (routeToPlayerOne || routeToMenuMouse) &&
+                    (buttons & Button(SDL_GAMEPAD_BUTTON_EAST)) != 0;
+                const auto rightButton = (routeToPlayerOne || routeToMenuMouse)
+                    ? SDL_GAMEPAD_BUTTON_WEST : SDL_GAMEPAD_BUTTON_EAST;
+                const bool rightHeld = (buttons & Button(rightButton)) != 0;
+                float dx = analogX / 32768.0f, dy = analogY / 32768.0f;
+                const float magnitude = std::sqrt(dx * dx + dy * dy);
+                if (magnitude > 0.18f)
+                {
+                    const float scale = (pvz_min(magnitude, 1.0f) - 0.18f) / (0.82f * magnitude);
+                    dx *= scale; dy *= scale;
+                }
+                else dx = dy = 0.0f;
+                const int dpadX = int(bool(buttons & Button(SDL_GAMEPAD_BUTTON_DPAD_RIGHT))) - int(bool(buttons & Button(SDL_GAMEPAD_BUTTON_DPAD_LEFT)));
+                const int dpadY = int(bool(buttons & Button(SDL_GAMEPAD_BUTTON_DPAD_DOWN))) - int(bool(buttons & Button(SDL_GAMEPAD_BUTTON_DPAD_UP)));
+                if (dpadX || dpadY) { dx = float(dpadX); dy = float(dpadY); }
+                primaryCursorX = std::clamp(primaryCursorX + 7.0f * dx, 0.0f, float(Width - 1));
+                primaryCursorY = std::clamp(primaryCursorY + 7.0f * dy, 0.0f, float(Height - 1));
+                const int hostX = int(primaryCursorX), hostY = int(primaryCursorY);
+                mouseX = hostX;
+                mouseY = hostY;
+                mouseKnown = true;
+                int clickX = hostX, clickY = hostY;
+                MapPrimaryCursor(clickX, clickY);
+                app.mWidgetManager->MouseMove(clickX, clickY);
+                const bool newLeft = leftHeld && (pressed & Button(SDL_GAMEPAD_BUTTON_SOUTH));
+                const bool newEscape = escapeHeld && (pressed & Button(SDL_GAMEPAD_BUTTON_EAST));
+                const bool newRight = rightHeld && (pressed & Button(rightButton));
+                if (newEscape)
+                {
+                    app.mWidgetManager->KeyDown(KEYCODE_ESCAPE);
+                    app.mWidgetManager->KeyUp(KEYCODE_ESCAPE);
+                }
+                if (newLeft)
+                {
+                    app.mLastUserInputTick = timeGetTime();
+                    int targetX = clickX, targetY = clickY;
+                    ExpandPrimaryClickTarget(targetX, targetY);
+                    primaryLeftSnapX = targetX;
+                    primaryLeftSnapY = targetY;
+                    primaryLeftStartX = hostX;
+                    primaryLeftStartY = hostY;
+                    primaryCustomDown = HandleControllerCustomMouse(&app, 1, hostX, hostY, 1);
+                    if (!primaryCustomDown) app.mWidgetManager->MouseDown(targetX, targetY, 1);
+                }
+                if (newRight) app.mWidgetManager->MouseDown(clickX, clickY, -1);
+                if (primaryLeftHeld && !leftHeld)
+                {
+                    const bool stayedNearSnap = primaryLeftSnapX >= 0 &&
+                        std::abs(hostX - primaryLeftStartX) <= 16 && std::abs(hostY - primaryLeftStartY) <= 16;
+                    if (primaryCustomDown) HandleControllerCustomMouse(&app, 2, hostX, hostY, 1);
+                    else app.mWidgetManager->MouseUp(stayedNearSnap ? primaryLeftSnapX : clickX,
+                        stayedNearSnap ? primaryLeftSnapY : clickY, 1);
+                    primaryCustomDown = false;
+                    primaryLeftSnapX = primaryLeftSnapY = -1;
+                }
+                if (primaryRightHeld && !rightHeld) app.mWidgetManager->MouseUp(clickX, clickY, -1);
+                primaryLeftHeld = leftHeld;
+                primaryRightHeld = rightHeld;
                 continue;
             }
             if (screen == Screen::Join && (pressed & Button(SDL_GAMEPAD_BUTTON_EAST)))
@@ -702,8 +1021,6 @@ class VersusMode
                 return;
             }
             if (pad.id != playerTwo) continue;
-            const int analogX = axis(pad.handle, SDL_GAMEPAD_AXIS_LEFTX);
-            const int analogY = axis(pad.handle, SDL_GAMEPAD_AXIS_LEFTY);
             if ((screen == Screen::Match && !PauseDialogOpen()) ||
                 ((screen == Screen::CoopPlay || dropIn) && !app.GetDialogCount()))
                 MoveController(analogX, analogY, buttons);
@@ -715,7 +1032,9 @@ class VersusMode
                 pressed |= Button(newY > 0 ? SDL_GAMEPAD_BUTTON_DPAD_DOWN : SDL_GAMEPAD_BUTTON_DPAD_UP);
             controllerAxisX = newX;
             controllerAxisY = newY;
-            if (screen == Screen::CoopPlay) UpdateCoopButter(buttons & Button(SDL_GAMEPAD_BUTTON_WEST));
+            if (screen == Screen::CoopPlay || dropIn)
+                UpdateCoopButter((screen == Screen::CoopPlay || app.IsButterModifierActive()) &&
+                    (buttons & Button(SDL_GAMEPAD_BUTTON_WEST)));
             if (screen == Screen::Closed && dropIn) CoopController(pressed);
             else Controller(pressed);
             return;
@@ -819,23 +1138,48 @@ class VersusMode
                 }
                 if (concedingPlayer >= 0 && accept) return;
             }
-            const bool pause = back || (pressed & Button(SDL_GAMEPAD_BUTTON_START));
+            const int side = ControllerSide();
+            if (back && side == 0 && !PauseDialogOpen())
+            {
+                controllerShovelSelected = !controllerShovelSelected;
+                return;
+            }
+            const bool pause = (side != 0 && back) || (pressed & Button(SDL_GAMEPAD_BUTTON_START)) ||
+                (back && PauseDialogOpen());
             if (pause || (accept && PauseDialogOpen()))
             {
                 TogglePause();
                 return;
             }
             if (PauseDialogOpen()) return;
-            const int side = ControllerSide();
             const int next = int(bool(pressed & Button(SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER))) -
                 int(bool(pressed & Button(SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)));
             selected[side] = (selected[side] + next + 6) % 6;
+            if (next) controllerShovelSelected = false;
             if (readyAnimation != REANIMATIONID_NULL) return;
             const int x = int(controllerX), y = int(controllerY);
             if (accept && !Collect(side, x, y))
             {
                 int col, lane;
-                if (TileAt(x, y, col, lane)) Place(side, col, lane);
+                if (TileAt(x, y, col, lane))
+                {
+                    if (side == 0 && controllerShovelSelected)
+                    {
+                        if (col < PlantColumns)
+                        {
+                            Board* board = app.mBoard;
+                            CursorObject cursor;
+                            cursor.mCursorType = CURSOR_TYPE_SHOVEL;
+                            CursorObject* mouseCursor = board->mCursorObject;
+                            board->mCursorObject = &cursor;
+                            board->MouseDownWithTool(x - board->mX - app.mDDInterface->mWideScreenOffsetX,
+                                y - board->mY - app.mDDInterface->mWideScreenOffsetY, 1, CURSOR_TYPE_SHOVEL);
+                            board->mCursorObject = mouseCursor;
+                        }
+                        controllerShovelSelected = false;
+                    }
+                    else Place(side, col, lane);
+                }
             }
             if (pressed & Button(SDL_GAMEPAD_BUTTON_WEST)) Collect(side, x, y);
         }
@@ -911,6 +1255,8 @@ class VersusMode
         anim->PlayReanim("anim_idle", REANIM_LOOP_FULL_LAST_FRAME, 0, 12.0f);
         zombie->mBodyReanimID = app.ReanimationGetID(anim);
         zombie->mFromWave = target ? Zombie::ZOMBIE_WAVE_VERSUS_TARGET : Zombie::ZOMBIE_WAVE_VERSUS_GRAVE;
+        if (!target)
+            zombie->mRenderOrder = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_GRAVE_STONE, y, 7);
         zombie->mPosX = zombie->mX = board->GridToPixelX(x, y) + (target ? 20 : 14);
         zombie->mPosY = zombie->mY = board->GridToPixelY(x, y) - (target ? 28 : 4);
         zombie->mZombieRect = target ? Rect(0, 20, 66, 110) : Rect(0, 12, 68, 91);
@@ -920,6 +1266,7 @@ class VersusMode
 
     void StartMatch()
     {
+        controllerShovelSelected = false;
         for (int card : decks[0])
             if (Plants[card].type != SEED_GRAVEBUSTER)
                 Plant::PreloadPlantResources(static_cast<SeedType>(Plants[card].type));
@@ -1046,8 +1393,7 @@ class VersusMode
                 if (x < PlantColumns) return;
                 auto* grave = board->ZombieTryToGet(graves[x - PlantColumns][y]);
                 if (!grave || grave->mBodyHealth <= 0) return;
-                grave->TakeVersusPropDamage(grave->mBodyHealth);
-                app.PlaySample(Sexier::SOUND_GRAVEBUSTERCHOMP);
+                if (!board->NewPlant(x, y, SEED_GRAVEBUSTER)) return;
             }
             else
             {
@@ -1105,7 +1451,7 @@ class VersusMode
         if (++versusStreak[winner] == 5) pvz_host_earn(&app, "versus_vs_versus");
     }
 
-    static Rect ConcedeRect() { return Rect(529, 629, 222, 62); }
+    static Rect ConcedeRect() { return Rect(Width - 270, Height - 90, 222, 62); }
 
     void ConcedeMatch(int player)
     {
@@ -1471,9 +1817,11 @@ class VersusMode
     void DrawMatchCursor(Graphics& g, int x, int y, int player)
     {
         const int side = player == 0 ? MouseSide() : ControllerSide();
+        if (player == 1 && side == 0 && controllerShovelSelected)
+            TodDrawImageScaledF(&g, Sexier::IMAGE_SHOVEL_HI_RES, x - 23, y - 28, 0.5f, 0.5f);
         const auto& card = GetCard(side, decks[side][selected[side]]);
         int col, lane;
-        if (TileAt(x, y, col, lane) &&
+        if (!(player == 1 && side == 0 && controllerShovelSelected) && TileAt(x, y, col, lane) &&
             (side == 0 ? col < PlantColumns || card.type == SEED_GRAVEBUSTER : col >= PlantColumns))
             DrawPlacement(g, x - 40, y - 50, player);
         DrawCursor(g, Rect(x - 38, y - 48, 76, 96), player, true);
@@ -1574,6 +1922,13 @@ class VersusMode
     void DrawMatch(Graphics& g)
     {
         DrawBanks(g, true);
+        if (ControllerSide() == 0)
+        {
+            const Rect shovel = app.mBoard->GetShovelButtonRect();
+            DrawPadButton(g, 1, app.mDDInterface->mWideScreenOffsetX + shovel.mX + shovel.mWidth - 30,
+                app.mDDInterface->mWideScreenOffsetY + shovel.mY + shovel.mHeight - 27,
+                false, playStationPad, 32);
+        }
         DrawMatchCursor(g, int(controllerX), int(controllerY), 1);
         if (Rect(0, 0, Width, Height).Contains(pointerX, pointerY))
             DrawMatchCursor(g, pointerX, pointerY, 0);
@@ -1815,11 +2170,23 @@ public:
 
     bool Active() const { return screen != Screen::Closed; }
     bool CoopUsesNativeInput() const { return screen == Screen::CoopPlay; }
+    bool PrimaryCursorActive() const { return primaryCursorVisible && !Active(); }
 
     void SetMousePosition(int x, int y)
     {
         pointerX = x;
         pointerY = y;
+        if (primaryLeftHeld)
+        {
+            if (primaryCustomDown) HandleControllerCustomMouse(&app, 2, x, y, 1);
+            else app.mWidgetManager->MouseUp(app.mWidgetManager->mLastMouseX, app.mWidgetManager->mLastMouseY, 1);
+        }
+        if (primaryRightHeld)
+            app.mWidgetManager->MouseUp(app.mWidgetManager->mLastMouseX, app.mWidgetManager->mLastMouseY, -1);
+        primaryLeftHeld = primaryRightHeld = primaryCustomDown = false;
+        primaryLeftSnapX = primaryLeftSnapY = -1;
+        primaryCursorVisible = false;
+        app.SetCursor(CURSOR_POINTER);
     }
 
     bool PauseDialogOpen() const { return screen == Screen::Match && app.GetDialogCount() > 0; }
@@ -1927,12 +2294,78 @@ public:
         }
     }
 
+    void DrawPrimaryCursor(Graphics& g)
+    {
+        if (!primaryCursorVisible || Active()) return;
+        app.SetCursor(CURSOR_NONE);
+        const bool playingWithController = primaryControllerMode && app.mBoard &&
+            (app.mGameScene == SCENE_PLAYING || app.mGameScene == SCENE_LEVEL_INTRO);
+        if (playingWithController && app.GetDialogCount() == 0 && app.mBoard->mCursorObject &&
+            app.mBoard->mCursorObject->mVisible &&
+            app.mBoard->mCursorObject->mCursorType != CursorType::CURSOR_TYPE_NORMAL)
+            return;
+        int x = int(primaryCursorX), y = int(primaryCursorY);
+        MapPrimaryCursor(x, y);
+        const int cursorIndex = primaryXbox ? 0 : 1;
+        Image* cursor = (Image*)primaryCursorImages[cursorIndex];
+        if (!cursor)
+        {
+            primaryCursorImages[cursorIndex] = app.GetSharedImage(primaryXbox ?
+                "../widescreen-assets/dialogs/xbox_cursor" :
+                "../widescreen-assets/dialogs/playstation_cursor");
+            cursor = (Image*)primaryCursorImages[cursorIndex];
+        }
+        if (cursor) g.DrawImage(cursor, x - 36, y - 8);
+    }
+
+    void DrawSeedChooserHelp(Graphics& g)
+    {
+        if (!ownsGamepads || pads.empty() || !app.mSeedChooserScreen ||
+            !app.mSeedChooserScreen->mMouseVisible ||
+            app.mLocalCoop || app.mGameMode == GAMEMODE_VERSUS || app.GetDialogCount() > 0)
+            return;
+        Image* buttons = ImageAsset(primaryXbox ? "images/xbox_help_buttons" : "images/help_buttons");
+        const int triggerX = primaryXbox ? 420 : 378;
+        const int p1TriggerX = primaryXbox ? 378 : 336;
+        const int iconSize = 42;
+        const int displaySize = 28;
+        const int y1 = Height - 101, y2 = Height - 65;
+        const auto drawStonePrompt = [&](int y)
+        {
+            const int x = Width / 2 - 170;
+            const int width = 560, height = 36;
+            const int edgeWidth = 18, edgeHeight = 10;
+            Image* tiles[3][3] = {
+                {Sexier::IMAGE_DIALOG_TOPLEFT, Sexier::IMAGE_DIALOG_TOPMIDDLE, Sexier::IMAGE_DIALOG_TOPRIGHT},
+                {Sexier::IMAGE_DIALOG_CENTERLEFT, Sexier::IMAGE_DIALOG_CENTERMIDDLE, Sexier::IMAGE_DIALOG_CENTERRIGHT},
+                {Sexier::IMAGE_DIALOG_BOTTOMLEFT, Sexier::IMAGE_DIALOG_BOTTOMMIDDLE, Sexier::IMAGE_DIALOG_BOTTOMRIGHT}
+            };
+            const int xs[] = {x, x + edgeWidth, x + width - edgeWidth, x + width};
+            const int ys[] = {y - 4, y - 4 + edgeHeight, y + height - edgeHeight - 4, y + height - 4};
+            for (int row = 0; row < 3; ++row)
+                for (int column = 0; column < 3; ++column)
+                    ImageAt(g, tiles[row][column], Rect(xs[column], ys[row],
+                        xs[column + 1] - xs[column], ys[row + 1] - ys[row]));
+        };
+        drawStonePrompt(y1);
+        drawStonePrompt(y2);
+        if (buttons) g.DrawImage(buttons, Rect(Width / 2 - 145, y1, displaySize, displaySize),
+            Rect(triggerX, 0, iconSize, iconSize));
+        Label(g, primaryXbox ? "Press LT to join as Player 2" : "Press L2 to join as Player 2",
+            Width / 2 + 45, y1 + 17, Sexier::FONT_BRIANNETOD12);
+        if (buttons) g.DrawImage(buttons, Rect(Width / 2 - 145, y2, displaySize, displaySize),
+            Rect(p1TriggerX, 0, iconSize, iconSize));
+        Label(g, primaryXbox ? "Press RT to play with a controller instead" : "Press R2 to play with a controller instead",
+            Width / 2 + 45, y2 + 17, Sexier::FONT_BRIANNETOD12);
+    }
+
     void OpenCoop()
     {
         if (!Sexier::IMAGE_BACKGROUND1) TodLoadResources("DelayLoad_Background1");
         if (!Sexier::IMAGE_CHALLENGE_BACKGROUND) TodLoadResources("DelayLoad_ChallengeScreen");
         if (!InitializeGamepads("Co-op")) return;
         coop = true;
+        ResetDropInUtility();
         dropIn = false;
         coopLevel = 0;
         coopSunCore = ImageAsset("coop/sun-core");
@@ -1972,6 +2405,7 @@ public:
         }
         if (!InitializeGamepads("Versus Mode")) return;
         coop = false;
+        ResetDropInUtility();
         dropIn = false;
         app.RegistryReadBoolean("VersusHelpSeen", &helpSeen);
         helpNote = ImageAsset("images/mail_background_note2");
@@ -2047,23 +2481,23 @@ public:
     {
         if (!Active())
         {
+            if (!ownsGamepads && !triedDropInGamepads)
+            {
+                triedDropInGamepads = InitializeGamepads("Controller", false);
+            }
             if (app.mBoard && !app.mLocalCoop && app.mGameMode != GAMEMODE_VERSUS &&
                 app.mGameMode != GAMEMODE_CHALLENGE_HEAVY_WEAPON &&
                 (app.mGameScene == SCENE_PLAYING || app.mGameScene == SCENE_LEVEL_INTRO))
             {
-                if (!ownsGamepads && !triedDropInGamepads)
-                {
-                    triedDropInGamepads = true;
-                    InitializeGamepads("Player 2", false);
-                }
                 if (!dropIn) playerTwo = 0;
-                if (ownsGamepads) PollPads();
             }
             else
             {
+                ResetDropInUtility();
                 dropIn = false;
                 playerTwo = 0;
             }
+            if (ownsGamepads) PollPads();
             return;
         }
         if (coop)
@@ -2191,6 +2625,10 @@ public:
     void Draw(Graphics& g)
     {
         if (!Active()) return;
+        if (app.GetDialog(DIALOG_ALMANAC)) return;
+        if (app.GetDialogCount() > 0 &&
+            !(screen == Screen::Match && app.GetDialog(DIALOG_NEWOPTIONS)))
+            return;
         g.ClearClipRect();
         if (coop)
         {
@@ -2214,15 +2652,40 @@ public:
         if (PauseDialogOpen())
         {
             DrawBanks(g, true);
-            if (app.GetDialog(DIALOG_NEWOPTIONS))
+            const Rect button = ConcedeRect();
+            if (concedingPlayer == 1)
+                ConsoleButton(g, button, "P2 concede?", "Cross / A", true);
+            else
+                ConsoleButton(g, button, concedingPlayer == 0 ? "Confirm" : "Concede", "Match", true);
+            if (concedingPlayer < 0)
+                DrawPadButton(g, 3, button.mX + button.mWidth + 4, button.mY + 16, false, playStationPad, 30);
+
+            for (auto* dialog : app.mDialogList)
             {
-                const Rect button = ConcedeRect();
-                if (concedingPlayer == 1)
-                    ConsoleButton(g, button, "P2 concede?", "Cross / A", true);
-                else
-                    ConsoleButton(g, button, concedingPlayer == 0 ? "Confirm" : "Concede", "Match", true);
-                if (concedingPlayer < 0)
-                    DrawPadButton(g, 3, button.mX + button.mWidth + 4, button.mY + 16, false, playStationPad, 30);
+                g.PushState();
+                g.Translate(dialog->mX, dialog->mY);
+                dialog->Draw(&g);
+                for (auto* child : dialog->mWidgets)
+                {
+                    if (!child->mVisible) continue;
+                    g.PushState();
+                    g.Translate(child->mX, child->mY);
+                    child->Draw(&g);
+                    g.PopState();
+                }
+                g.PopState();
+                if (dialog == app.GetDialog(DIALOG_NEWOPTIONS))
+                {
+                    auto* options = static_cast<NewOptionsDialog*>(dialog);
+                    auto* ok = options->mBackToGameButton;
+                    if (ok)
+                    {
+                        g.PushState();
+                        g.Translate(dialog->mX + ok->mX, dialog->mY + ok->mY);
+                        ok->Draw(&g);
+                        g.PopState();
+                    }
+                }
             }
             return;
         }

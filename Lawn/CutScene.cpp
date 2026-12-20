@@ -857,7 +857,11 @@ void CutScene::StartLevelIntro()
 		isRestart = true;
 	}
 
-	if (mApp->IsFirstTimeAdventureMode() && aLevel == 11)
+	if (mApp->mRIPMode && mApp->mGameMode == GameMode::GAMEMODE_ADVENTURE && aLevel == 1)
+	{
+		mCrazyDaveDialogStart = 5001;
+	}
+	else if (mApp->IsFirstTimeAdventureMode() && aLevel == 11)
 	{
 		mCrazyDaveDialogStart = 201;
 	}
@@ -1747,6 +1751,11 @@ void CutScene::UpdateZombiesWon()
 	                              
 	if (mCutsceneTime == LostTimeEnd)
 	{
+		if (mApp->mRIPMode && mApp->mGameMode == GameMode::GAMEMODE_ADVENTURE)
+		{
+			mApp->DoBackToMain();
+			return;
+		}
 		if (mApp->IsSurvivalMode() || mApp->IsLastStandEndless(mApp->mGameMode))
 		{
 			int aFlagsCompleted = mBoard->GetSurvivalFlagsCompleted();

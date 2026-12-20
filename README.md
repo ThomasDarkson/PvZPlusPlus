@@ -17,7 +17,7 @@ Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/I
 
 > [!NOTE]
 > For both using and developing mods with this project, **you must own GOTY Edition from Steam**. Any other edition will not work, and the copy must be genuine.
-> The game asks for the main.pak file from your own copy once, at first startup, to copy the GOTY assets.
+> The game automatically checks the usual Steam install locations for a genuine GOTY `main.pak` and copies the GOTY assets from it. It will ask you to select the file yourself only if it cannot find and verify one.
 
 ## Requirements
 - Windows 10 x64 or Windows 11 or Linux x64 **with glibc 2.27 or higher**
@@ -27,7 +27,7 @@ Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/I
 ## Installation
 1. [Download](https://github.com/ThomasDarkson/PvZPlusPlus/releases/latest) the latest zip from Releases and unpack it anywhere.
 2. Run `PvZ++.exe` (`PvZ++` on Linux).
-3. When prompted, select `main.pak` from your Steam GOTY installation.
+3. The game checks the usual Steam install locations and automatically uses `main.pak` if it finds and verifies a genuine GOTY copy. If it cannot, select `main.pak` from your Steam GOTY installation when prompted.
   - The `main.pak` is usually located at `C:\Program Files (x86)\Steam\steamapps\common\Plants Vs Zombies\main.pak` on Windows.
   - The Linux directory can be one of these:
     - `~/.steam/steam/steamapps/common/Plants Vs Zombies/main.pak`
@@ -59,7 +59,7 @@ stabledecompile has widescreen, but it is unfinished. PvZ Plus Plus has full wid
 </details>
 
 ### VS and Co-op
-The original VS and Co-op experiences are added from the console editions. One player uses the mouse and the other uses a keyboard.
+The original VS and Co-op experiences are added from the console editions. One player uses the mouse and the other uses a keyboard (or a controller, see [Full Controller Support](#full-controller-support)). Versus Mode also has the Shovel.
 
 <details>
   <summary><strong>Click to Show Images (VS)</strong></summary>
@@ -83,6 +83,59 @@ To join Adventure mode as Player 2, while in game, press any button on a control
   ![](https://thomasdarkson.com/pvzplusplus/coop/2.png)
   ![](https://thomasdarkson.com/pvzplusplus/coop/3.png)
 </details>
+
+### Gameplay Modifiers
+PvZ Plus Plus includes 11 gameplay modifiers that change the game substantially.
+
+> [!NOTE]
+> Gameplay Modifiers do not affect Versus Mode and Co-op levels.
+
+| Modifier | Description |
+|---|---|
+| **Gardening Gloves** | Replaces the Shovel with the Gardening Gloves. You can't remove plants, but you can move them around as you wish. |
+| **Sun Magnet** | Automatically collects all sun on screen. |
+| **Fog Everywhere** | Puts fog in every level, including mini-games and other survival modes. |
+| **No Lawnmowers** | Removes all lawnmowers, pool cleaners and roof cleaners in every level. |
+| **No Utilities** | Removes the Shovel, Gardening Gloves, Chocolate and Butter, so you cannot interact with your plants after planting them. |
+| **Chocolate** | Replaces the Shovel with Chocolate. Feed it to a plant to give it a 50% speed boost for 4 seconds. Shooter plants shoot 50% faster and Chomper chews zombies 50% faster. It has a 24 second cooldown, and feeding it to some plants (for example, Pumpkin) may do nothing. |
+| **No Sun Drops** | Disables natural sun drops in day levels. Sunflowers and Sun-shrooms are unaffected. |
+| **Butter** | Replaces the Shovel with Butter. Butter stuns zombies for 4 seconds. |
+| **Zombie HP Multiplier** | Multiplies all zombies' HP by 1x to 10x. Does not apply to I, Zombie levels. |
+| **Zombie Speed Multiplier** | Multiplies all zombies' walking speed by 1x to 10x. Does not apply to I, Zombie levels. |
+| **Seed Slots** | Lets you change your maximum seed slot count. The minimum is 6 and the maximum is the number of seed slots you currently have. Not available if you only have 6 seed slots. |
+
+<details>
+  <summary><strong>Click to Show Images</strong></summary>
+  <br>
+
+  ![](https://thomasdarkson.com/pvzplusplus/modifiers/fog.png)
+  ![](https://thomasdarkson.com/pvzplusplus/modifiers/no_lawnmowers.png)
+  ![](https://thomasdarkson.com/pvzplusplus/modifiers/no_utilities.png)
+  ![](https://thomasdarkson.com/pvzplusplus/modifiers/chaos.png)
+</details>
+
+### Cloudy Day
+All 13 Cloudy Day levels from Plants vs. Zombies Replanted are implemented. It unlocks after Level 4-10 and has 12 normal levels and 1 Endless level. More information about Cloudy Day mode can be found [here](https://plantsvszombies.wiki.gg/wiki/Cloudy_Day).
+
+![](https://thomasdarkson.com/pvzplusplus/cloudy_day/selector.png)
+
+### Rest in Peace Mode
+Rest in Peace mode is added from Plants vs. Zombies Replanted. If you lose a level, you go back to the beginning. You also get one random lawn mower per level. It unlocks after beating Adventure Mode and can be toggled from the Level Selector.
+
+<details>
+  <summary><strong>Click to Show Images</strong></summary>
+  <br>
+
+  ![](https://thomasdarkson.com/pvzplusplus/rest_in_piss/1.png)
+  ![](https://thomasdarkson.com/pvzplusplus/rest_in_piss/2.png)
+</details>
+
+### Full Controller Support
+Controllers are fully supported, both via Bluetooth and USB.
+
+PvZ Plus Plus aims to retain the original experience even when you're playing with a controller. Instead of using traditional gamepad controls, you move the cursor, letting you click, hold items, and even hit Escape to go back. It works in menus too!
+
+Versus Mode and Co-op also support controllers, though they use a different control scheme. You can check the controls for Xbox and PlayStation controllers by clicking the Controls button in the options menu.
 
 ### Extra Mini-games
 2 mini-games are added.
@@ -108,7 +161,7 @@ Full support for Zombatar and GOTY achievements.
 ![](https://thomasdarkson.com/pvzplusplus/zombatar.png)
 
 ### More Achievements
-50 achievements are added from console and mobile editions, 71 achievements in total.
+54 achievements are added from console, mobile and other editions, 75 achievements in total.
 
 | Platform | Count | Achievements |
 |---|---:|---|
@@ -116,8 +169,10 @@ Full support for Zombatar and GOTY achievements.
 | **Mobile and console** | 2 | Alive and Planting and Defcorn 5 |
 | **Xbox 360 / PlayStation** | 7 | Close Shave, Crash of the Titan, Nom Nom Nom, Shopaholic, Soil Your Plants, ZFF's 4 Evr, Versus vs. Versus |
 | **Nintendo DS / DSiWare** | 5 | Book Learner, Nebulaphile, Photosensitive, Think Hard, Tough Beans |
+| **Replanted** | 3 | Final Rest, Life Well Lived, Cloud Cover |
 | **Android, version 0.1.75** | 1 | Future Star |
 | **Endless Edition (China)** | 8 | Purple Card Master 1, Purple Card Master 2, Purple Card Master 3, Purple Card Master 4, Purple Card Master 5, Purple Card Master 6, Purple Card Master 7, Purple Card Master 8  |
+| **Original** | 1 | You Cannot Stop Me |
 
 A reset feature for achievements is also added. By pressing and holding an achievement, you can reset it so you can unlock it again. Some achievements cannot be reset.
 
@@ -125,14 +180,14 @@ A reset feature for achievements is also added. By pressing and holding an achie
   <summary><strong>Click to Show Images</strong></summary>
   <br>
 
-  ![](https://thomasdarkson.com/pvzplusplus/achievements/1.png)
-  ![](https://thomasdarkson.com/pvzplusplus/achievements/2.png)
+  ![](https://thomasdarkson.com/pvzplusplus/achievements/11.png)
+  ![](https://thomasdarkson.com/pvzplusplus/achievements/22.png)
 </details>
 
 ### Level Selector
-stabledecompile also has a level selector, but it is normally inaccessible and broken, with bugs overwriting your progress after you replay a level and conveyor belt levels not working, but all of those bugs have been fixed.
+A level selector is added, so you can replay any level at any time.
 
-![](https://thomasdarkson.com/pvzplusplus/level_selector.png)
+![](https://thomasdarkson.com/pvzplusplus/new_level_selector.png)
 
 ### More Graphics Options
 The original game rendered at 800x600. It is safe to say that this is pretty low by today's standards. PvZ Plus Plus renders the game at 1280x720 by default, and can render up to 8K. Available resolution options are 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 and 7680x4320. Note that the game is still using assets from the original GOTY edition, so the original low resolution artwork can limit sharpness.
@@ -141,7 +196,7 @@ PvZ Plus Plus features an **FPS Limit** option that supports up to 360 FPS. The 
 
 PvZ Plus Plus also features a **Sharpness** slider, which applies a sharpness filter over the whole game. 100% sharpness may make the edges harsh.
 
-![](https://thomasdarkson.com/pvzplusplus/new_options.png)
+![](https://thomasdarkson.com/pvzplusplus/newer_options.png)
 
 ### Mystery Sprouts
 [Mystery Sprouts](https://plantsvszombies.wiki.gg/wiki/Mystery_Sprout) from the mobile versions are added to the game. Since the GOTY edition didn't have micro-transactions, their prices are reduced and the limit of one sprout per day is removed.
@@ -274,6 +329,9 @@ Credits are also available in-game.
 
 ### [PvZWidescreen Mod](https://github.com/HenryJk/PvZWidescreen)
 - Some of the widescreen assets were taken from this mod
+
+### That_one_Zombie ([YouTube](https://www.youtube.com/@that_one_zombie-c1i)) ([Reddit](https://www.reddit.com/user/That_one_guy-n/))
+- Created the logo for update 3.0.0
 
 ### [Haxe](https://haxe.org/) and [OpenFL](https://www.openfl.org/)
 - PvZ Plus Plus's code is written in Haxe and uses OpenFL to render the game

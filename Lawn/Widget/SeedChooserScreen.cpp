@@ -1,5 +1,6 @@
 #include "../CustomContent.h"
 #include "../Board.h"
+#include "../CloudyDay.h"
 #include "../Zombie.h"
 #include "GameButton.h"
 #include "StoreScreen.h"
@@ -266,7 +267,7 @@ SeedChooserScreen::SeedChooserScreen() : mContentPages(this, 529, 534)
 			mSeedsInBank++;
 		}
 	}
-	if (mApp->IsAdventureMode() && (!mApp->IsFirstTimeAdventureMode() || mApp->mPlayerLevelRef > 4 && mBoard->mLevel < mApp->mPlayerLevelRef))
+	if (mApp->mGameMode != GAMEMODE_CLOUDY_DAY && mApp->IsAdventureMode() && !mApp->mRIPMode && (!mApp->IsFirstTimeAdventureMode() || mApp->mPlayerLevelRef > 4 && mBoard->mLevel < mApp->mPlayerLevelRef))
 		CrazyDavePickSeeds();
 	UpdateImitaterButton();
 }
@@ -420,6 +421,7 @@ unsigned int SeedChooserScreen::SeedNotRecommendedToPick(SeedType theSeedType)
           
 bool SeedChooserScreen::SeedNotAllowedToPick(SeedType theSeedType)
 {
+    if (CloudyDay::Active(mApp) && (theSeedType == SEED_SUNSHROOM || theSeedType == SEED_TWINSUNFLOWER)) return true;
 	return mApp->IsLastStand() && (theSeedType == SEED_SUNFLOWER || theSeedType == SEED_SUNSHROOM ||
 		theSeedType == SEED_TWINSUNFLOWER || theSeedType == SEED_SEASHROOM || theSeedType == SEED_PUFFSHROOM);
 }

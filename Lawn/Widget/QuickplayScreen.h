@@ -21,18 +21,20 @@ private:
 		Quickplay_PoolStage,
 		Quickplay_FogStage,
 		Quickplay_RoofStage,
-		Quickplay_LevelBase
+		Quickplay_RIP
     };
 public:
 	LawnApp*					mApp;  
 	int							thePreviousId;
 	int							theCurrentId;
     NewLawnButton*				mBackButton;
+    NewLawnButton* mCloudyButton = nullptr;
 	NewLawnButton*				mDayStageButton;
 	NewLawnButton*				mNightStageButton;
 	NewLawnButton*				mPoolStageButton;
 	NewLawnButton*				mFogStageButton;
 	NewLawnButton*				mRoofStageButton;
+	NewLawnButton*				mRIPButton;
 	ButtonWidget*				mLevelButtons[50];
 	bool						mIsScrollable;
 	float						mScrollAmount;
@@ -53,8 +55,14 @@ public:
 	int							mSlidingOutCounter;
 	float						mPreviousScrollPosition;
 
+    ButtonWidget* mCloudyLevelButtons[13] = {};
+    bool mCloudySelected = false;
+    int mCloudySlideInCounter = 0;
 
 public:
+    void SelectCloudy();
+    void LayoutCloudyLevels();
+    void DrawCloudyLevels(Graphics* g);
 	QuickplayWidget(LawnApp* theApp);
 	virtual ~QuickplayWidget();
 	virtual void                Update();

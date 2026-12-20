@@ -149,7 +149,12 @@ void CursorObject::Draw(Graphics* g)
 
     case CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE:
     {
-        if (mApp->mGameMode == GAMEMODE_CHALLENGE_ZEN_GARDEN)
+        if (mApp->IsGameplayModifierEnabled(GameplayModifier::GARDENING_GLOVES) &&
+            mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
+        {
+            Plant::DrawSeedType(g, mType, mImitaterType, DrawVariation::VARIATION_NORMAL, -10.0f, -25.0f);
+        }
+        else if (mApp->mGameMode == GAMEMODE_CHALLENGE_ZEN_GARDEN)
         {
             Plant* aPlant = mBoard->mPlants.DataArrayGet((unsigned int)mGlovePlantID);
             PottedPlant* aPottedPlant = &mApp->mPlayerInfo->mPottedPlant[aPlant->mPottedPlantIndex];

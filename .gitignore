@@ -1,7 +1,9 @@
-export/
-tools/
-openfl/tools
+/export/
+/tools/
+
 *.bat
 *.zip
 *.DS_Store
-!openfl/tools/build-portable-linux.sh
+
+/openfl/tools/*
+!/openfl/tools/build-portable-linux.sh

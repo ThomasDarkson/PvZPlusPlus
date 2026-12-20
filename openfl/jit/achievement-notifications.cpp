@@ -2,6 +2,7 @@
 #include <memory>
 #include <sstream>
 #include <set>
+#include "../../Lawn/Widget/AchievementsScreen.h"
 
 namespace OpenPVZAchievements
 {
@@ -14,7 +15,14 @@ namespace OpenPVZAchievements
     std::set<std::string> earned;
     std::set<std::string> shown;
     std::map<std::string, int> progress;
-    std::deque<std::string> pending;
+    struct Notification
+    {
+        SexierString title;
+        SexierString description;
+        int iconIndex = -1;
+    };
+    std::deque<Notification> pending;
+    Notification activeNotification;
     std::unique_ptr<MessageWidget> banner;
     std::map<int, std::unique_ptr<Sexier::Image>> icons;
 
@@ -50,6 +58,7 @@ namespace OpenPVZAchievements
         if (owner == app && profile == id) return;
         banner.reset();
         pending.clear();
+        activeNotification = Notification{};
         earned.clear();
         shown.clear();
         progress.clear();
@@ -186,6 +195,33 @@ namespace OpenPVZAchievements
         icons[index].reset(icon);
         return icon;
     }
+
+    void drawAchievementIcon(LawnApp* app, Graphics* g, int index, int x, int y, int size, bool unlocked)
+    {
+        if (index < 0 || index >= MAX_ACHIEVEMENTS + pvz_host_achievement_count()) return;
+        auto* icon = loadIcon(app, index);
+        Graphics draw(*g);
+        draw.SetColorizeImages(true);
+        draw.SetColor(Color(255, 255, 255, unlocked ? 255 : 32));
+        if (!icon)
+        {
+            if (index < MAX_ACHIEVEMENTS)
+                draw.DrawImage(IMAGE_ACHEESEMENTS_ICONS, Rect(x, y, size, size), gotyCrop(index));
+            return;
+        }
+        const int width = icon->GetWidth();
+        const int height = icon->GetHeight();
+        if (width <= 0 || height <= 0) return;
+        const bool animated = index >= MAX_ACHIEVEMENTS &&
+            std::strcmp(definitions[index - MAX_ACHIEVEMENTS].id, "sunless_5_9") == 0 && width > height;
+        const int frameWidth = animated ? height : width;
+        const int longest = pvz_max(frameWidth, height);
+        const int w = pvz_max(1, (frameWidth * size + longest / 2) / longest);
+        const int h = pvz_max(1, (height * size + longest / 2) / longest);
+        const int frameCount = animated ? width / height : 1;
+        const int frame = animated ? (GetTickCount() / 120) % pvz_max(1, frameCount) : 0;
+        draw.DrawImage(icon, Rect(x + (size - w) / 2, y + (size - h) / 2, w, h), Rect(frame * frameWidth, 0, frameWidth, height));
+    }
 }
 
 int pvz_host_achievement_count()
@@ -250,12 +286,17 @@ void pvz_host_earn(LawnApp* app, const char* id)
     using namespace OpenPVZAchievements;
     sync(app);
     if (profile < 0 || earned.count(id)) return;
-    for (const auto& definition : definitions)
+    for (int i = 0; i < pvz_host_achievement_count(); ++i)
     {
+        const auto& definition = definitions[i];
         if (std::string(definition.id) != id) continue;
         earned.insert(id);
         save();
-        pvz_host_queue_achievement(app, std::string(definition.title) + " Achievement!");
+        OpenPVZAchievements::Notification notification;
+        notification.title = StringToSexierString(definition.title);
+        notification.description = StringToSexierString(definition.description);
+        notification.iconIndex = MAX_ACHIEVEMENTS + i;
+        pending.push_back(std::move(notification));
         return;
     }
 }
@@ -275,7 +316,22 @@ void pvz_host_queue_achievement(LawnApp* app, const std::string& name)
 {
     using namespace OpenPVZAchievements;
     sync(app);
-    if (profile >= 0) pending.push_back(name);
+    if (profile < 0) return;
+    Notification notification;
+    notification.title = StringToSexierString(name);
+    pending.push_back(std::move(notification));
+}
+
+void pvz_host_queue_achievement(LawnApp* app, int achievementIndex)
+{
+    using namespace OpenPVZAchievements;
+    sync(app);
+    if (profile < 0 || achievementIndex < 0 || achievementIndex >= MAX_ACHIEVEMENTS) return;
+    Notification notification;
+    notification.title = TodStringTranslate(gAchievementList[achievementIndex].name);
+    notification.description = TodStringTranslate(gAchievementList[achievementIndex].description);
+    notification.iconIndex = achievementIndex;
+    pending.push_back(std::move(notification));
 }
 
 void pvz_host_update_achievements(LawnApp* app)
@@ -287,8 +343,10 @@ void pvz_host_update_achievements(LawnApp* app)
     if ((!banner || banner->mDuration <= 0) && !pending.empty())
     {
         if (!banner) banner.reset(new MessageWidget(app));
-        banner->SetLabel(StringToSexierString(pending.front()), MESSAGE_STYLE_ACHIEVEMENT);
+        activeNotification = std::move(pending.front());
         pending.pop_front();
+        banner->SetLabel(activeNotification.title, MESSAGE_STYLE_ACHIEVEMENT);
+        banner->mDuration = banner->mDisplayTime = 480;
         app->PlaySample(SOUND_ACHIEVEMENT);
     }
 }
@@ -297,7 +355,31 @@ void pvz_host_draw_achievements(LawnApp* app, Graphics* g)
 {
     using namespace OpenPVZAchievements;
     sync(app);
-    if (banner && banner->mDuration > 0) banner->Draw(g);
+    if (!banner || banner->mDuration <= 0) return;
+    if (activeNotification.iconIndex < 0 || activeNotification.description.empty())
+    {
+        banner->Draw(g);
+        return;
+    }
+
+    const int screenWidth = app->mDDInterface ? app->mDDInterface->mWidth : 800;
+    const int transX = g->mTransX;
+    const int transY = g->mTransY;
+    Graphics draw(*g);
+    draw.ClearClipRect();
+    draw.SetColor(Color(0, 0, 0, 176));
+    draw.FillRect(Rect(-transX, 452 - transY, screenWidth, 128));
+    const int contentWidth = pvz_min(680, screenWidth - 32);
+    const int contentLeft = -transX + (screenWidth - contentWidth) / 2;
+    const int iconX = contentLeft + 16;
+    const int iconY = 476 - transY;
+    drawAchievementIcon(app, &draw, activeNotification.iconIndex, iconX, iconY, 80, true);
+    const int textX = iconX + 96;
+    const int textWidth = contentLeft + contentWidth - textX - 12;
+    TodDrawStringWrapped(&draw, activeNotification.title, Rect(textX, 464 - transY, textWidth, 34),
+        Sexier::FONT_DWARVENTODCRAFT24, Color(255, 235, 100), DrawStringJustification::DS_ALIGN_LEFT);
+    TodDrawStringWrapped(&draw, activeNotification.description, Rect(textX, 500 - transY, textWidth, 68),
+        Sexier::FONT_DWARVENTODCRAFT15, Color(255, 255, 255), DrawStringJustification::DS_ALIGN_LEFT);
 }
 
 void pvz_host_clear_achievements()
@@ -305,6 +387,7 @@ void pvz_host_clear_achievements()
     using namespace OpenPVZAchievements;
     banner.reset();
     pending.clear();
+    activeNotification = OpenPVZAchievements::Notification{};
     earned.clear();
     shown.clear();
     progress.clear();
@@ -323,24 +406,7 @@ void pvz_host_draw_achievement_icon(LawnApp* app, Graphics* g, int index, int x,
         for (int i = 0; i < pvz_host_achievement_count(); ++i)
             if (!definitions[i].icon[0]) loadIcon(app, MAX_ACHIEVEMENTS + i);
     }
-    auto* icon = loadIcon(app, index);
-
-    Graphics draw(*g);
-    draw.SetColorizeImages(true);
-    draw.SetColor(Color(255, 255, 255, unlocked ? 255 : 32));
-    if (!icon)
-    {
-        if (index < MAX_ACHIEVEMENTS)
-            draw.DrawImage(IMAGE_ACHEESEMENTS_ICONS, Rect(x, y, 56, 56), gotyCrop(index));
-        return;
-    }
-    const int width = icon->GetWidth();
-    const int height = icon->GetHeight();
-    if (width <= 0 || height <= 0) return;
-    const int longest = pvz_max(width, height);
-    const int w = pvz_max(1, (width * 56 + longest / 2) / longest);
-    const int h = pvz_max(1, (height * 56 + longest / 2) / longest);
-    draw.DrawImage(icon, Rect(x + (56 - w) / 2, y + (56 - h) / 2, w, h), Rect(0, 0, width, height));
+    drawAchievementIcon(app, g, index, x, y, 56, unlocked);
 }
 
 void pvz_host_achievement_board_reset(Board* board, bool known)
@@ -394,6 +460,15 @@ void pvz_host_achievement_plant(Board* board, int seed, int column, int row)
     }
 }
 
+bool pvz_host_achievement_wall_not_attack_eligible(Board* board)
+{
+    using namespace OpenPVZAchievements;
+    return board && board == run.board && run.known &&
+        !run.used[SEED_WALLNUT] && !run.used[SEED_TALLNUT] && !run.used[SEED_PUMPKINSHELL] &&
+        board->CountPlantByType(SEED_WALLNUT) == 0 && board->CountPlantByType(SEED_TALLNUT) == 0 &&
+        board->CountPlantByType(SEED_PUMPKINSHELL) == 0;
+}
+
 void pvz_host_achievement_round(Board* board)
 {
     auto* app = board->mApp;
@@ -410,7 +485,8 @@ void pvz_host_achievement_round(Board* board)
 void pvz_host_achievement_win(Board* board)
 {
     using namespace OpenPVZAchievements;
-    if (!active(board) || run.won) return;
+    if (!board || board != run.board || run.won ||
+        (board->mApp->mGameScene != SCENE_PLAYING && board->mApp->mBoardResult != BoardResult::BOARDRESULT_WON)) return;
     auto* app = board->mApp;
     const auto mode = app->mGameMode;
     if (board->IsSurvivalStageWithRepick() || board->IsLastStandStageWithRepick() || app->IsSurvivalEndless(mode) ||
@@ -426,16 +502,37 @@ void pvz_host_achievement_win(Board* board)
         pvz_host_earn(app, "sol_invictus");
     if (mode == GAMEMODE_PUZZLE_I_ZOMBIE_1 && board->mSunMoney >= 1000)
         pvz_host_earn(app, "where_sun");
-    
+    if (mode == GAMEMODE_ADVENTURE && app->mRIPMode && app->mPlayerInfo)
+    {
+        sync(app);
+        const int level = abs(board->mLevel);
+        int& completed = progress["rip_levels"];
+        int& usedMowers = progress["rip_mowers"];
+        if (level == 1 && !board->mIsReplay)
+        {
+            completed = 0;
+            usedMowers = 0;
+        }
+        if (!board->mIsReplay && level == completed + 1)
+        {
+            ++completed;
+            app->mPlayerInfo->mRIPLevel = pvz_min(FINAL_LEVEL, level + 1);
+            app->mPlayerInfo->SaveDetails();
+            if (run.mowerLost || board->mTriggeredLawnMowers > 0) usedMowers = 1;
+            save();
+            if (level == FINAL_LEVEL)
+            {
+                pvz_host_earn(app, "final_rest");
+                if (!usedMowers) pvz_host_earn(app, "life_well_lived");
+            }
+        }
+    }
     if (!run.known) return;
 
     if (mode == GAMEMODE_CHALLENGE_POGO_PARTY && !has(SEED_TALLNUT) && !has(SEED_MAGNETSHROOM))
         pvz_host_earn(app, "sproing");
     if (mode == GAMEMODE_CHALLENGE_COLUMN && !has(SEED_JALAPENO))
         pvz_host_earn(app, "chilli_free");
-    if ((mode == GAMEMODE_CHALLENGE_WAR_AND_PEAS || mode == GAMEMODE_CHALLENGE_WAR_AND_PEAS_2) && !has(SEED_WALLNUT) && !has(SEED_TALLNUT) && !has(SEED_PUMPKINSHELL))
-        pvz_host_earn(app, "wall_not_attack");
-
     if (app->IsPuzzleMode()) return;
     if (run.explosiveKills && !run.otherKills && board->mTriggeredLawnMowers == 0 &&
         !has(SEED_BLOVER) && !has(SEED_HYPNOSHROOM) && !has(SEED_TANGLEKELP) &&
@@ -551,7 +648,14 @@ void pvz_host_achievement_mower_lost(LawnMower* mower, bool activated)
     if (!active(board) || board->HasLevelAwardDropped()) return;
     if (activated && mower->mMowerType == LAWNMOWER_LAWN) ++run.usedLawnMowers;
     run.mowerLost = true;
-
+    auto* app = board->mApp;
+    if (!app->mRIPMode || !app->IsAdventureMode() || !board->mIsReplay || abs(board->mLevel) <= 1) return;
+    sync(app);
+    if (profile >= 0 && abs(board->mLevel) == progress["rip_levels"] + 1 && progress["rip_mowers"] == 0)
+    {
+        progress["rip_mowers"] = 1;
+        save();
+    }
 }
 
 void pvz_host_achievement_garden(LawnApp* app, int seed)
@@ -577,7 +681,18 @@ void pvz_host_achievement_garden(LawnApp* app, int seed)
     pvz_host_earn(app, "enlightened");
 }
 
-
+void pvz_host_achievement_rip_lost(Board* board)
+{
+    using namespace OpenPVZAchievements;
+    if (!active(board) || !board->mApp->mRIPMode || board->mIsReplay || !board->mApp->IsAdventureMode()) return;
+    sync(board->mApp);
+    if (profile < 0) return;
+    board->mApp->mPlayerInfo->mRIPLevel = 1;
+    board->mApp->mPlayerInfo->SaveDetails();
+    progress.erase("rip_levels");
+    progress.erase("rip_mowers");
+    save();
+}
 
 void pvz_host_achievement_fog(Board* board)
 {

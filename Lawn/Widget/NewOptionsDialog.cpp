@@ -322,6 +322,249 @@ static const int ReportBugHeight = 52;
 static const int ReportBugMargin = 16;
 static const bool ReportBugBottom = true;
 
+class GameplayModifiersDialog : public LawnDialog, public CheckboxListener, public SliderListener
+{
+	LawnApp* mApp;
+	Checkbox* mOptions[8];
+	Slider* mHpMultiplierSlider;
+	Slider* mSpeedMultiplierSlider;
+	Slider* mSeedSlotSlider;
+	static const SexierChar* Label(int index)
+	{
+		static const SexierChar* labels[] = {
+			_S("Gardening Gloves"), _S("Sun Magnet"), _S("Fog Everywhere"), _S("No Lawnmowers"),
+			_S("No Utilities"), _S("Chocolate"), _S("No Sun Drops"), _S("Butter")
+		};
+		return labels[index];
+	}
+	static GameplayModifier Modifier(int index)
+	{
+		static const GameplayModifier modifiers[] = {
+			GameplayModifier::GARDENING_GLOVES, GameplayModifier::SUN_MAGNET,
+			GameplayModifier::FOG_EVERYWHERE, GameplayModifier::NO_LAWNMOWERS,
+			GameplayModifier::NO_UTILITIES, GameplayModifier::CHOCOLATE,
+			GameplayModifier::NO_SUN_DROPS, GameplayModifier::BUTTER
+		};
+		return modifiers[index];
+	}
+public:
+	GameplayModifiersDialog(LawnApp* app) : LawnDialog(app, Dialogs::DIALOG_GAMEPLAY_MODIFIERS, true, _S("Gameplay Modifiers"), _S(""), _S("[BUTTON_OK]"), BUTTONS_FOOTER), mApp(app),
+		mHpMultiplierSlider(new Slider(IMAGE_OPTIONS_SLIDERSLOT, IMAGE_OPTIONS_SLIDERKNOB2, 1210, this)),
+		mSpeedMultiplierSlider(new Slider(IMAGE_OPTIONS_SLIDERSLOT, IMAGE_OPTIONS_SLIDERKNOB2, 1211, this)),
+		mSeedSlotSlider(new Slider(IMAGE_OPTIONS_SLIDERSLOT, IMAGE_OPTIONS_SLIDERKNOB2, 1212, this))
+	{
+		for (int i = 0; i < 8; ++i)
+		{
+			mOptions[i] = MakeNewCheckbox(1200 + i, this, app->IsGameplayModifierEnabled(Modifier(i)));
+		}
+		mHpMultiplierSlider->SetValue((app->GetGameplayModifierValue(GameplayModifier::ZOMBIE_HP_MULTIPLIER) - 1) / 9.0);
+		mSpeedMultiplierSlider->SetValue((app->GetGameplayModifierValue(GameplayModifier::ZOMBIE_SPEED_MULTIPLIER) - 1) / 9.0);
+		const int seedSlotMax = app->GetNormalSeedSlotCount();
+		mSeedSlotSlider->SetValue((app->GetGameplayModifierValue(GameplayModifier::SEED_SLOT_COUNT) - 6) / (double)pvz_max(1, seedSlotMax - 6));
+		mSeedSlotSlider->SetVisible(seedSlotMax > 6);
+		CalcSize(820, 600);
+	}
+	~GameplayModifiersDialog() override
+	{
+		for (Checkbox* option : mOptions) delete option;
+		delete mHpMultiplierSlider;
+		delete mSpeedMultiplierSlider;
+		delete mSeedSlotSlider;
+	}
+	void AddedToManager(WidgetManager* manager) override
+	{
+		LawnDialog::AddedToManager(manager);
+		for (Checkbox* option : mOptions) AddWidget(option);
+		AddWidget(mHpMultiplierSlider);
+		AddWidget(mSpeedMultiplierSlider);
+		AddWidget(mSeedSlotSlider);
+	}
+	void RemovedFromManager(WidgetManager* manager) override
+	{
+		for (Checkbox* option : mOptions) RemoveWidget(option);
+		RemoveWidget(mHpMultiplierSlider);
+		RemoveWidget(mSpeedMultiplierSlider);
+		RemoveWidget(mSeedSlotSlider);
+		LawnDialog::RemovedFromManager(manager);
+	}
+	void Resize(int x, int y, int width, int height) override
+	{
+		LawnDialog::Resize(x, y, width, height);
+		if (mLawnYesButton)
+		{
+			const int buttonWidth = std::min(280, width - 80);
+			const int buttonY = height - mContentInsets.mBottom - mBackgroundInsets.mBottom - mLawnYesButton->mHeight + 2;
+			mLawnYesButton->Resize((width - buttonWidth) / 2, buttonY, buttonWidth, mLawnYesButton->mHeight);
+		}
+		for (int i = 0; i < 8; ++i)
+		{
+			const bool rightColumn = i >= 4;
+			const int row = rightColumn ? i - 4 : i;
+			mOptions[i]->Resize(rightColumn ? 416 : 42, 128 + row * 48, 48, 42);
+		}
+		const int sliderX = 100;
+		const int sliderWidth = width - 200;
+		const int firstSliderY = 365;
+		mHpMultiplierSlider->Resize(sliderX, firstSliderY, sliderWidth, 44);
+		mSpeedMultiplierSlider->Resize(sliderX, firstSliderY + 90, sliderWidth, 44);
+		mSeedSlotSlider->Resize(660, 530, 140, 36);
+	}
+	void CheckboxChecked(int id, bool checked) override
+	{
+		if (id < 1200 || id >= 1208) return;
+		const int index = id - 1200;
+		mApp->SetGameplayModifierEnabled(Modifier(index), checked);
+		if (!checked) return;
+		if (index == 0 || index == 4 || index == 5 || index == 7)
+		{
+			for (int conflicting : {0, 4, 5, 7})
+			{
+				if (conflicting == index) continue;
+				mApp->SetGameplayModifierEnabled(Modifier(conflicting), false);
+				mOptions[conflicting]->SetChecked(false, false);
+			}
+		}
+	}
+	void SliderVal(int id, double value) override
+	{
+		const int multiplier = 1 + (int)(value * 9.0 + 0.5);
+		if (id == 1210) mApp->SetGameplayModifierValue(GameplayModifier::ZOMBIE_HP_MULTIPLIER, multiplier);
+		else if (id == 1211) mApp->SetGameplayModifierValue(GameplayModifier::ZOMBIE_SPEED_MULTIPLIER, multiplier);
+		else if (id == 1212)
+		{
+			const int seedSlotMax = mApp->GetNormalSeedSlotCount();
+			const int slotCount = 6 + (int)(value * pvz_max(0, seedSlotMax - 6) + 0.5);
+			mApp->SetGameplayModifierValue(GameplayModifier::SEED_SLOT_COUNT, slotCount);
+		}
+		MarkDirty();
+	}
+	void Draw(Graphics* g) override
+	{
+		LawnDialog::Draw(g);
+		for (int i = 0; i < 8; ++i)
+		{
+			const bool rightColumn = i >= 4;
+			const int row = rightColumn ? i - 4 : i;
+			TodDrawString(g, Label(i), rightColumn ? 482 : 108, 154 + row * 48,
+				FONT_DWARVENTODCRAFT24, Color::White, DS_ALIGN_LEFT);
+		}
+		if (mApp->GetNormalSeedSlotCount() > 6)
+			TodDrawString(g, StrFormat(_S("Seed Slots: %d/%d"), mApp->GetGameplayModifierValue(GameplayModifier::SEED_SLOT_COUNT), mApp->GetNormalSeedSlotCount()),
+				420, mSeedSlotSlider->mY + 26, FONT_DWARVENTODCRAFT24, Color::White, DS_ALIGN_LEFT);
+		TodDrawString(g, StrFormat(_S("Zombie HP Multiplier (1x-10x): %dx"), mApp->GetGameplayModifierValue(GameplayModifier::ZOMBIE_HP_MULTIPLIER)),
+			100, mHpMultiplierSlider->mY - 8, FONT_DWARVENTODCRAFT24, Color::White, DS_ALIGN_LEFT);
+		TodDrawString(g, StrFormat(_S("Zombie Speed Multiplier (1x-10x): %dx"), mApp->GetGameplayModifierValue(GameplayModifier::ZOMBIE_SPEED_MULTIPLIER)),
+			100, mSpeedMultiplierSlider->mY - 8, FONT_DWARVENTODCRAFT24, Color::White, DS_ALIGN_LEFT);
+	}
+};
+
+class ControlsHelpDialog : public LawnDialog
+{
+    static constexpr int FirstModeButton = 1300;
+    static constexpr int ImageSourceWidth = 613;
+    static constexpr int ImageSourceHeight = 427;
+    LawnStoneButton* mModeButtons[4]{};
+    SharedImageRef mImages[4];
+    int mSelectedMode = 0;
+    bool mXboxController = false;
+public:
+    explicit ControlsHelpDialog(LawnApp* app) :
+        LawnDialog(app, DIALOG_CONTROLS_HELP, true, _S("Controls"), _S(""), _S("[BUTTON_OK]"), BUTTONS_FOOTER)
+    {
+        static const SexierString labels[] = {
+            _S("One Player"), _S("Versus"), _S("Co-op"), _S("Player Two")
+        };
+        static const char* playStationFiles[] = {
+            "controls_help_playstation_oneplayer", "controls_help_playstation_versus",
+            "controls_help_playstation_coop", "controls_help_playstation_twoplayers"
+        };
+        static const char* xboxFiles[] = {
+            "controls_help_xbox_oneplayer", "controls_help_xbox_versus",
+            "controls_help_xbox_coop", "controls_help_xbox_twoplayers"
+        };
+        int gamepadCount = 0;
+        SDL_JoystickID* gamepads = SDL_GetGamepads(&gamepadCount);
+        for (int i = 0; gamepads && i < gamepadCount; ++i)
+        {
+            const SDL_GamepadType type = SDL_GetGamepadTypeForID(gamepads[i]);
+            if (type == SDL_GAMEPAD_TYPE_XBOX360 || type == SDL_GAMEPAD_TYPE_XBOXONE)
+            {
+                mXboxController = true;
+                break;
+            }
+            if (type == SDL_GAMEPAD_TYPE_PS3 || type == SDL_GAMEPAD_TYPE_PS4 || type == SDL_GAMEPAD_TYPE_PS5)
+            {
+                mXboxController = false;
+                break;
+            }
+        }
+        if (gamepads) SDL_free(gamepads);
+        for (int i = 0; i < 4; ++i)
+        {
+            mModeButtons[i] = MakeButton(FirstModeButton + i, this, labels[i]);
+            mModeButtons[i]->mBtnNoDraw = true;
+            mImages[i] = app->GetSharedImage(std::string("../versus/images/") +
+                (mXboxController ? xboxFiles[i] : playStationFiles[i]));
+        }
+        CalcSize(820, 600);
+    }
+    ~ControlsHelpDialog() override
+    {
+        for (LawnStoneButton* button : mModeButtons) delete button;
+    }
+    void AddedToManager(WidgetManager* manager) override
+    {
+        LawnDialog::AddedToManager(manager);
+        for (LawnStoneButton* button : mModeButtons) AddWidget(button);
+    }
+    void RemovedFromManager(WidgetManager* manager) override
+    {
+        for (LawnStoneButton* button : mModeButtons) RemoveWidget(button);
+        LawnDialog::RemovedFromManager(manager);
+    }
+    void Resize(int x, int y, int width, int height) override
+    {
+        LawnDialog::Resize(x, y, width, height);
+        if (mLawnYesButton)
+            mLawnYesButton->Resize((width - mLawnYesButton->mWidth) / 2 - 20, mLawnYesButton->mY,
+                mLawnYesButton->mWidth, mLawnYesButton->mHeight);
+        const int gap = 10;
+        const int buttonWidth = 150;
+        const int rowWidth = buttonWidth * 4 + gap * 3;
+        const int left = (width - rowWidth) / 2;
+        const int buttonY = GetTop() + 4;
+        for (int i = 0; i < 4; ++i)
+            mModeButtons[i]->Resize(left + i * (buttonWidth + gap), buttonY, buttonWidth, 36);
+    }
+    void ButtonDepress(int id) override
+    {
+        if (id >= FirstModeButton && id < FirstModeButton + 4)
+            mSelectedMode = id - FirstModeButton;
+        else
+            LawnDialog::ButtonDepress(id);
+    }
+    void Draw(Graphics* g) override
+    {
+        LawnDialog::Draw(g);
+        for (LawnStoneButton* button : mModeButtons)
+            DrawHostedOptionsButton(g, button, true);
+
+        const int left = 40;
+        const int gap = 16;
+        const int imageY = GetTop() + 60;
+        const int bottom = mLawnYesButton ? mLawnYesButton->mY - 20 : mHeight - 40;
+        const int availableHeight = pvz_max(1, bottom - imageY);
+        const int availableWidth = pvz_max(1, mWidth - left * 2);
+        const int imageWidth = pvz_min(ImageSourceWidth,
+            pvz_min(availableWidth, availableHeight * ImageSourceWidth / ImageSourceHeight));
+        const int imageHeight = imageWidth * ImageSourceHeight / ImageSourceWidth;
+        const int imageX = (mWidth - imageWidth) / 2;
+        if (Image* image = (Image*)mImages[mSelectedMode])
+            g->DrawImage(image, Rect(imageX, imageY, imageWidth, imageHeight),
+                Rect(0, 0, image->GetWidth(), image->GetHeight()));
+    }
+};
+
 static void PlaceReportBugButton(NewOptionsDialog* dialog)
 {
     if (!dialog->mReportBugButton) return;
@@ -331,6 +574,28 @@ static void PlaceReportBugButton(NewOptionsDialog* dialog)
     const int screenX = ReportBugMargin;
     const int screenY = ReportBugBottom ? screenHeight - ReportBugHeight - ReportBugMargin : ReportBugMargin;
     dialog->mReportBugButton->Resize(screenX - dialog->mX, screenY - dialog->mY, ReportBugWidth, ReportBugHeight);
+}
+
+static void PlaceGameplayModifiersButton(NewOptionsDialog* dialog)
+{
+	if (!dialog->mGameplayModifiersButton) return;
+	PlaceReportBugButton(dialog);
+	dialog->mGameplayModifiersButton->Resize(dialog->mReportBugButton->mX,
+		dialog->mReportBugButton->mY - ReportBugHeight - 8, ReportBugWidth, ReportBugHeight);
+}
+
+static void PlaceControlsButton(NewOptionsDialog* dialog)
+{
+	if (!dialog->mControlsButton) return;
+	PlaceGameplayModifiersButton(dialog);
+	if (!dialog->mFromGameSelector)
+	{
+		dialog->mControlsButton->Resize(dialog->mGameplayModifiersButton->mX,
+			dialog->mGameplayModifiersButton->mY, ReportBugWidth, ReportBugHeight);
+		return;
+	}
+	dialog->mControlsButton->Resize(dialog->mGameplayModifiersButton->mX,
+		dialog->mGameplayModifiersButton->mY - ReportBugHeight - 8, ReportBugWidth, ReportBugHeight);
 }
 
 #endif
@@ -398,6 +663,12 @@ NewOptionsDialog::NewOptionsDialog(LawnApp* theApp, bool theFromGameSelector) :
     mScriptableCreditsButton->SetVisible(mFromGameSelector);
     mReportBugButton = MakeButton(NewOptionsDialog_ReportBug, this, _S("Report a bug"));
     mReportBugButton->mBtnNoDraw = true;
+    mGameplayModifiersButton = MakeButton(NewOptionsDialog_GameplayModifiers, this, _S("Gameplay Modifiers"));
+    mGameplayModifiersButton->mBtnNoDraw = true;
+    mGameplayModifiersButton->SetVisible(mFromGameSelector);
+    mControlsButton = MakeButton(NewOptionsDialog_Controls, this, _S("Controls"));
+    mControlsButton->mBtnNoDraw = true;
+    mControlsButton->SetVisible(true);
     mClip = false;
 #endif
     mFullscreenCheckbox = MakeNewCheckbox(NewOptionsDialog::NewOptionsDialog_Fullscreen, this, !theApp->mIsWindowed);
@@ -465,6 +736,8 @@ NewOptionsDialog::~NewOptionsDialog()
     delete mSharpnessSlider;
     delete mScriptableCreditsButton;
     delete mReportBugButton;
+    delete mGameplayModifiersButton;
+    delete mControlsButton;
 #endif
     delete mMusicVolumeSlider;
     delete mSfxVolumeSlider;
@@ -507,6 +780,8 @@ void NewOptionsDialog::AddedToManager(Sexier::WidgetManager* theWidgetManager)
     AddWidget(mSharpnessSlider);
     AddWidget(mScriptableCreditsButton);
     AddWidget(mReportBugButton);
+    AddWidget(mGameplayModifiersButton);
+    AddWidget(mControlsButton);
 #endif
 }
 
@@ -532,6 +807,8 @@ void NewOptionsDialog::RemovedFromManager(Sexier::WidgetManager* theWidgetManage
     RemoveWidget(mSharpnessSlider);
     RemoveWidget(mScriptableCreditsButton);
     RemoveWidget(mReportBugButton);
+    RemoveWidget(mGameplayModifiersButton);
+    RemoveWidget(mControlsButton);
 #endif
 }
 
@@ -634,6 +911,11 @@ void NewOptionsDialog::Draw(Sexier::Graphics* g)
     PlaceReportBugButton(this);
     DrawHostedOptionsButton(g, mReportBugButton, true,
         FONT_DWARVENTODCRAFT36GREENINSET, FONT_DWARVENTODCRAFT36BRIGHTGREENINSET);
+    PlaceGameplayModifiersButton(this);
+    DrawHostedOptionsButton(g, mGameplayModifiersButton, true,
+        FONT_DWARVENTODCRAFT36GREENINSET, FONT_DWARVENTODCRAFT36BRIGHTGREENINSET);
+    PlaceControlsButton(this);
+    DrawHostedOptionsButton(g, mControlsButton, true);
 #endif
     int aMusicOffset = 0;
     int aSfxOffset = 0;
@@ -800,6 +1082,30 @@ void NewOptionsDialog::ButtonDepress(int theId)
         mApp->CenterDialog(report, report->PreferredWidth(630), report->PreferredHeight(408));
         mApp->AddDialog(report);
         mWidgetManager->SetFocus(report);
+        return;
+    }
+    if (theId == NewOptionsDialog_GameplayModifiers && mFromGameSelector)
+    {
+        auto* modifiers = new GameplayModifiersDialog(mApp);
+        const int displayWidth = mApp->mDDInterface ? mApp->mDDInterface->mWidth : mApp->mWidth;
+        const int displayHeight = mApp->mDDInterface ? mApp->mDDInterface->mHeight : mApp->mHeight;
+		const int width = std::min(1000, std::max(736, displayWidth - 64));
+        const int height = std::min(700, std::max(600, displayHeight - 32));
+        mApp->CenterDialog(modifiers, width, height);
+        mApp->AddDialog(modifiers);
+        mWidgetManager->SetFocus(modifiers);
+        return;
+    }
+    if (theId == NewOptionsDialog_Controls)
+    {
+        auto* controls = new ControlsHelpDialog(mApp);
+        const int displayWidth = mApp->mDDInterface ? mApp->mDDInterface->mWidth : mApp->mWidth;
+        const int displayHeight = mApp->mDDInterface ? mApp->mDDInterface->mHeight : mApp->mHeight;
+        const int width = std::min(1000, std::max(736, displayWidth - 64));
+        const int height = std::min(700, std::max(600, displayHeight - 32));
+        mApp->CenterDialog(controls, width, height);
+        mApp->AddDialog(controls);
+        mWidgetManager->SetFocus(controls);
         return;
     }
     if (theId == NewOptionsDialog_ScriptableCredits && mFromGameSelector)

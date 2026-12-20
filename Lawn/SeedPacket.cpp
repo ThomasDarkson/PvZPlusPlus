@@ -1,3 +1,4 @@
+#include "CloudyDay.h"
 #include "Board.h"
 #include "Cutscene.h"
 #include "Challenge.h"
@@ -149,7 +150,7 @@ void SeedPacket::Update()
 
 	if (!mActive && mRefreshing)
 	{
-		mRefreshCounter++;
+		mRefreshCounter += CloudyDay::Heavy(mBoard) ? 2 : 1;
 		if (mRefreshCounter > mRefreshTime)
 		{
 			mRefreshCounter = 0;
@@ -594,6 +595,8 @@ void DrawSeedPacket(Graphics* g, float x, float y, SeedType theSeedType, SeedTyp
 			aCostStr = StrFormat(_S("%d"), Plant::GetCost(theSeedType, theImitaterType));
 		}
 
+        if (gLawnApp->mBoard && CloudyDay::Heavy(gLawnApp->mBoard))
+            aCostStr = std::to_string(gLawnApp->mBoard->GetCurrentPlantCost(theSeedType, theImitaterType));
 
 		g->SetLinearBlend(false);
 		g->SetPixelArtBlend(true);
@@ -729,6 +732,8 @@ void SeedPacket::Draw(Graphics* g)
 				aCostStr = StrFormat(_S("%d"), Plant::GetCost(mPacketType, mImitaterType));
 			}
 
+			if (CloudyDay::Heavy(mBoard))
+				aCostStr = std::to_string(mBoard->GetCurrentPlantCost(mPacketType, mImitaterType));
 			Font* aTextFont = Sexier::FONT_PICO129;
 			int aTextOffsetX = 32 - aTextFont->StringWidth(aCostStr);
 			int aTextOffsetY = aTextFont->GetAscent() + 54;

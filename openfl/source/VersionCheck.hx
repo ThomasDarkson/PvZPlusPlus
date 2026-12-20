@@ -4,7 +4,6 @@ import haxe.Timer;
 import openfl.events.Event;
 import openfl.events.IOErrorEvent;
 import openfl.events.SecurityErrorEvent;
-import openfl.net.SharedObject;
 import openfl.net.URLLoader;
 import openfl.net.URLRequest;
 import StringTools;
@@ -19,11 +18,12 @@ private typedef ReleaseVersion =
 class VersionCheck
 {
     public static inline var URL = "https://thomasdarkson.com/pvzplusplus/version.txt";
+    public static inline var CHANGELOG_URL = "https://thomasdarkson.com/pvzplusplus/latest_changelog.txt";
     var pending:String;
-    var history:SharedObject;
-    var notified:Array<String> = [];
     var nextPrompt = 0.0;
     var loader:URLLoader;
+    var changelogLoader:URLLoader;
+    var pendingRelease:String;
     var timeout:Timer;
     var stopped = false;
 
@@ -31,30 +31,50 @@ class VersionCheck
     {
         var current = parseVersion(currentVersion);
         if (current == null) return;
-        try
-        {
-            history = SharedObject.getLocal("pvzpp-update-notifications");
-            var saved:Dynamic = history.data.notifiedVersions;
-            if (Std.isOfType(saved, Array))
-                for (value in (cast saved:Array<Dynamic>))
-                    if (Std.isOfType(value, String)) notified.push(cast value);
-        }
-        catch (_:Dynamic) {}
-
         loader = new URLLoader();
         loader.addEventListener(Event.COMPLETE, function(_:Event)
         {
             if (stopped) return;
             var body = Std.string(loader.data);
-            finishRequest();
             var latest = parseVersion(body);
-            if (latest != null && compare(latest, current) > 0 && notified.indexOf(latest.key) < 0)
-                pending = latest.key;
+            if (latest != null && compare(latest, current) > 0)
+                loadChangelog(latest.key);
+            else
+                finishRequest();
         });
         loader.addEventListener(IOErrorEvent.IO_ERROR, function(_:IOErrorEvent) finishRequest());
         loader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, function(_:SecurityErrorEvent) finishRequest());
-        timeout = Timer.delay(finishRequest, 10000);
+        timeout = Timer.delay(onTimeout, 10000);
         try loader.load(new URLRequest(URL)) catch (_:Dynamic) finishRequest();
+    }
+
+    function loadChangelog(version:String):Void
+    {
+        pendingRelease = version;
+        changelogLoader = new URLLoader();
+        changelogLoader.addEventListener(Event.COMPLETE, function(_:Event)
+        {
+            if (stopped) return;
+            var notes = StringTools.trim(Std.string(changelogLoader.data));
+            if (notes.length > 1600) notes = notes.substr(0, 1600) + "\n…";
+            pending = version + "\n" + notes;
+            finishRequest();
+        });
+        changelogLoader.addEventListener(IOErrorEvent.IO_ERROR, function(_:IOErrorEvent) finishChangelogWithoutNotes());
+        changelogLoader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, function(_:SecurityErrorEvent) finishChangelogWithoutNotes());
+        try changelogLoader.load(new URLRequest(CHANGELOG_URL)) catch (_:Dynamic) finishChangelogWithoutNotes();
+    }
+
+    function finishChangelogWithoutNotes():Void
+    {
+        if (pendingRelease != null) pending = pendingRelease + "\nRelease notes are unavailable.";
+        finishRequest();
+    }
+
+    function onTimeout():Void
+    {
+        if (pendingRelease != null && pending == null) finishChangelogWithoutNotes();
+        else finishRequest();
     }
 
     function finishRequest():Void
@@ -66,26 +86,24 @@ class VersionCheck
             try loader.close() catch (_:Dynamic) {}
             loader = null;
         }
+        if (changelogLoader != null)
+        {
+            try changelogLoader.close() catch (_:Dynamic) {}
+            changelogLoader = null;
+        }
     }
 
-    public function update(showWarning:Void->Bool):Void
+    public function update(showWarning:String->String->Bool):Void
     {
         if (pending == null || Timer.stamp() < nextPrompt) return;
         nextPrompt = Timer.stamp() + 1;
         var shown = false;
-        try shown = showWarning() catch (_:Dynamic) { pending = null; return; }
+        var release = pending.split("\n");
+        var version = release.shift();
+        var notes = release.join("\n");
+        try shown = showWarning(version, notes) catch (_:Dynamic) { pending = null; return; }
         if (!shown) return;
-        notified.push(pending);
         pending = null;
-        try
-        {
-            if (history != null)
-            {
-                history.data.notifiedVersions = notified;
-                history.flush();
-            }
-        }
-        catch (_:Dynamic) {}
     }
 
     public function dispose():Void

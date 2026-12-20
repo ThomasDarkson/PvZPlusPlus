@@ -202,6 +202,9 @@ public:
     SeedType                mDuplicatorImitaterType;                          
     int                     mBurnedCounter;
     int                     mPoweredCounter;
+    int                     mChocolateBoostCounter;
+    bool                    mChocolateBoostExtraTick;
+    ParticleSystemID        mChocolateGlowParticleID;
     ReanimationID           mSpecialReanimID;
     int                     mLastStandFlagPlaced;
     float                   mRad;
@@ -233,6 +236,7 @@ public:
     static            bool  IsFlying(SeedType theSeedtype);
     static            bool  IsUpgrade(SeedType theSeedtype);
     void                    UpdateAbilities();
+    int                     ChocolateTimerStep() const { return mChocolateBoostExtraTick ? 2 : 1; }
     void                    Squish();
     void                    DoRowAreaDamage(int theDamage, unsigned int theDamageFlags);
     int                     GetDamageRangeFlags(PlantWeapon thePlantWeapon = PlantWeapon::WEAPON_PRIMARY);

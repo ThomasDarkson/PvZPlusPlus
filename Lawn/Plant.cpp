@@ -1,3 +1,4 @@
+#include "CloudyDay.h"
 
 #include "Coin.h"
 #include "Plant.h"
@@ -152,6 +153,9 @@ void Plant::PlantInitialize(int theGridX, int theGridY, SeedType theSeedType, Se
     mDuplicatorImitaterType = SeedType::SEED_NONE;
     mBurnedCounter = -1;
     mPoweredCounter = -1;
+    mChocolateBoostCounter = 0;
+    mChocolateBoostExtraTick = false;
+    mChocolateGlowParticleID = ParticleSystemID::PARTICLESYSTEMID_NULL;
     mSpecialReanimID = ReanimationID::REANIMATIONID_NULL;
     mRad = 0.0f;
 
@@ -943,6 +947,23 @@ void Plant::DoRowAreaDamage(int theDamage, unsigned int theDamageFlags)
                 aZombieRect.mWidth += 50;
             if (GetRectOverlap(aAttackRect, aZombieRect) > 0)
             {
+                if (mSeedType == SeedType::SEED_FUMESHROOM && mApp->mGameMode == GameMode::GAMEMODE_VERSUS &&
+                    aZombie->mFromWave != Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+                {
+                    Zombie* aGraveStone = nullptr;
+                    bool blockedByGrave = false;
+                    while (mBoard->IterateZombies(aGraveStone))
+                    {
+                        if (aGraveStone->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE && aGraveStone->mBodyHealth > 0 &&
+                            aGraveStone->mRow == mRow && aGraveStone->mX > mX && aGraveStone->mX < aZombie->mX)
+                        {
+                            blockedByGrave = true;
+                            break;
+                        }
+                    }
+                    if (blockedByGrave) continue;
+                }
+
                 int aDamage = theDamage;
                 if ((aZombie->mZombieType == ZombieType::ZOMBIE_ZAMBONI || aZombie->mZombieType == ZombieType::ZOMBIE_CATAPULT) &&
                     (TestBit(theDamageFlags, DamageFlags::DAMAGE_SPIKE)))
@@ -1210,6 +1231,8 @@ bool Plant::FindStarFruitTarget()
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS && aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+            continue;
         Rect aZombieRect = aZombie->GetZombieRect();
         if (aZombie->EffectedByDamage(aDamageRangeFlags))
         {
@@ -1295,7 +1318,12 @@ void Plant::StarFruitFire()
           
 void Plant::UpdateShooter()
 {
-    mLaunchCounter--;
+    if (mApp->IsGardeningGlovesActive() &&
+        mBoard->mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE &&
+        mBoard->mCursorObject->mGlovePlantID == (PlantID)mBoard->mPlants.DataArrayGetID(this))
+        return;
+
+    mLaunchCounter = pvz_max(0, mLaunchCounter - ChocolateTimerStep());
     if (mLaunchCounter <= 0)
     {
         mLaunchCounter = mLaunchRate - Sexier::Rand(15);
@@ -1383,7 +1411,7 @@ void Plant::UpdateProductionPlant()
     if (mApp->IsLastStand() && mBoard->mChallenge->mChallengeState != ChallengeState::STATECHALLENGE_LAST_STAND_ONSLAUGHT)
         return;
 
-    mLaunchCounter--;
+    mLaunchCounter = pvz_max(0, mLaunchCounter - ChocolateTimerStep());
     if (mLaunchCounter <= 100)
     {
         int aFlashCountdown = TodAnimateCurve(100, 0, mLaunchCounter, 0, 100, TodCurves::CURVE_LINEAR);
@@ -1391,7 +1419,8 @@ void Plant::UpdateProductionPlant()
     }
     if (mLaunchCounter <= 0)
     {
-    const CoinType sunType = COIN_SUN;
+    const CoinType sunType = CloudyDay::Active(mApp) &&
+        (mSeedType == SEED_SUNFLOWER || mSeedType == SEED_TWINSUNFLOWER) ? (Rand(2) == 0 ? COIN_SMALLSUN : COIN_SUN) : COIN_SUN;
         mLaunchCounter = RandRangeInt(mLaunchRate - 150, mLaunchRate);
         mApp->PlayFoley(FoleyType::FOLEY_SPAWN_SUN);
 
@@ -1516,17 +1545,34 @@ void Plant::UpdateGraveBuster()
     }
     else if (mState == PlantState::STATE_GRAVEBUSTER_EATING && mStateCountdown == 0)
     {
-        GridItem* aGraveStone = mBoard->GetGraveStoneAt(mPlantCol, mRow);
-        if (aGraveStone)
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS)
         {
-            aGraveStone->GridItemDie();
-            mBoard->mGravesCleared++;
-#ifdef _HAS_UNUSED_ACHIEVEMENTS
-            if (mBoard->mGravesCleared == 10) {
-                ReportAchievement::GiveAchievement(mApp, AchievementId::DisrespectTheDead, true);
+            Zombie* aGraveStone = nullptr;
+            while (mBoard->IterateZombies(aGraveStone))
+            {
+                if (aGraveStone->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE && aGraveStone->mBodyHealth > 0 && aGraveStone->mRow == mRow &&
+                    mBoard->PixelToGridXKeepOnBoard(static_cast<int>(aGraveStone->mX + 40), static_cast<int>(aGraveStone->mY)) == mPlantCol)
+                {
+                    aGraveStone->TakeVersusPropDamage(aGraveStone->mBodyHealth);
+                    mBoard->mGravesCleared++;
+                    break;
+                }
             }
-#endif
         }
+        else
+        {
+            GridItem* aGraveStone = mBoard->GetGraveStoneAt(mPlantCol, mRow);
+            if (aGraveStone)
+            {
+                aGraveStone->GridItemDie();
+                mBoard->mGravesCleared++;
+            }
+        }
+#ifdef _HAS_UNUSED_ACHIEVEMENTS
+        if (mBoard->mGravesCleared == 10) {
+            ReportAchievement::GiveAchievement(mApp, AchievementId::DisrespectTheDead, true);
+        }
+#endif
 
         mApp->AddTodParticle(mX + 40, mY + 40, mRenderOrder + 4, ParticleEffect::PARTICLE_GRAVE_BUSTER_DIE);
         Die();
@@ -1748,6 +1794,8 @@ void Plant::UpdateScaredyShroom()
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS && aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+            continue;
         Rect aZombieRect = aZombie->GetZombieRect();
         int aDiffY = (aZombie->mZombieType == ZombieType::ZOMBIE_BOSS) ? 0 : (aZombie->mRow - mRow);
         if (!aZombie->mMindControlled && !aZombie->IsDeadOrDying() && aDiffY <= 1 && aDiffY >= -1 && GetOvalRectOverlap(mX + 40, mY + 40.0f, 80, 120, aZombieRect))
@@ -1850,6 +1898,8 @@ void Plant::DoSquashDamage()
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS && aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+            continue;
         if (aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_TARGET) continue;
         if ((aZombie->mRow == mRow || aZombie->mZombieType == ZombieType::ZOMBIE_BOSS) && aZombie->EffectedByDamage(aDamageRangeFlags))
         {
@@ -1894,6 +1944,8 @@ Zombie* Plant::FindSquashTarget()
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS && aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+            continue;
         if ((aZombie->mRow != mRow && aZombie->mZombieType != ZombieType::ZOMBIE_BOSS) ||
             !aZombie->mHasHead || aZombie->IsTangleKelpTarget() ||
             !aZombie->EffectedByDamage(aDamageRangeFlags))
@@ -2892,6 +2944,7 @@ void Plant::UpdateGoldMagnetShroom()
 void Plant::RemoveEffects()
 {
     mApp->RemoveParticle(mParticleID);
+    mApp->RemoveParticle(mChocolateGlowParticleID);
     mApp->RemoveReanimation(mBodyReanimID);
     mApp->RemoveReanimation(mHeadReanimID);
     mApp->RemoveReanimation(mHeadReanimID2);
@@ -3162,7 +3215,7 @@ void Plant::UpdateAbilities()
     UpdateShooting();
 
     if (mStateCountdown > 0)
-        mStateCountdown--;
+        mStateCountdown = pvz_max(0, mStateCountdown - ChocolateTimerStep());
 
     if (mApp->IsWallnutBowlingLevel())
     {
@@ -3214,7 +3267,7 @@ void Plant::UpdateAbilities()
     }
     if (mDoSpecialCountdown > 0)
     {
-        mDoSpecialCountdown--;
+        mDoSpecialCountdown = pvz_max(0, mDoSpecialCountdown - ChocolateTimerStep());
         if (mDoSpecialCountdown == 0)
         {
             DoSpecial();
@@ -3551,6 +3604,23 @@ void Plant::Update()
 
     if (doUpdate)
     {
+        mChocolateBoostExtraTick = IsOnBoard() && mChocolateBoostCounter > 0 && (mChocolateBoostCounter % 2 == 1);
+        if (IsOnBoard() && mChocolateBoostCounter > 0)
+            mChocolateBoostCounter--;
+        else if (mChocolateBoostCounter <= 0)
+            mChocolateBoostExtraTick = false;
+        if (IsOnBoard() && mChocolateBoostCounter == 0 &&
+            mChocolateGlowParticleID != ParticleSystemID::PARTICLESYSTEMID_NULL)
+        {
+            mApp->RemoveParticle(mChocolateGlowParticleID);
+            mChocolateGlowParticleID = ParticleSystemID::PARTICLESYSTEMID_NULL;
+        }
+
+        if (IsOnBoard() && CloudyDay::Active(mApp))
+        {
+            if (mSeedType == SEED_SUNFLOWER) CloudyDay::UpdateSunflower(this);
+            else if (mSeedType == SEED_TWINSUNFLOWER) SetSleeping(CloudyDay::Heavy(mBoard));
+        }
         if (mBurnedCounter != -1)   
         {
             UpdateBurn();
@@ -3946,9 +4016,14 @@ void Plant::UpdateShooting()
     if (NotOnGround() || mShootingCounter == 0)
         return;
 
-    mShootingCounter--;
+    const int previousShootingCounter = mShootingCounter;
+    mShootingCounter = pvz_max(0, mShootingCounter - ChocolateTimerStep());
+    const auto passedShootingCounter = [this, previousShootingCounter](int counter)
+    {
+        return previousShootingCounter > counter && mShootingCounter <= counter;
+    };
 
-    if (mSeedType == SeedType::SEED_FUMESHROOM && mShootingCounter == 15)
+    if (mSeedType == SeedType::SEED_FUMESHROOM && passedShootingCounter(15))
     {
         int aRenderPosition = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_PARTICLE, mRow, 0);
         AddAttachedParticle(mX + 85, mY + 31, aRenderPosition, ParticleEffect::PARTICLE_FUMECLOUD);
@@ -3956,26 +4031,26 @@ void Plant::UpdateShooting()
 
     if (mSeedType == SeedType::SEED_GLOOMSHROOM)
     {
-        if (mShootingCounter == 136 || mShootingCounter == 108 || mShootingCounter == 80 || mShootingCounter == 52)
+        if (passedShootingCounter(136) || passedShootingCounter(108) || passedShootingCounter(80) || passedShootingCounter(52))
         {
             int aRenderPosition = Board::MakeRenderOrder(RenderLayer::RENDER_LAYER_PARTICLE, mRow, 0);
             AddAttachedParticle(mX + 40, mY + 40, aRenderPosition, ParticleEffect::PARTICLE_GLOOMCLOUD);
         }
-        if (mShootingCounter == 126 || mShootingCounter == 98 || mShootingCounter == 70 || mShootingCounter == 42)
+        if (passedShootingCounter(126) || passedShootingCounter(98) || passedShootingCounter(70) || passedShootingCounter(42))
         {
             Fire(nullptr, mRow, PlantWeapon::WEAPON_PRIMARY);
         }
     }
     else if (mSeedType == SeedType::SEED_GATLINGPEA)
     {
-        if (mShootingCounter == 18 || mShootingCounter == 35 || mShootingCounter == 51 || mShootingCounter == 68)
+        if (passedShootingCounter(18) || passedShootingCounter(35) || passedShootingCounter(51) || passedShootingCounter(68))
         {
             Fire(nullptr, mRow, PlantWeapon::WEAPON_PRIMARY);
         }
     }
     else if (mSeedType == SeedType::SEED_REPEATER || mSeedType == SeedType::SEED_LEFTPEATER)
     {
-        if (mShootingCounter == 25)
+        if (passedShootingCounter(25))
         {
             Reanimation* aHeadReanim = mApp->ReanimationTryToGet(mHeadReanimID);
             aHeadReanim->StartBlend(20);
@@ -3983,7 +4058,7 @@ void Plant::UpdateShooting()
             aHeadReanim->mAnimRate = 45.0f;
             aHeadReanim->SetFramesForLayer("anim_shooting");
         }
-        else if (mShootingCounter == 1 || mShootingCounter == 26)
+        else if (passedShootingCounter(1) || passedShootingCounter(26))
         {
             Fire(nullptr, mRow, PlantWeapon::WEAPON_PRIMARY);
         }
@@ -3995,14 +4070,14 @@ void Plant::UpdateShooting()
 
         if (aHeadBackReanim->mLoopType == ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD)
         {
-            if (mShootingCounter == 25)
+            if (passedShootingCounter(25))
             {
                 aHeadBackReanim->StartBlend(20);
                 aHeadBackReanim->mLoopType = ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD;
                 aHeadBackReanim->mAnimRate = 45.0f;
                 aHeadBackReanim->SetFramesForLayer("anim_splitpea_shooting");
             }
-            else if (mShootingCounter == 1 || mShootingCounter == 26)
+            else if (passedShootingCounter(1) || passedShootingCounter(26))
             {
                 Fire(nullptr, mRow, PlantWeapon::WEAPON_SECONDARY);
             }
@@ -4010,7 +4085,7 @@ void Plant::UpdateShooting()
 
         if (aHeadFrontReanim->mLoopType == ReanimLoopType::REANIM_PLAY_ONCE_AND_HOLD)
         {
-            if (mShootingCounter == 26)
+            if (passedShootingCounter(26))
             {
                 Fire(nullptr, mRow, PlantWeapon::WEAPON_PRIMARY);
             }
@@ -4018,7 +4093,7 @@ void Plant::UpdateShooting()
     }
     else if (mSeedType == SeedType::SEED_CATTAIL)
     {
-        if (mShootingCounter == 19)
+        if (passedShootingCounter(19))
         {
             Zombie* aZombie = FindTargetZombie(mRow, PlantWeapon::WEAPON_PRIMARY);
             if (aZombie)
@@ -4027,7 +4102,7 @@ void Plant::UpdateShooting()
             }
         }
     }
-    else if (mShootingCounter == 1)
+    else if (passedShootingCounter(1))
     {
         if (mSeedType == SeedType::SEED_THREEPEATER)
         {
@@ -4903,6 +4978,7 @@ void Plant::Draw(Graphics* g)
             Plant* aPlant = nullptr;
             while (mBoard->IteratePlants(aPlant))
             {
+                if (!aPlant->mVisible) continue;
                 if (aPlant->mSeedType == SeedType::SEED_SQUASH &&
                     (aPlant->mState == PlantState::STATE_SQUASH_RISING || aPlant->mState == PlantState::STATE_SQUASH_FALLING || aPlant->mState == PlantState::STATE_SQUASH_DONE_FALLING))
                 {
@@ -4940,6 +5016,7 @@ void Plant::Draw(Graphics* g)
                 Plant* aPlant = nullptr;
                 while (mBoard->IteratePlants(aPlant))
                 {
+                    if (!aPlant->mVisible) continue;
                     if (Plant::IsFlying(aPlant->mSeedType)) continue;
                     if (aPlant->mSeedType == SeedType::SEED_SQUASH &&
                         (aPlant->mState == PlantState::STATE_SQUASH_RISING || aPlant->mState == PlantState::STATE_SQUASH_FALLING || aPlant->mState == PlantState::STATE_SQUASH_DONE_FALLING))
@@ -5074,6 +5151,10 @@ void Plant::Draw(Graphics* g)
         if (IsInPlay() && mApp->IsIZombieLevel())
         {
             mBoard->mChallenge->IZombieDrawPlant(g, this);
+        }
+        else if (CloudyDay::DrawSleepingSunflower(g, this, aOffsetX, aOffsetY))
+        {
+            // do fuck all, again
         }
         else if (mBodyReanimID != ReanimationID::REANIMATIONID_NULL)
         {
@@ -5479,6 +5560,8 @@ void Plant::IceZombies()
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS && aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+            continue;
 #ifdef OPENFL_HOST
         const bool fullSized = aZombie->mZombieType != ZOMBIE_IMP && !aZombie->mMindControlled &&
             !aZombie->IsDeadOrDying() && !mApp->IsLittleTroubleLevel() && aZombie->CanBeFrozen();
@@ -5514,6 +5597,8 @@ void Plant::BurnRow(int theRow)
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS && aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE)
+            continue;
         if ((aZombie->mZombieType == ZombieType::ZOMBIE_BOSS || aZombie->mRow == theRow) && aZombie->EffectedByDamage(aDamageRangeFlags))
         {
             aZombie->RemoveColdEffects();
@@ -6339,10 +6424,33 @@ Zombie* Plant::FindTargetZombie(int theRow, PlantWeapon thePlantWeapon)
     Rect aAttackRect = GetPlantAttackRect(thePlantWeapon);
     int aHighestWeight = 0;
     Zombie* aBestZombie = nullptr;
+    int aHighestGraveWeight = 0;
+    Zombie* aBestGraveStone = nullptr;
+    bool aHasZombieInLane = false;
+    const bool aIsCatapult = mSeedType == SeedType::SEED_CABBAGEPULT || mSeedType == SeedType::SEED_KERNELPULT ||
+        mSeedType == SeedType::SEED_MELONPULT || mSeedType == SeedType::SEED_WINTERMELON;
+    const bool aCanTargetVersusGraves = aIsCatapult || mSeedType == SeedType::SEED_PEASHOOTER ||
+        mSeedType == SeedType::SEED_SNOWPEA || mSeedType == SeedType::SEED_REPEATER ||
+        mSeedType == SeedType::SEED_PUFFSHROOM || mSeedType == SeedType::SEED_FUMESHROOM ||
+        mSeedType == SeedType::SEED_THREEPEATER || mSeedType == SeedType::SEED_SEASHROOM ||
+        mSeedType == SeedType::SEED_CACTUS || mSeedType == SeedType::SEED_SPLITPEA ||
+        mSeedType == SeedType::SEED_STARFRUIT || mSeedType == SeedType::SEED_GATLINGPEA ||
+        mSeedType == SeedType::SEED_GLOOMSHROOM || mSeedType == SeedType::SEED_CATTAIL ||
+        mSeedType == SeedType::SEED_WINTERMELON || mSeedType == SeedType::SEED_LEFTPEATER
+#ifdef _HAS_BLOOM_AND_DOOM_CONTENTS
+        || mSeedType == SeedType::SEED_STINGER || mSeedType == SeedType::SEED_BEEHIVE
+#endif
+        ;
 
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        const bool aIsVersusGrave = mApp->mGameMode == GameMode::GAMEMODE_VERSUS &&
+            aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE;
+        if (aIsVersusGrave && !aCanTargetVersusGraves) continue;
+        if (aIsCatapult && aZombie->mRow == theRow && !aZombie->IsVersusProp() &&
+            aZombie->EffectedByDamage(aDamageRangeFlags))
+            aHasZombieInLane = true;
         if (aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_TARGET &&
             (mSeedType == SEED_POTATOMINE || mSeedType == SEED_SQUASH || mSeedType == SEED_CHOMPER))
             continue;
@@ -6498,7 +6606,15 @@ Zombie* Plant::FindTargetZombie(int theRow, PlantWeapon thePlantWeapon)
                 }
             }
 
-            if (aBestZombie == nullptr || aWeight > aHighestWeight)
+            if (aIsVersusGrave)
+            {
+                if (aBestGraveStone == nullptr || aWeight > aHighestGraveWeight)
+                {
+                    aHighestGraveWeight = aWeight;
+                    aBestGraveStone = aZombie;
+                }
+            }
+            else if (aBestZombie == nullptr || aWeight > aHighestWeight)
             {
                 aHighestWeight = aWeight;
                 aBestZombie = aZombie;
@@ -6506,7 +6622,9 @@ Zombie* Plant::FindTargetZombie(int theRow, PlantWeapon thePlantWeapon)
         }
     }
 
-    return aBestZombie;
+    if (aBestZombie) return aBestZombie;
+    if (aIsCatapult && aHasZombieInLane) return nullptr;
+    return aCanTargetVersusGraves ? aBestGraveStone : nullptr;
 }
 
           
@@ -6824,8 +6942,8 @@ Rect Plant::GetPlantAttackRect(PlantWeapon thePlantWeapon)
     case SeedType::SEED_POTATOMINE:     aRect = Rect(mX,            mY,             mWidth - 25,        mHeight);               break;
     case SeedType::SEED_TORCHWOOD:      aRect = Rect(mX + 50,       mY,             30,                 mHeight);               break;
     case SeedType::SEED_PUFFSHROOM:
-    case SeedType::SEED_SEASHROOM:      aRect = Rect(mX + 60,       mY,             230,                mHeight);               break;
-    case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             340,                mHeight);               break;
+    case SeedType::SEED_SEASHROOM:      aRect = Rect(mX + 60,       mY,             mApp->mGameMode == GameMode::GAMEMODE_VERSUS ? 150 : 230, mHeight); break;
+    case SeedType::SEED_FUMESHROOM:     aRect = Rect(mX + 60,       mY,             mApp->mGameMode == GameMode::GAMEMODE_VERSUS ? 260 : 340, mHeight); break;
     case SeedType::SEED_GLOOMSHROOM:    aRect = Rect(mX - 80,       mY - 80,        240,                240);                   break;
     case SeedType::SEED_TANGLEKELP:     aRect = Rect(mX,            mY,             mWidth,             mHeight);               break;
     case SeedType::SEED_CATTAIL:

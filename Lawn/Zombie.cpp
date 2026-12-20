@@ -1,3 +1,4 @@
+#include "CloudyDay.h"
 #include <algorithm>
 #include <cmath>
 #include "Plant.h"
@@ -971,6 +972,16 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
         mBodyMaxHealth = 300;
     }
 
+	const int healthMultiplier = mApp->IsIZombieLevel() ? 1 : mApp->GetGameplayModifierValue(GameplayModifier::ZOMBIE_HP_MULTIPLIER);
+	mBodyHealth *= healthMultiplier;
+	mBodyMaxHealth *= healthMultiplier;
+	mHelmHealth *= healthMultiplier;
+	mHelmMaxHealth *= healthMultiplier;
+	mShieldHealth *= healthMultiplier;
+	mShieldMaxHealth *= healthMultiplier;
+	mFlyingHealth *= healthMultiplier;
+	mFlyingMaxHealth *= healthMultiplier;
+
     if (IsOnBoard())
     {
         PlayZombieAppearSound();
@@ -1339,7 +1350,8 @@ void Zombie::PickRandomSpeed()
         }
     }
 
-
+	if (!mApp->IsIZombieLevel())
+		mVelX *= mApp->GetGameplayModifierValue(GameplayModifier::ZOMBIE_SPEED_MULTIPLIER);
     UpdateAnimSpeed();
 }
 
@@ -2315,6 +2327,12 @@ void Zombie::UpdateZombieJackInTheBox()
 {
     if (mZombiePhase == ZombiePhase::PHASE_JACK_IN_THE_BOX_RUNNING)
     {
+        if (mPhaseCounter <= 0 && mApp->mGameMode == GameMode::GAMEMODE_VERSUS &&
+            mX > mBoard->GridToPixelX(Board::VersusPlantColumns, mRow))
+        {
+            mPhaseCounter = 1;
+            return;
+        }
         if (mPhaseCounter <= 0 && mHasHead)
         {
             mPhaseCounter = 110;
@@ -3459,6 +3477,12 @@ void Zombie::UpdateZombieRiseFromGrave()
     {
         UpdateAnimSpeed();
         mZombiePhase = ZombiePhase::PHASE_ZOMBIE_NORMAL;
+        if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS && mZombieType == ZombieType::ZOMBIE_POGO)
+        {
+            mZombiePhase = ZombiePhase::PHASE_POGO_BOUNCING;
+            mPhaseCounter = 0;
+            PickRandomSpeed();
+        }
 
         if (IsOnHighGround())
         {
@@ -7603,6 +7627,7 @@ Zombie* Zombie::FindZombieTarget()
     Zombie* aZombie = nullptr;
     while (mBoard->IterateZombies(aZombie))
     {
+        if (aZombie->mFromWave == ZOMBIE_WAVE_VERSUS_GRAVE) continue;
         if (mMindControlled != aZombie->mMindControlled && 
             !aZombie->IsFlying() && 
             aZombie->mZombiePhase != ZombiePhase::PHASE_DIGGER_TUNNELING && 
@@ -8527,6 +8552,8 @@ bool Zombie::TrySpawnLevelAward()
 
     mBoard->mLevelAwardSpawned = true;
     mApp->mBoardResult = BoardResult::BOARDRESULT_WON;
+    if (mApp->IsAdventureMode() && mBoard->StageIsDayWithPool() && !mBoard->mPeaShooterUsed)
+        ReportAchievement::GiveAchievement(mApp, AchievementId::DontPea, true);
 #ifdef OPENFL_HOST
     pvz_host_achievement_win(mBoard);
 #endif
@@ -8546,8 +8573,10 @@ bool Zombie::TrySpawnLevelAward()
         aCoinType = CoinType::COIN_NONE;
         mBoard->mChallenge->PuzzlePhaseComplete(mBoard->PixelToGridXKeepOnBoard(mPosX + 75, mPosY), mRow);
     }
-    
-    
+    else if (CloudyDay::Active(mApp))
+    {
+        aCoinType = COIN_AWARD_MONEY_BAG;
+    }
     else if (mApp->IsAdventureMode() && mBoard->mLevel <= 50)
     {
         if (mBoard->mLevel < mApp->mPlayerInfo->GetLevel())
@@ -8643,9 +8672,6 @@ bool Zombie::TrySpawnLevelAward()
     
     if (mApp->IsAdventureMode() && mApp->mPlayerInfo->GetLevel() % 5 != 0) 
     {
-        if (mBoard->StageIsDayWithPool() && !mBoard->mPeaShooterUsed) {
-            ReportAchievement::GiveAchievement(mApp, AchievementId::DontPea, true);
-        }
         if (mBoard->StageHasRoof() && !mBoard->HasConveyorBeltSeedBank() && !mBoard->mCatapultPlantsUsed) 
         {
             ReportAchievement::GiveAchievement(mApp, AchievementId::Grounded, true);
@@ -9879,7 +9905,7 @@ bool Zombie::CanBeChilled()
           
 bool Zombie::CanBeFrozen()
 {
-    if (!CanBeChilled())
+    if (IsVersusProp() || !CanBeChilled())
         return false;
 
     if (mZombiePhase == ZombiePhase::PHASE_POLEVAULTER_IN_VAULT ||

@@ -184,6 +184,7 @@ public:
 	int								mSunMoney;												         
 	int								mNumWaves;												         
 	int								mMainCounter;											         
+	int								mChocolateRechargeCounter;
 	int								mEffectCounter;											         
 	int								mDrawCount;												         
 	int								mRiseFromGraveCounter;									         

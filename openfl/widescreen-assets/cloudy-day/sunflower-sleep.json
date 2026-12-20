@@ -1,0 +1,33 @@
+{
+  "fps": 30,
+  "source": "sleep.zip",
+  "resampled": false,
+  "sequences": {
+    "sleep_start": {
+      "image": "sunflower-sleep-start.png",
+      "frames": 63,
+      "frame_width": 187,
+      "frame_height": 166,
+      "columns": 8,
+      "padding": 2,
+      "anchor": "leaf-base",
+      "pivot": [
+        96,
+        164
+      ]
+    },
+    "sleep": {
+      "image": "sunflower-sleep-loop.png",
+      "frames": 71,
+      "frame_width": 166,
+      "frame_height": 152,
+      "columns": 8,
+      "padding": 2,
+      "anchor": "leaf-base",
+      "pivot": [
+        75,
+        151
+      ]
+    }
+  }
+}

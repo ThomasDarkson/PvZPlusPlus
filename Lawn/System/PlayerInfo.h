@@ -82,8 +82,9 @@ public:
 #ifdef _HAS_ZOMBATAR
     bool                mAckZombatarTOS;
 #endif
-    bool                mReservedModeSeen;
-    int                 mReservedModeLevel;
+    bool                mDidRIPMode;
+    int                 mRIPLevel;
+    bool                mRIPMode;
 
 public:
     PlayerInfo();

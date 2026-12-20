@@ -662,7 +662,10 @@ void GameSelector::SyncProfile(bool theShowLoading)
 
 	mLevel = 1;
 	if (mApp->mPlayerInfo)
-		mLevel = mApp->mPlayerInfo->GetLevel();
+	{
+		mApp->mRIPMode = mApp->mPlayerInfo->mRIPMode;
+		mLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->GetLevel();
+	}
 	mApp->mPlayerLevelRef = -1;
 	mShowStartButton = true;
 	mMinigamesLocked = true;
@@ -1363,7 +1366,10 @@ void GameSelector::Update()
 				mApp->mZenGarden->SetupForZenTutorial();
 				return;
 			}
-			mApp->PreNewGame(GameMode::GAMEMODE_ADVENTURE, true);
+			if (mApp->mRIPMode)
+				mApp->PreNewGame(GameMode::GAMEMODE_ADVENTURE, false, mApp->mPlayerInfo->mRIPLevel, false);
+			else
+				mApp->PreNewGame(GameMode::GAMEMODE_ADVENTURE, true);
 			
 			return;
 		}

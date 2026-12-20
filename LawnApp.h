@@ -54,6 +54,21 @@ namespace Sexier
 
 enum FoleyType : int;
 
+enum class GameplayModifier
+{
+	GARDENING_GLOVES,
+	SUN_MAGNET,
+	FOG_EVERYWHERE,
+	NO_LAWNMOWERS,
+	NO_UTILITIES,
+	SEED_SLOT_COUNT,
+	CHOCOLATE,
+	BUTTER,
+	NO_SUN_DROPS,
+	ZOMBIE_HP_MULTIPLIER,
+	ZOMBIE_SPEED_MULTIPLIER
+};
+
 using namespace Sexier;
 
 typedef std::list<ButtonWidget*> ButtonList;
@@ -166,6 +181,7 @@ public:
 
 	Rect							gBoardBounds;
 
+	bool							mRIPMode;
 
 	int								mPlayerLevelRef;
     int mPendingAdventureLevel = 0;
@@ -179,6 +195,14 @@ public:
     enum class CoopSun { DoubleWaiting, DoubleCollected, Controller };
     std::map<const Coin*, CoopSun> mCoopSuns;
     int GetAdventureLevel() const;
+	bool IsGameplayModifierEnabled(GameplayModifier modifier) const;
+	bool IsGardeningGlovesActive() const;
+	bool IsChocolateModifierActive() const;
+	bool IsButterModifierActive() const;
+	void SetGameplayModifierEnabled(GameplayModifier modifier, bool enabled);
+	int GetGameplayModifierValue(GameplayModifier modifier) const;
+	void SetGameplayModifierValue(GameplayModifier modifier, int value);
+	int GetNormalSeedSlotCount() const;
 	bool                            mEnableFPS;
 
 public:
@@ -341,7 +365,7 @@ public:
 	inline bool						IsDRMConnected() { return false; }
 	           bool					IsScaryPotterLevel();
 	static            bool			IsEndlessScaryPotter(GameMode theGameMode);
-	           bool					IsSquirrelLevel();
+	           bool					IsSquirrelLevel() const;
 	           bool					IsIZombieLevel();
 	           bool					CanShowZenGarden();
 	static SexierString				GetMoneyString(int theAmount);
@@ -386,6 +410,7 @@ public:
 	void							ShowParticleEditor();
 	bool							TryToInitializePA();
 
+	void							DoConfirmRIPMode();
 	void							DoMoreSettingsDialog();
 	void							KillMoreSettingsDialog();
 	void							MakeWindow();

@@ -266,6 +266,8 @@ extern "C" decltype(&::SDL_CloseGamepad) __imp_SDL_CloseGamepad = reinterpret_ca
 
 extern "C" decltype(&::SDL_GetGamepads) __imp_SDL_GetGamepads = reinterpret_cast<decltype(&::SDL_GetGamepads)>(OpenPVZImports::resolve("SDL3.dll", "SDL_GetGamepads"));
 
+extern "C" decltype(&::SDL_GetGamepadTypeForID) __imp_SDL_GetGamepadTypeForID = reinterpret_cast<decltype(&::SDL_GetGamepadTypeForID)>(OpenPVZImports::resolve("SDL3.dll", "SDL_GetGamepadTypeForID"));
+
 extern "C" decltype(&::SDL_GetGamepadAxis) __imp_SDL_GetGamepadAxis = reinterpret_cast<decltype(&::SDL_GetGamepadAxis)>(OpenPVZImports::resolve("SDL3.dll", "SDL_GetGamepadAxis"));
 
 extern "C" decltype(&::SDL_GetGamepadButton) __imp_SDL_GetGamepadButton = reinterpret_cast<decltype(&::SDL_GetGamepadButton)>(OpenPVZImports::resolve("SDL3.dll", "SDL_GetGamepadButton"));

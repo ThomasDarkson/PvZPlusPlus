@@ -118,13 +118,15 @@ Checkbox* MakeNewCheckbox(int theId, CheckboxListener* theListener, bool theDefa
           
 SexierString GetSavedGameName(GameMode theGameMode, int theProfileId)
 {
+    if (theGameMode == GAMEMODE_CLOUDY_DAY && gLawnApp)
+        return GetSavedGameName(theGameMode, theProfileId, gLawnApp->GetAdventureLevel());
     return GetAppDataFolder() + StrFormat(_S("userdata/game%d_%d.dat"), theProfileId, (int)theGameMode);
 }
 
 SexierString GetSavedGameName(GameMode theGameMode, int theProfileId, int theLevel)
 {
     SexierString aName = GetAppDataFolder();
-    if (theGameMode == GameMode::GAMEMODE_ADVENTURE && theLevel != 0 && gLawnApp->mPlayerInfo->mLevel != theLevel)
+    if (theGameMode == GAMEMODE_CLOUDY_DAY || (theGameMode == GameMode::GAMEMODE_ADVENTURE && theLevel != 0 && gLawnApp->mPlayerInfo->mLevel != theLevel))
         aName += StrFormat(_S("userdata/game%d_%d_replay_%d.dat"), theProfileId, (int)theGameMode, theLevel);
     else
         aName += StrFormat(_S("userdata/game%d_%d.dat"), theProfileId, (int)theGameMode);

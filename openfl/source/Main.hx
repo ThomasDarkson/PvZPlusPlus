@@ -50,6 +50,11 @@ class Main extends Sprite
     var displayFlags = 2 | CUSTOM_CONTENT_DISABLED;
     var sharpnessFn:CppFunction;
     var sharpness = 0;
+    var cloudyWeatherFn:CppFunction;
+    var cloudyModalFn:CppFunction;
+    var cloudyTransitionFn:CppFunction;
+    var cloudyWeather = 0;
+    var cloudyModal = 0;
     var sharpnessShader:SharpnessShader;
     var sharpnessSaveAt = 0.0;
     var fpsLimitFn:CppFunction;
@@ -209,6 +214,20 @@ class Main extends Sprite
         }
     }
 
+    function installDependencyFiles(source:String, destination:String):Void
+    {
+        if (!FileSystem.exists(source) || !FileSystem.isDirectory(source)) return;
+        FileSystem.createDirectory(destination);
+        for (name in FileSystem.readDirectory(source))
+        {
+            var from = Path.join([source, name]);
+            var to = Path.join([destination, name]);
+            if (FileSystem.isDirectory(from)) installDependencyFiles(from, to);
+            else if (name.toLowerCase() == "lawnstrings.txt" || !FileSystem.exists(to) || FileSystem.stat(to).size != FileSystem.stat(from).size)
+                File.copy(from, to);
+        }
+    }
+
     function installVersusAssets(dataRoot:String, dataDir:String):Void
     {
         for (directory in ["reanim", "compiled/reanim/versus"])
@@ -231,8 +250,8 @@ class Main extends Sprite
         try
         {
             var dataRoot = Path.join([baseDir, "game-data"]);
-            if (!FileSystem.exists(Path.join([dataRoot, "dependency.pak"])))
-                throw "Missing bundled game-data/dependency.pak. Rebuild or reinstall the project.";
+            if (!FileSystem.exists(Path.join([dataRoot, "dependency.pak"])) && !FileSystem.exists(Path.join([dataRoot, "dependency-files", "dependency", "properties", "resources.xml"])))
+                throw "Missing bundled game-data/dependency-files (or game-data/dependency.pak). Rebuild or reinstall the project.";
             GotyActivation.requireConfiguration();
             var assetsReady = PakImporter.isReady(dataRoot);
             if (!assetsReady || !GotyActivation.isActive())
@@ -246,6 +265,7 @@ class Main extends Sprite
             }
             var dataDir = PakImporter.assetDirectory(dataRoot);
             installVersusAssets(dataRoot, dataDir);
+            installDependencyFiles(Path.join([dataRoot, "dependency-files"]), dataDir);
             for (animation in ["tank.reanim", "tank_turret.reanim", "tank_cattail.reanim"])
                 installReanimation(dataDir, Path.join([dataRoot, "heavy-weapon"]), animation);
             var src = Path.join([baseDir, "pvz-src"]);
@@ -278,7 +298,7 @@ class Main extends Sprite
             }
             var libraryPaths = [for (library in dlls) Path.join([baseDir, "pvz-runtime", library])];
             show("Compiling PvZ. The first launch may take a few minutes...");
-            var cache = Path.join([baseDir, "cache/pvzplusplus2point0point0"]);
+            var cache = Path.join([baseDir, "cache/pvzplusplusthreepointopointo"]);
             var began = Timer.stamp();
             #if !linux
             if (FileSystem.exists(Path.join([baseDir, "disable-jit-cache.txt"])))
@@ -340,6 +360,9 @@ class Main extends Sprite
             displayFlagsFn = jit.bind("pvz_display_flags");
             fpsLimitFn = jit.bind("pvz_fps_limit");
             sharpnessFn = jit.bind("pvz_sharpness");
+            cloudyWeatherFn = jit.bind("pvz_cloudy_weather");
+            cloudyModalFn = jit.bind("pvz_cloudy_modal");
+            cloudyTransitionFn = jit.bind("pvz_cloudy_transition");
             try
             {
                 displaySettings = SharedObject.getLocal("pvzscriptable-display");
@@ -376,18 +399,12 @@ class Main extends Sprite
         if (closed || importing || jit != null) return;
         importing = true;
         importButton.visible = false;
-        importDialog = new FileDialog();
-        importDialog.onCancel.add(function()
-        {
-            importing = false;
-            if (closed) return;
-            show("Setup canceled. Choose GOTY main.pak from your legal copy (Steam) to import your GOTY assets and start the game.");
-            importButton.visible = true;
-        });
-        importDialog.onSelect.add(function(path:String)
-        {
-            if (closed) return;
-            show("Reading main.pak to see if it's geniune...");
+        runPakImport(pakCandidates(), true);
+    }
+
+    function runPakImport(paths:Array<String>, automatic:Bool):Void
+    {
+            show("Verifying GOTY main.pak...");
             var queue = new sys.thread.Deque<{kind:Int, message:String}>();
             var poll = new Timer(50);
             poll.run = function()
@@ -409,6 +426,10 @@ class Main extends Sprite
                             show("GOTY verification complete. Preparing PvZ (this may take a while)...");
                             Timer.delay(boot, 100);
                         }
+                        else if (event.kind == 3)
+                        {
+                            openPakPicker(paths);
+                        }
                         else
                         {
                             log(event.message);
@@ -424,8 +445,22 @@ class Main extends Sprite
             {
                 try
                 {
-                    queue.add({kind: 0, message: "Verifying GOTY main.pak..."});
-                    var verified = GotyActivation.verify(path);
+                    var verified:Null<{archive:Bytes, hash:String}> = null;
+                    for (path in paths)
+                    {
+                        if (automatic)
+                        {
+                            try { verified = GotyActivation.verify(path); }
+                            catch (_:Dynamic) { continue; }
+                        }
+                        else verified = GotyActivation.verify(path);
+                        if (verified != null) break;
+                    }
+                    if (verified == null)
+                    {
+                        queue.add({kind: 3, message: ""});
+                        return;
+                    }
                     var count = PakImporter.extract(verified.archive, Path.join([baseDir, "game-data"]),
                         message -> queue.add({kind: 0, message: message}));
                     GotyActivation.activate(verified.hash);
@@ -433,40 +468,56 @@ class Main extends Sprite
                 }
                 catch (error:Dynamic) queue.add({kind: 2, message: Std.string(error)});
             });
-        });
-        var initialPakPath = Path.join([baseDir, "game-data/main.pak"]);
+    }
+
+    function pakCandidates():Array<String>
+    {
+        var paths = [Path.join([baseDir, "game-data/main.pak"])];
         #if windows
-        var steamDirectory = "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Plants Vs Zombies";
-        try
-        {
-            var steamPak = steamDirectory + "\\main.pak";
-            if (FileSystem.exists(steamPak) && !FileSystem.isDirectory(steamPak))
-                initialPakPath = steamPak;
-        }
-        catch (_:Dynamic) {}
+        paths.push("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Plants Vs Zombies\\main.pak");
         #elseif linux
         var home = Sys.getEnv("HOME");
         if (home != null && home != "")
         {
-            var steamPakPaths = [
-                Path.join([home, ".steam/steam/steamapps/common/Plants Vs Zombies/main.pak"]),
-                Path.join([home, ".local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak"]),
-                Path.join([home, ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak"])
-            ];
-            for (steamPak in steamPakPaths)
-            {
-                try
-                {
-                    if (FileSystem.exists(steamPak) && !FileSystem.isDirectory(steamPak))
-                    {
-                        initialPakPath = steamPak;
-                        break;
-                    }
-                }
-                catch (_:Dynamic) {}
-            }
+            paths.push(Path.join([home, ".steam/steam/steamapps/common/Plants Vs Zombies/main.pak"]));
+            paths.push(Path.join([home, ".local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak"]));
+            paths.push(Path.join([home, ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak"]));
         }
         #end
+        return paths;
+    }
+
+    function openPakPicker(paths:Array<String>):Void
+    {
+        if (closed) return;
+        importDialog = new FileDialog();
+        importDialog.onCancel.add(function()
+        {
+            importing = false;
+            if (closed) return;
+            show("Setup canceled. Choose GOTY main.pak from your legal copy (Steam) to import your GOTY assets and start the game.");
+            importButton.visible = true;
+        });
+        importDialog.onSelect.add(function(path:String)
+        {
+            if (closed) return;
+            importing = true;
+            runPakImport([path], false);
+        });
+        importing = true;
+        var initialPakPath = paths[0];
+        for (path in paths)
+        {
+            try
+            {
+                if (FileSystem.exists(path) && !FileSystem.isDirectory(path))
+                {
+                    initialPakPath = path;
+                    break;
+                }
+            }
+            catch (_:Dynamic) {}
+        }
         if (!importDialog.browse(FileDialogType.OPEN, "pak", initialPakPath, "Choose Plants vs. Zombies GOTY main.pak"))
         {
             importing = false;
@@ -548,11 +599,11 @@ class Main extends Sprite
                 return;
             }
             if (versionCheck != null)
-                versionCheck.update(function() {
+                versionCheck.update(function(version:String, notes:String) {
                     #if linux
-                    return updateWarningFn.call() == 1;
+                    return jit.call("pvz_update_warning", [version, notes]) == 1;
                     #else
-                    return jit.call("pvz_update_warning") == 1;
+                    return jit.call("pvz_update_warning", [version, notes]) == 1;
                     #end
                 });
             var requestedSize:Int = cast windowSizeFn.call();
@@ -569,6 +620,24 @@ class Main extends Sprite
                     }
                 }
                 catch (_:Dynamic) {}
+            }
+            var weatherState:Int = cast cloudyWeatherFn.call();
+            var weather = weatherState & 7;
+            var weatherModal:Int = cast cloudyModalFn.call();
+            if (cloudyWeather != weather)
+            {
+                cloudyWeather = weather;
+                applySharpness();
+            }
+            if (cloudyModal != weatherModal)
+            {
+                cloudyModal = weatherModal;
+                applySharpness();
+            }
+            if (sharpnessShader != null)
+            {
+                sharpnessShader.weatherTime.value = [(weatherState >>> 3) / 100.0];
+                sharpnessShader.weatherPhaseTime.value = [cast cloudyTransitionFn.call()];
             }
             var requestedSharpness:Int = cast sharpnessFn.call();
             if (requestedSharpness != sharpness)
@@ -648,13 +717,15 @@ class Main extends Sprite
         #if pvz_software_host
         screen.shader = null;
         #else
-        if (sharpness == 0)
+        if (sharpness == 0 && cloudyWeather == 0)
         {
             screen.shader = null;
             return;
         }
         if (sharpnessShader == null) sharpnessShader = new SharpnessShader();
         sharpnessShader.strength.value = [sharpness / 100.0];
+        sharpnessShader.cloudyWeather.value = [cloudyWeather];
+        sharpnessShader.weatherModal.value = [cloudyModal];
         screen.shader = sharpnessShader;
         #end
     }

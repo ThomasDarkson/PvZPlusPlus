@@ -116,8 +116,8 @@ ChallengeDefinition gChallengeDefs[NUM_CHALLENGE_MODES] = {
 	{ GAMEMODE_CHALLENGE_SPAM_SKILL, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("Spam Skill") },
 	{ GAMEMODE_SURVIVAL_SPAM_SKILL_ENDLESS, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("Spicy Party Endless") },
     { GAMEMODE_CHALLENGE_HEAVY_WEAPON, 10, CHALLENGE_PAGE_CONSOLE_MINIGAMES, 0, 0, _S("Heavy Weapon") },
-    { GAMEMODE_RESERVED_1, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
-    { GAMEMODE_RESERVED_2, 0, MAX_CHALLANGE_PAGES, 0, 0, _S("") },
+    { GAMEMODE_CLOUDY_DAY, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("Cloudy Day") },
+    { GAMEMODE_CLOUDY_DAY_ENDLESS, 10, MAX_CHALLANGE_PAGES, 0, 0, _S("Cloudy Day Endless") },
 };
 
 static bool ChallengeContentEnabled(GameMode mode)

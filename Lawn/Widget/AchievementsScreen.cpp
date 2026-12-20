@@ -546,7 +546,7 @@ void ReportAchievement::GiveAchievement(LawnApp* theApp, int theAchievement, boo
 
 
 #ifdef OPENFL_HOST
-    pvz_host_queue_achievement(theApp, SexierStringToString(aAchievementName));
+    pvz_host_queue_achievement(theApp, theAchievement);
 #else
     if (theApp->mBoard)
         theApp->mBoard->DisplayAdvice(aAchievementName, MESSAGE_STYLE_ACHIEVEMENT, AdviceType::ADVICE_NONE);

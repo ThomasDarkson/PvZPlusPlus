@@ -18,7 +18,7 @@ const char* pvz_import_error();
 const char* pvz_scene();
 
 int pvz_menu_ready();
-int pvz_update_warning();
+int pvz_update_warning(const char* version, const char* notes);
 int pvz_all_unlocked();
 int pvz_menu_action(int action);
 
@@ -37,4 +37,7 @@ void pvz_set_display_flags(int flags);
 void pvz_host_set_fullscreen(bool enabled);
 void pvz_host_set_vsync(bool enabled);
 
+int pvz_cloudy_weather();
+int pvz_cloudy_modal();
 
+double pvz_cloudy_transition();

@@ -241,7 +241,7 @@ SexierAppBase::SexierAppBase()
 
 #else
 	mChangeDirTo = LinuxAppLifecycle::InitialDirectory().string();
-	mProductVersion = _S("2.0.1");
+	mProductVersion = _S("3.0.0");
 #endif
 
 	mNoDefer = false;	
@@ -1139,6 +1139,9 @@ void SexierAppBase::AddDialog(int theDialogId, Dialog* theDialog)
 
 	mDialogMap.insert(DialogMap::value_type(theDialogId, theDialog));
 	mDialogList.push_back(theDialog);
+	for (Widget* aWidget : mWidgetManager->mWidgets)
+		if (aWidget->mZOrder >= theDialog->mZOrder)
+			theDialog->mZOrder = aWidget->mZOrder + 1;
 
 	mWidgetManager->AddWidget(theDialog);
 	if (theDialog->IsModal())

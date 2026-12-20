@@ -1,3 +1,4 @@
+#include "CloudyDay.h"
 #include <time.h>
 #include "ZenGarden.h"
 #include "BoardInclude.h"
@@ -184,6 +185,7 @@ Board::Board(LawnApp* theApp)
 	mAdvice = new MessageWidget(mApp);
 	mBackground = BackgroundType::BACKGROUND_1_DAY;
 	mMainCounter = 0;
+	mChocolateRechargeCounter = 0;
 	mTutorialState = TutorialState::TUTORIAL_OFF;
 	mTutorialTimer = -1;
 	mTutorialParticleID = ParticleSystemID::PARTICLESYSTEMID_NULL;
@@ -296,6 +298,7 @@ Board::Board(LawnApp* theApp)
                      
 Board::~Board()
 {
+    CloudyDay::Reset(this);
 #ifdef OPENFL_HOST
     pvz_host_achievement_board_reset(nullptr, false);
 #endif
@@ -850,6 +853,8 @@ void Board::PickZombieWaves()
 	                                                                                                       
 	                                                    
 	                                                                                                       
+    if (mApp->mGameMode == GAMEMODE_CLOUDY_DAY)
+        mNumWaves = CloudyDay::Flags(CloudyDay::LevelIndex(this)) * 10;
 
 	for (int aWave = 0; aWave < mNumWaves; aWave++)
 	{
@@ -1137,13 +1142,27 @@ void Board::LoadBackgroundImages()
 		TOD_ASSERT();
 		break;
 	}
+	if (mApp->IsGameplayModifierEnabled(GameplayModifier::FOG_EVERYWHERE) &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN &&
+		mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM &&
+		mBackground != BackgroundType::BACKGROUND_4_FOG)
+	{
+		TodLoadResources("DelayLoad_Background4");
+	}
 }
 
           
 void Board::PickBackground()
 {
+    if (mApp->mGameMode == GAMEMODE_CLOUDY_DAY_ENDLESS)
+    {
+        mBackground = BACKGROUND_1_DAY;
+        InitBushes();
+        return;
+    }
 	switch (mApp->mGameMode)
 	{
+	case GAMEMODE_CLOUDY_DAY:
 	case GameMode::GAMEMODE_ADVENTURE:
 		if (abs(mLevel) <= 1 * LEVELS_PER_AREA)
 		{
@@ -1607,6 +1626,7 @@ bool Board::IsZombieWaveDistributionOk()
           
 void Board::InitZombieWaves()
 {
+    CloudyDay::Reset(this);
 	memset(mZombieAllowed, false, sizeof(mZombieAllowed));
 	if (mApp->IsAdventureMode())
 	{
@@ -1732,6 +1752,12 @@ void Board::InitSurvivalStage()
 Rect Board::GetShovelButtonRect()
 {
 	Rect aRect(GetSeedBankExtraWidth() + 456, mSeedBank->mY, Sexier::IMAGE_SHOVELBANK->GetWidth(), Sexier::IMAGE_SEEDBANK->GetHeight());
+	if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS)
+	{
+		aRect.mX = 240 - mApp->mDDInterface->mWideScreenOffsetX - aRect.mWidth;
+		aRect.mY = 23 - mApp->mDDInterface->mWideScreenOffsetY;
+		return aRect;
+	}
     if (mApp->mLocalCoop)
         aRect.mX = mSeedBank->mX + (HasConveyorBeltSeedBank() ? COOP_CONVEYOR_WIDTH : COOP_SEED_BANK_WIDTH);
 
@@ -1804,6 +1830,10 @@ void Board::GetZenButtonRect(GameObjectType theObjectType, Rect& theRect)
 void Board::InitLevel()
 {
 	mMainCounter = 0;
+	mChocolateRechargeCounter = 0;
+	if (mApp->mGameMode == GameMode::GAMEMODE_VERSUS ||
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_VASEBREAKER)
+		mShowShovel = true;
 	mEnableGraveStones = false;
 	mSodPosition = 0;
 	mPrevBoardResult = mApp->mBoardResult;
@@ -2164,6 +2194,7 @@ void Board::PlaceRake()
           
 void Board::InitLawnMowers()
 {
+	if (mApp->IsGameplayModifierEnabled(GameplayModifier::NO_LAWNMOWERS)) return;
 	GameMode aGameMode = mApp->mGameMode;
 	                                                                                    
 	if (aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED || aGameMode == GameMode::GAMEMODE_CHALLENGE_BEGHOULED_TWIST ||
@@ -2175,8 +2206,26 @@ void Board::InitLawnMowers()
 #ifdef _DS_MINIGAMES
 		aGameMode == GameMode::GAMEMODE_CHALLENGE_BOMB_ALL_TOGETHER || aGameMode == GameMode::GAMEMODE_CHALLENGE_ZOMBIE_TRAP ||
 #endif
-		mApp->IsSquirrelLevel() || mApp->IsIZombieLevel() || (StageHasRoof() && !mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_ROOF_CLEANER]))
+		mApp->IsSquirrelLevel() || mApp->IsIZombieLevel() || (!mApp->mRIPMode && StageHasRoof() && !mApp->mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_ROOF_CLEANER]))
 		return;
+
+	if (mApp->mRIPMode && aGameMode == GameMode::GAMEMODE_ADVENTURE)
+	{
+		int aEligibleRows[MAX_GRID_SIZE_Y];
+		int aEligibleCount = 0;
+		for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
+		{
+			if (mPlantRow[aRow] != PlantRowType::PLANTROW_DIRT && !(mLevel == 35 && aRow == 5))
+				aEligibleRows[aEligibleCount++] = aRow;
+		}
+		if (aEligibleCount > 0)
+		{
+			LawnMower* aLawnMower = mLawnMowers.DataArrayAlloc();
+			aLawnMower->LawnMowerInitialize(aEligibleRows[Rand(aEligibleCount)]);
+			aLawnMower->mVisible = false;
+		}
+		return;
+	}
 
 	for (int aRow = 0; aRow < MAX_GRID_SIZE_Y; aRow++)
 	{
@@ -2639,6 +2688,11 @@ SeedType Board::GetSeedTypeInCursor()
           
 void Board::RefreshSeedPacketFromCursor()
 {
+	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE && mApp->IsGardeningGlovesActive())
+	{
+		Plant* plant = mPlants.DataArrayTryToGet(mCursorObject->mGlovePlantID);
+		if (plant) plant->mVisible = true;
+	}
 	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_USABLE_COIN)
 	{
 		mCoins.DataArrayTryToGet(mCursorObject->mCoinID)->DroppedUsableSeed();
@@ -2798,7 +2852,7 @@ Plant* Board::GetPumpkinAt(int theGridX, int theGridY)
 	Plant* aPlant = nullptr;
 	while (IteratePlants(aPlant))
 	{
-		if (aPlant->mPlantCol == theGridX && aPlant->mRow == theGridY && !aPlant->NotOnGround() && aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL)
+		if (aPlant->mVisible && aPlant->mPlantCol == theGridX && aPlant->mRow == theGridY && !aPlant->NotOnGround() && aPlant->mSeedType == SeedType::SEED_PUMPKINSHELL)
 		{
 			return aPlant;
 		}
@@ -2838,7 +2892,7 @@ void Board::GetPlantsOnLawn(int theGridX, int theGridY, PlantsOnLawn* thePlantOn
 	Plant* aPlant = nullptr;
 	while (IteratePlants(aPlant))
 	{
-		if (aPlant->mBurnedCounter != -1) continue;
+		if (!aPlant->mVisible || aPlant->mBurnedCounter != -1) continue;
 
 		SeedType aSeedType = aPlant->mSeedType;
 		if (aSeedType == SeedType::SEED_IMITATER && aPlant->mImitaterType != SeedType::SEED_NONE)
@@ -3681,7 +3735,7 @@ PlantingReason Board::CanPlantAt(int theGridX, int theGridY, SeedType theSeedTyp
 		}
 
 		                  
-		if ((theSeedType == SeedType::SEED_WALLNUT || theSeedType == SeedType::SEED_TALLNUT) && aAidPurchased)
+		if ((theSeedType == SeedType::SEED_WALLNUT || theSeedType == SeedType::SEED_TALLNUT || theSeedType == SeedType::SEED_GARLIC) && aAidPurchased)
 		{
 			if (aNormalPlant->mPlantHealth < aNormalPlant->mPlantMaxHealth * 2 / 3 &&
 				aNormalPlant->mSeedType == theSeedType && aNormalPlant->mOnBungeeState != PlantOnBungeeState::GETTING_GRABBED_BY_BUNGEE)
@@ -4165,7 +4219,10 @@ void Board::UpdateToolTip()
 
 	if (aHitResult.mObjectType == GameObjectType::OBJECT_TYPE_SHOVEL)
 	{
-		mToolTip->SetLabel(_S("[SHOVEL_TOOLTIP]"));
+		mToolTip->SetLabel(mApp->IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) && !mApp->IsSquirrelLevel() ? _S("No utilities") :
+			mApp->IsChocolateModifierActive() ? _S("Chocolate") :
+			mApp->IsGardeningGlovesActive() ? _S("Gardening Gloves") :
+			mApp->IsButterModifierActive() ? _S("Butter") : _S("[SHOVEL_TOOLTIP]"));
 		Rect aShovelButtonRect = GetShovelButtonRect();
 		mToolTip->mX = aShovelButtonRect.mX + 35;
 		mToolTip->mY = aShovelButtonRect.mY + 72;
@@ -4488,18 +4545,61 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 	}
 
 	SeedType aPlantingSeedType = GetSeedTypeInCursor();
+	if (mApp->IsGardeningGlovesActive() &&
+		mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE)
+	{
+		Plant* carriedPlant = mPlants.DataArrayTryToGet(mCursorObject->mGlovePlantID);
+		if (carriedPlant)
+			aPlantingSeedType = carriedPlant->mSeedType == SeedType::SEED_IMITATER ? carriedPlant->mImitaterType : carriedPlant->mSeedType;
+	}
 	int aGridX = PlantingPixelToGridX(x, y, aPlantingSeedType);
 	int aGridY = PlantingPixelToGridY(x, y, aPlantingSeedType);
 
 	                                          
-	if (aGridX < 0 || aGridX >= MAX_GRID_SIZE_X || aGridY < 0 || aGridY > MAX_GRID_SIZE_Y)
+	if (aGridX < 0 || aGridX >= MAX_GRID_SIZE_X || aGridY < 0 || aGridY >= MAX_GRID_SIZE_Y)
 	{
 		RefreshSeedPacketFromCursor();
 		mApp->PlayFoley(FoleyType::FOLEY_DROP);
 		return;
 	}
 
-	PlantingReason aReason = CanPlantAt(aGridX, aGridY, aPlantingSeedType);
+	const bool isGardeningGloveMove = mApp->IsGardeningGlovesActive() &&
+		mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM;
+	Plant* movingPlant = isGardeningGloveMove ? mPlants.DataArrayTryToGet(mCursorObject->mGlovePlantID) : nullptr;
+	PlantingReason aReason;
+	if (isGardeningGloveMove && movingPlant && aPlantingSeedType == SeedType::SEED_CATTAIL)
+	{
+		PlantsOnLawn destination;
+		GetPlantsOnLawn(aGridX, aGridY, &destination);
+		const bool destinationClear = (!destination.mNormalPlant || destination.mNormalPlant == movingPlant) &&
+			!destination.mPumpkinPlant && !destination.mFlyingPlant;
+		if (!IsPoolSquare(aGridX, aGridY) || !destinationClear ||
+			(destination.mUnderPlant && destination.mUnderPlant->mSeedType != SeedType::SEED_LILYPAD))
+		{
+			aReason = PlantingReason::PLANTING_NOT_HERE;
+		}
+		else
+			aReason = PlantingReason::PLANTING_OK;
+	}
+	else if (isGardeningGloveMove && movingPlant && Plant::IsUpgrade(aPlantingSeedType))
+	{
+		SeedType baseSeedType = aPlantingSeedType;
+		switch (aPlantingSeedType)
+		{
+		case SeedType::SEED_GATLINGPEA:   baseSeedType = SeedType::SEED_REPEATER; break;
+		case SeedType::SEED_TWINSUNFLOWER: baseSeedType = SeedType::SEED_SUNFLOWER; break;
+		case SeedType::SEED_GLOOMSHROOM:  baseSeedType = SeedType::SEED_FUMESHROOM; break;
+		case SeedType::SEED_WINTERMELON:  baseSeedType = SeedType::SEED_MELONPULT; break;
+		case SeedType::SEED_GOLD_MAGNET:  baseSeedType = SeedType::SEED_MAGNETSHROOM; break;
+		case SeedType::SEED_SPIKEROCK:    baseSeedType = SeedType::SEED_SPIKEWEED; break;
+		case SeedType::SEED_COBCANNON:    baseSeedType = SeedType::SEED_KERNELPULT; break;
+		default: break;
+		}
+		aReason = CanPlantAt(aGridX, aGridY, baseSeedType);
+	}
+	else
+		aReason = CanPlantAt(aGridX, aGridY, aPlantingSeedType);
 	if (aReason != PlantingReason::PLANTING_OK)
 	{
 		                                                         
@@ -4638,6 +4738,20 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		                                                            
 		return;
 	}
+
+	if (isGardeningGloveMove)
+	{
+		if (aPlantingSeedType == SeedType::SEED_CATTAIL)
+		{
+			PlantsOnLawn destination;
+			GetPlantsOnLawn(aGridX, aGridY, &destination);
+			if (destination.mUnderPlant && destination.mUnderPlant->mSeedType == SeedType::SEED_LILYPAD)
+				destination.mUnderPlant->Die();
+		}
+		MovePlant(movingPlant, aGridX, aGridY);
+		ClearCursor();
+		return;
+	}
 	
 	                                                
 	                                    
@@ -4690,7 +4804,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 		}
 		aNormalPlant->Die();
 	}
-	if ((aPlantingSeedType == SeedType::SEED_WALLNUT || aPlantingSeedType == SeedType::SEED_TALLNUT) && aNormalPlant)
+	if ((aPlantingSeedType == SeedType::SEED_WALLNUT || aPlantingSeedType == SeedType::SEED_TALLNUT || aPlantingSeedType == SeedType::SEED_GARLIC) && aNormalPlant)
 	{
 		if (aNormalPlant->mSeedType == aPlantingSeedType)
 		{
@@ -4712,7 +4826,7 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 			aRightPlant->Die();
 		}
 	}
-	if (aPlantingSeedType == SeedType::SEED_CATTAIL)
+	if (aPlantingSeedType == SeedType::SEED_CATTAIL && !isGardeningGloveMove)
 	{
 		if (aPlantOnLawn.mUnderPlant)
 		{
@@ -4726,15 +4840,20 @@ void Board::MouseDownWithPlant(int x, int y, int theClickCount)
 
 	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE)
 	{
-#ifdef _DS_MINIGAMES
-		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_HEAT_WAVE)
+		if (isGardeningGloveMove)
 		{
-			MovePlant(mPlants.DataArrayTryToGet(mCursorObject->mGlovePlantID), aGridX, aGridY);
+			MovePlant(movingPlant, aGridX, aGridY);
 		}
 		else
-#endif
 		{
+	#ifdef _DS_MINIGAMES
+			if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_HEAT_WAVE)
+				MovePlant(mPlants.DataArrayTryToGet(mCursorObject->mGlovePlantID), aGridX, aGridY);
+			else
+	#endif
+			{
 			mApp->mZenGarden->MovePlant(mPlants.DataArrayTryToGet(mCursorObject->mGlovePlantID), aGridX, aGridY);
+			}
 		}
 	}
 	else if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_WHEEL_BARROW)
@@ -4921,8 +5040,38 @@ void Board::MouseDownWithTool(int x, int y, int theClickCount, CursorType theCur
 {
 	if (theClickCount < 0)
 	{
-		ClearCursor();
+		if (theCursorType == CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE && mApp->IsGardeningGlovesActive())
+			RefreshSeedPacketFromCursor();
+		else
+			ClearCursor();
 		mApp->PlayFoley(FoleyType::FOLEY_DROP);
+		return;
+	}
+	if (theCursorType == CursorType::CURSOR_TYPE_GLOVE && mApp->IsGardeningGlovesActive() &&
+		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
+	{
+		Plant* plant = ToolHitTest(x, y);
+		if (plant)
+		{
+		if (plant->mSeedType == SeedType::SEED_COBCANNON ||
+			(plant->mSeedType == SeedType::SEED_IMITATER && plant->mImitaterType == SeedType::SEED_COBCANNON))
+		{
+			mApp->PlaySample(SOUND_BUZZER);
+			return;
+		}
+			mCursorObject->mType = plant->mSeedType;
+			mCursorObject->mImitaterType = plant->mImitaterType;
+			mCursorObject->mCursorType = CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE;
+			mCursorObject->mGlovePlantID = (PlantID)mPlants.DataArrayGetID(plant);
+			plant->mVisible = false;
+			mIgnoreMouseUp = true;
+			mApp->PlaySample(SOUND_TAP);
+		}
+		else
+		{
+			mApp->PlayFoley(FoleyType::FOLEY_DROP);
+			ClearCursor();
+		}
 		return;
 	}
 	
@@ -4957,6 +5106,43 @@ void Board::MouseDownWithTool(int x, int y, int theClickCount, CursorType theCur
 	if (mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
 		mChallenge->TreeOfWisdomTool(x, y);
+		return;
+	}
+	if (theCursorType == CursorType::CURSOR_TYPE_CHOCOLATE && mApp->IsChocolateModifierActive())
+	{
+		Plant* plant = ToolHitTest(x, y);
+		if (plant)
+		{
+			plant->mChocolateBoostCounter = 400;
+			Plant* glowPlant = GetTopPlantAt(plant->mPlantCol, plant->mRow, PlantPriority::TOPPLANT_ONLY_UNDER_PLANT);
+			if (!glowPlant) glowPlant = plant;
+			int glowY = glowPlant == plant ? 60 : Plant::IsAquatic(plant->mSeedType) ? 61 : 63;
+			ParticleEffect glowEffect = glowPlant == plant ? ParticleEffect::PARTICLE_POTTED_ZEN_GLOW :
+				Plant::IsAquatic(plant->mSeedType) ? ParticleEffect::PARTICLE_POTTED_WATER_PLANT_GLOW :
+				ParticleEffect::PARTICLE_POTTED_PLANT_GLOW;
+			TodParticleSystem* glow = mApp->AddTodParticle(glowPlant->mX + 40, glowPlant->mY + glowY,
+				glowPlant->mRenderOrder - 1, glowEffect);
+			plant->mChocolateGlowParticleID = glow ? mApp->ParticleGetID(glow) : ParticleSystemID::PARTICLESYSTEMID_NULL;
+			mChocolateRechargeCounter = 2400;
+			mApp->PlayFoley(FoleyType::FOLEY_WAKEUP);
+			mApp->PlaySample(SOUND_MINDCONTROLLED);
+		}
+		else
+			mApp->PlayFoley(FoleyType::FOLEY_DROP);
+		ClearCursor();
+		return;
+	}
+	if (theCursorType == CursorType::CURSOR_TYPE_BUTTER && mApp->IsButterModifierActive())
+	{
+		Zombie* zombie = ZombieHitTest(x, y);
+		if (zombie && !zombie->IsDeadOrDying())
+		{
+			zombie->ApplyButter();
+			mApp->PlayFoley(FoleyType::FOLEY_BUTTER);
+		}
+		else
+			mApp->PlayFoley(FoleyType::FOLEY_DROP);
+		ClearCursor();
 		return;
 	}
 
@@ -5076,14 +5262,16 @@ bool Board::MouseHitTestPlant(int x, int y, HitResult* theHitResult)
 	{
 		return false;
 	}
-	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_CHOCOLATE && !mApp->mZenGarden->PlantCanHaveChocolate(aPlant))
+	if (mCursorObject->mCursorType == CursorType::CURSOR_TYPE_CHOCOLATE &&
+		mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && !mApp->mZenGarden->PlantCanHaveChocolate(aPlant))
 	{
 		theHitResult->mObject = nullptr;
 		theHitResult->mObjectType = GameObjectType::OBJECT_TYPE_NONE;
 		return false;
 	}
 
-	if (aPlant->mSeedType == SEED_COBCANNON && aPlant->mState != PlantState::STATE_COBCANNON_READY)
+	if (aPlant->mSeedType == SEED_COBCANNON && aPlant->mState != PlantState::STATE_COBCANNON_READY &&
+		!(mCursorObject->mCursorType == CursorType::CURSOR_TYPE_CHOCOLATE && mApp->IsChocolateModifierActive()))
 		return false;
 
 	theHitResult->mObject = aPlant;
@@ -5120,7 +5308,9 @@ bool Board::MouseHitTest(int x, int y, HitResult* theHitResult)
 			mCursorObject->mCursorType == CursorType::CURSOR_TYPE_HAMMER)
 			return true;
 	}
-	if (mShowShovel && aShovelButtonRect.Contains(x, y) && CanInteractWithBoardButtons() &&
+	if ((!mApp->IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) || mApp->IsSquirrelLevel()) &&
+		(mShowShovel || mApp->IsSquirrelLevel() || ((mApp->IsGardeningGlovesActive() || mApp->IsChocolateModifierActive() || mApp->IsButterModifierActive()) && mApp->mGameScene == GameScenes::SCENE_PLAYING)) &&
+		aShovelButtonRect.Contains(x, y) && CanInteractWithBoardButtons() &&
 		mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
 		theHitResult->mObjectType = GameObjectType::OBJECT_TYPE_SHOVEL;
@@ -5256,6 +5446,35 @@ void Board::PickUpTool(GameObjectType theObjectType)
 	switch (theObjectType)
 	{
 	case GameObjectType::OBJECT_TYPE_SHOVEL:
+		if (mApp->IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) && !mApp->IsSquirrelLevel())
+		{
+			mApp->PlaySample(Sexier::SOUND_BUZZER);
+			break;
+		}
+		if (mApp->IsChocolateModifierActive() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
+		{
+			if (mChocolateRechargeCounter > 0)
+				mApp->PlaySample(Sexier::SOUND_BUZZER);
+			else
+			{
+				mCursorObject->mCursorType = CursorType::CURSOR_TYPE_CHOCOLATE;
+				mApp->PlayFoley(FoleyType::FOLEY_DROP);
+			}
+			break;
+		}
+		if (mApp->IsButterModifierActive() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
+		{
+			mCursorObject->mCursorType = CursorType::CURSOR_TYPE_BUTTER;
+			mApp->PlayFoley(FoleyType::FOLEY_DROP);
+			break;
+		}
+		if (mApp->IsGardeningGlovesActive() &&
+			mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
+		{
+			mCursorObject->mCursorType = CursorType::CURSOR_TYPE_GLOVE;
+			mApp->PlayFoley(FoleyType::FOLEY_DROP);
+			break;
+		}
 		if (mTutorialState == TutorialState::TUTORIAL_SHOVEL_PICKUP)
 		{
 			SetTutorialState(TutorialState::TUTORIAL_SHOVEL_DIG);
@@ -5382,7 +5601,6 @@ void Board::MouseDown(int x, int y, int theClickCount)
 	MouseHitTest(x, y, &aHitResult);
 	if (mChallenge->MouseDown(x, y, theClickCount, &aHitResult))
 		return;
-
 	if (mMenuButton->IsMouseOver() && CanInteractWithBoardButtons() && theClickCount > 0)
 	{
 		mApp->PlaySample(Sexier::SOUND_GRAVEBUTTON);
@@ -5452,6 +5670,7 @@ void Board::MouseDown(int x, int y, int theClickCount)
 		aCursor == CursorType::CURSOR_TYPE_BUG_SPRAY ||
 		aCursor == CursorType::CURSOR_TYPE_PHONOGRAPH ||
 		aCursor == CursorType::CURSOR_TYPE_CHOCOLATE ||
+		aCursor == CursorType::CURSOR_TYPE_BUTTER ||
 		aCursor == CursorType::CURSOR_TYPE_GLOVE ||
 		aCursor == CursorType::CURSOR_TYPE_MONEY_SIGN ||
 		aCursor == CursorType::CURSOR_TYPE_WHEEELBARROW ||
@@ -6150,7 +6369,13 @@ void Board::ZombiesWon(Zombie* theZombie)
 
 	ClearAdvice(AdviceType::ADVICE_NONE);
 	mApp->mBoardResult = BoardResult::BOARDRESULT_LOST;
+	if (mApp->mRIPMode && mApp->mGameMode == GameMode::GAMEMODE_ADVENTURE && !mIsReplay && mApp->mPlayerInfo)
+	{
+		mApp->mPlayerInfo->mRIPLevel = 1;
+		mApp->mPlayerInfo->SaveDetails();
+	}
 #ifdef OPENFL_HOST
+    pvz_host_achievement_rip_lost(this);
 #endif
 
 	Zombie* aZombie = nullptr;
@@ -6290,7 +6515,9 @@ bool Board::HasLevelAwardDropped()
           
 void Board::UpdateSunSpawning()
 {
+    if (mApp->IsGameplayModifierEnabled(GameplayModifier::NO_SUN_DROPS) && !StageIsNight()) return;
     if (mApp->mGameMode == GAMEMODE_CHALLENGE_ZOMBIE_TRAP) return;
+    if (CloudyDay::Heavy(this)) return;
     if (mApp->mGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON) return;
 	if (StageIsNight() || 
 		HasLevelAwardDropped() || 
@@ -6329,7 +6556,7 @@ void Board::UpdateSunSpawning()
 
 	mNumSunsFallen++;
 	mSunCountDown = pvz_min(SUN_COUNTDOWN_MAX, SUN_COUNTDOWN + mNumSunsFallen * 10) + Rand(SUN_COUNTDOWN_RANGE);
-	CoinType aSunType =
+	CoinType aSunType = CloudyDay::Active(mApp) ? (Rand(2) == 0 ? COIN_SMALLSUN : COIN_SUN) :
         mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_SUNNY_DAY ? COIN_LARGESUN : COIN_SUN;
     Coin* sun = AddCoin(RandRangeInt(100, 649), 60, aSunType, COIN_MOTION_FROM_SKY);
     if (mApp->mLocalCoop && aSunType == COIN_SUN && Rand(4) == 0)
@@ -6845,6 +7072,8 @@ void Board::UpdateGame()
 		return;
 
 	mMainCounter++;
+	if (mChocolateRechargeCounter > 0)
+		mChocolateRechargeCounter--;
 	if (mApp->mGameMode != GAMEMODE_VERSUS)
 	{
 		UpdateSunSpawning();
@@ -7698,7 +7927,14 @@ void Board::DrawGameObjects(Graphics* g)
 	{
 		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_FOG, MakeRenderOrder(RenderLayer::RENDER_LAYER_FOG, 0, 0));
 	}
-	if (mApp->IsStormyNightLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RAINING_SEEDS)
+	const int cloudyPhase = CloudyDay::WeatherPhase(this);
+	const bool cloudyRain = CloudyDay::Active(mApp) &&
+		(cloudyPhase == 2 || (cloudyPhase == 4 && CloudyDay::PhaseSeconds(this) < 1.0));
+	const bool cloudyRainUnderModal = cloudyRain && (mPaused || mApp->GetDialogCount() > 0 ||
+		(mApp->mWidgetManager && mApp->mWidgetManager->mBaseModalWidget));
+	if (cloudyRainUnderModal || ((mApp->IsStormyNightLevel() || mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_RAINING_SEEDS) &&
+		!mPaused && mApp->GetDialogCount() == 0 &&
+		(!mApp->mWidgetManager || !mApp->mWidgetManager->mBaseModalWidget)))
 	{
 		AddUIRenderItem(aRenderList, aRenderItemCount, RenderObjectType::RENDER_ITEM_STORM, MakeRenderOrder(RenderLayer::RENDER_LAYER_FOG, 0, 3));
 	}
@@ -8134,8 +8370,11 @@ void Board::DrawLevel(Graphics* g)
 	const int fontHeight = Sexier::FONT_HOUSEOFTERROR16->GetHeight();
 	int containerWidth = 100;
 
-	
-    if (mApp->IsAdventureMode())
+	if (mApp->mGameMode == GAMEMODE_CLOUDY_DAY)
+    {
+        aLevelStr = _S("Cloudy Day ") + std::to_string(CloudyDay::LevelIndex(this) + 1);
+    }
+    else if (mApp->IsAdventureMode())
 	{
 		aLevelStr = TodStringTranslate(_S("[LEVEL]")) + _S("") + mApp->GetStageString(mLevel);
 	}
@@ -8553,19 +8792,52 @@ void Board::DrawShovel(Graphics* g)
 {
 	if (mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameMode != GameMode::GAMEMODE_TREE_OF_WISDOM)
 	{
-		if (mShowShovel)
+		if ((!mApp->IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) || mApp->IsSquirrelLevel()) &&
+		(mShowShovel || mApp->IsSquirrelLevel() || ((mApp->IsGardeningGlovesActive() || mApp->IsChocolateModifierActive() || mApp->IsButterModifierActive()) && mApp->mGameScene == GameScenes::SCENE_PLAYING)))
 		{
 			Rect aShovelRect = GetShovelButtonRect();
 			g->DrawImage(Sexier::IMAGE_SHOVELBANK, aShovelRect.mX, aShovelRect.mY);
 
 			if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_SHOVEL)
 			{
-				if (mChallenge->mChallengeState == (ChallengeState)15)
+				if (mApp->IsGardeningGlovesActive())
+				{
+					if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_GLOVE &&
+						mCursorObject->mCursorType != CursorType::CURSOR_TYPE_PLANT_FROM_GLOVE)
+						g->DrawImage(Sexier::IMAGE_ZEN_GARDENGLOVE, aShovelRect.mX - 6, aShovelRect.mY - 4);
+				}
+				else if (mApp->IsChocolateModifierActive())
+				{
+					if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_CHOCOLATE)
+					{
+						const bool recharging = mChocolateRechargeCounter > 0;
+						if (recharging)
+						{
+							g->SetColorizeImages(true);
+							g->SetColor(Color(128, 128, 128));
+						}
+						g->DrawImage(Sexier::IMAGE_CHOCOLATE, aShovelRect.mX + 6, aShovelRect.mY + 4);
+						g->SetColorizeImages(false);
+						if (recharging)
+						{
+							const int secondsLeft = (mChocolateRechargeCounter + 99) / 100;
+							TodDrawString(g, StrFormat(_S("%d"), secondsLeft), aShovelRect.mX + 64,
+								aShovelRect.mY + 65, Sexier::FONT_HOUSEOFTERROR16, Color::White, DS_ALIGN_RIGHT);
+						}
+					}
+				}
+				else if (mApp->IsButterModifierActive())
+				{
+					if (mCursorObject->mCursorType != CursorType::CURSOR_TYPE_BUTTER)
+						g->DrawImage(Sexier::IMAGE_REANIM_CORNPULT_BUTTER, aShovelRect.mX + 6, aShovelRect.mY + 4);
+				}
+				else if (mChallenge->mChallengeState == (ChallengeState)15)
 				{
 					g->SetColorizeImages(true);
 					g->SetColor(GetFlashingColor(mMainCounter, 75));
 				}
-				TodDrawImageScaledF(g, Sexier::IMAGE_SHOVEL_HI_RES, aShovelRect.mX + 5, aShovelRect.mY + 5, 0.5f, 0.5f);
+				else if (!mApp->IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) || mApp->IsSquirrelLevel())
+					TodDrawImageScaledF(g, Sexier::IMAGE_SHOVEL_HI_RES, aShovelRect.mX + 5, aShovelRect.mY + 5, 0.5f, 0.5f);
 				g->SetColorizeImages(false);
 			}
 		}
@@ -9019,7 +9291,11 @@ void Board::DrawUIBottom(Graphics* g)
 {
     if (mApp->mGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON)
         mChallenge->mHeavyWeapon.Draw(g);
-	if (mApp->mGameMode == GAMEMODE_VERSUS) return;
+	if (mApp->mGameMode == GAMEMODE_VERSUS)
+	{
+		DrawShovel(g);
+		return;
+	}
 	if (mBackground == BackgroundType::BACKGROUND_ZOMBIQUARIUM)
 	{
 		g->PushState();
@@ -9877,8 +10153,23 @@ void Board::DrawUITop(Graphics* g)
           
 void Board::Draw(Graphics* g)
 {
-	if (mApp->GetDialog(Dialogs::DIALOG_STORE) || mApp->GetDialog(Dialogs::DIALOG_ALMANAC))
+	if (mApp->GetDialog(Dialogs::DIALOG_STORE))
 		return;
+	if (mApp->GetDialog(Dialogs::DIALOG_ALMANAC))
+	{
+		const int cloudyPhase = CloudyDay::WeatherPhase(this);
+		if (CloudyDay::Active(mApp) &&
+			(cloudyPhase == 2 || (cloudyPhase == 4 && CloudyDay::PhaseSeconds(this) < 1.0)))
+		{
+			g->PushState();
+			g->ClearClipRect();
+			g->SetLinearBlend(true);
+			g->Translate(mApp->mDDInterface->mWideScreenOffsetX, mApp->mDDInterface->mWideScreenOffsetY);
+			mChallenge->DrawWeather(g);
+			g->PopState();
+		}
+		return;
+	}
 	g->PushState();
 	g->ClearClipRect();
 	g->SetLinearBlend(true);
@@ -10081,6 +10372,15 @@ void Board::KeyDown(KeyCode theKey)
     if (mApp->mGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON &&
         mChallenge->mHeavyWeapon.KeyDown(theKey)) return;
 	DoTypingCheck(theKey);
+
+	if (mApp->mGameScene == GameScenes::SCENE_PLAYING && mSeedBank &&
+		((theKey >= '1' && theKey <= '9') || theKey == '0'))
+	{
+		const int packetIndex = theKey == '0' ? 9 : theKey - '1';
+		if (packetIndex < mSeedBank->mNumPackets)
+			mSeedBank->mSeedPackets[packetIndex].MouseDown(0, 0, 1);
+		return;
+	}
 
 #ifdef _HAS_HEALTHBAR_TOGGLE
 	if (theKey == KeyCode::KEYCODE_TAB) {
@@ -11150,6 +11450,8 @@ int Board::GetNumSeedsInBank()
 
 	int aNumSeeds = mApp->mPlayerInfo->mPurchases[(int)StoreItem::STORE_ITEM_PACKET_UPGRADE] + 6;
 	int aSeedsAvailable = mApp->GetSeedsAvailable();
+	if (!mApp->mLocalCoop && mApp->mGameMode != GameMode::GAMEMODE_VERSUS)
+		return pvz_min(mApp->GetGameplayModifierValue(GameplayModifier::SEED_SLOT_COUNT), pvz_min(aNumSeeds, aSeedsAvailable));
 	return pvz_min(aNumSeeds, aSeedsAvailable);
 }
 
@@ -11222,7 +11524,10 @@ bool Board::StageHasZombieWalkInFromRight()
           
 bool Board::StageHasFog()
 {
-	return !mApp->IsStormyNightLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL && mBackground == BackgroundType::BACKGROUND_4_FOG;
+	if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN || mApp->mGameMode == GameMode::GAMEMODE_TREE_OF_WISDOM)
+		return false;
+	return mApp->IsGameplayModifierEnabled(GameplayModifier::FOG_EVERYWHERE) ||
+		(!mApp->IsStormyNightLevel() && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_INVISIGHOUL && mBackground == BackgroundType::BACKGROUND_4_FOG);
 }
 
                                  
@@ -12120,7 +12425,8 @@ int Board::KillAllZombiesInRadius(int theRow, int theX, int theY, int theRadius,
 	int aKilledZombies = 0;                             
 	while (IterateZombies(aZombie))
 	{
-		if (aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_TARGET) continue;
+		if (aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_TARGET ||
+			aZombie->mFromWave == Zombie::ZOMBIE_WAVE_VERSUS_GRAVE) continue;
 		if (aZombie->EffectedByDamage(theDamageRangeFlags))
 		{
 			Rect aZombieRect = aZombie->GetZombieRect();
@@ -12214,6 +12520,7 @@ int Board::GetCurrentPlantCost(SeedType theSeedType, SeedType theImitaterType)
 	{
 		aCost += CountPlantByType(theSeedType) * 50;
 	}
+    if (CloudyDay::Heavy(this)) aCost = (aCost + 5) / 10 * 5;
 	return aCost;
 }
 
@@ -12440,6 +12747,7 @@ void Board::MovePlant(Plant* thePlant, int theGridX, int theGridY)
 {
 	if (!thePlant || thePlant && thePlant->mBurnedCounter > 0)
 		return;
+	thePlant->mVisible = true;
 
 	Plant* aTopPlantAtGrid = GetTopPlantAt(thePlant->mPlantCol, thePlant->mRow, PlantPriority::TOPPLANT_ONLY_UNDER_PLANT);
 	if (aTopPlantAtGrid)
@@ -12465,15 +12773,7 @@ void Board::MovePlant(Plant* thePlant, int theGridX, int theGridY)
 	thePlant->mPlantCol = theGridX;
 	thePlant->mRow = theGridY;
 
-	PLANT_ORDER anOrder = PLANT_ORDER::PLANT_ORDER_NORMAL;
-	RenderLayer aLayer = RenderLayer::RENDER_LAYER_PLANT;
-
-	if (thePlant->mSeedType == SeedType::SEED_FLOWERPOT || thePlant->mSeedType == SeedType::SEED_LILYPAD)
-    {
-        anOrder = PLANT_ORDER::PLANT_ORDER_LILYPAD;
-    }
-
-	thePlant->mRenderOrder = Board::MakeRenderOrder(aLayer, theGridY, anOrder * 5 - thePlant->mX + 800);
+	thePlant->mRenderOrder = thePlant->CalcRenderOrder();
 
 	TodParticleSystem* aParticle = mApp->ParticleTryToGet(thePlant->mParticleID);
 	if (aParticle && aParticle->mEmitterList.mSize)

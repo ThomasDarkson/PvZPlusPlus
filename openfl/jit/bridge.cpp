@@ -1,6 +1,9 @@
+#include "../../Lawn/CloudyDay.h"
 #include "api.hpp"
 #include "resolution-options.hpp"
 #include "../../Lawn/Widget/SeedChooserScreen.h"
+#include "../../Lawn/Widget/NewOptionsDialog.h"
+#include "../../Lawn/Widget/GameButton.h"
 #include "../../SexierAppFramework/SoundManager.h"
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_gamepad.h>
@@ -28,7 +31,7 @@ SexierString (*gGetCurrentLevelName)() = nullptr;
 namespace OpenPVZ
 {
     constexpr int UpdateDialogId = 950;
-    constexpr const char* LatestReleaseUrl = "pvzplusplus.thomasdarkson.com";
+    constexpr const char* LatestReleaseUrl = "https://pvzplusplus.thomasdarkson.com/";
     constexpr int Width = 1280, Height = 720;
     constexpr auto& RenderWidths = HostedResolution::Widths;
     constexpr int RenderSizeCount = HostedResolution::PlatformCount;
@@ -37,6 +40,103 @@ namespace OpenPVZ
     constexpr int DialogWidth = 1066, DialogPad = 133;
     constexpr int OffsetX = (Width - GameWidth) / 2, OffsetY = (Height - GameHeight) / 2;
     std::string error, status = "Not initialized", previousDirectory;
+    std::string updatePromptVersion;
+
+    class UpdatePromptDialog : public LawnDialog
+    {
+    public:
+        LawnStoneButton* mNeverButton = nullptr;
+        static constexpr int ExtraWidth = 360;
+        static constexpr int RowGap = 8;
+        static constexpr int LaterButtonShift = 8;
+        static constexpr int ButtonsDown = 6;
+        static constexpr int GapUnderText = 14;
+        static constexpr int NeverButtonId = 1002;
+
+        UpdatePromptDialog(LawnApp* app, const SexierString& message) :
+            LawnDialog(app, UpdateDialogId, true, _S("Update available"), message, _S(""), Dialog::BUTTONS_YES_NO)
+        {
+            mLawnYesButton->SetLabel(_S("Update"));
+            mLawnNoButton->SetLabel(_S("Later"));
+
+            mTextAlign = 0;
+
+            mNeverButton = MakeButton(NeverButtonId, this, _S("Don't show me this again for this version"));
+
+            mTallBottom = true;
+            mVerticalCenterText = false;
+
+            CalcSize(ExtraWidth, 0);
+
+            Graphics g;
+            g.SetFont(mLinesFont);
+            const int textWidth = mWidth - mContentInsets.mLeft - mContentInsets.mRight -
+                mBackgroundInsets.mLeft - mBackgroundInsets.mRight - 4;
+            const int textHeight = GetWordWrappedHeight(&g, textWidth, mDialogLines,
+                mLinesFont->GetLineSpacing() + mLineSpacingOffset);
+            int textTop = mContentInsets.mTop + mBackgroundInsets.mTop + DIALOG_HEADER_OFFSET;
+            if (mDialogHeader.size() > 0)
+                textTop += -mHeaderFont->GetAscentPadding() + mHeaderFont->GetHeight() + mSpaceAfterHeader;
+
+            const int rowHeight = mLawnYesButton->mHeight;
+            const int tallShift = mTallBottom ? 5 : 0;
+            const int needed = textTop + textHeight + GapUnderText + mContentInsets.mBottom +
+                mBackgroundInsets.mBottom + 2 * rowHeight + RowGap - 2 - tallShift - ButtonsDown;
+
+            const int imageHeight = Sexier::IMAGE_DIALOG_TOPLEFT->mHeight +
+                Sexier::IMAGE_DIALOG_BIGBOTTOMLEFT->mHeight + DIALOG_HEADER_OFFSET;
+            const int tile = Sexier::IMAGE_DIALOG_CENTERLEFT->mHeight;
+            const int height = needed <= imageHeight ? imageHeight :
+                imageHeight + (needed - imageHeight + tile - 1) / tile * tile;
+
+            mSpaceAfterHeader += (height - needed) / 2;
+
+            Resize(mX, mY, mWidth, height);
+            mApp->CenterDialog(this, mWidth, mHeight);
+        }
+
+        void Resize(int x, int y, int width, int height) override
+        {
+            LawnDialog::Resize(x, y, width, height);
+            if (!mNeverButton || !mLawnYesButton || !mLawnNoButton) return;
+
+            const int rowHeight = mLawnYesButton->mHeight;
+            const int bottomRowY = mLawnYesButton->mY + ButtonsDown;
+            const int rowLeft = mLawnYesButton->mX;
+            const int rowRight = mLawnNoButton->mX + mLawnNoButton->mWidth + LaterButtonShift;
+
+            mLawnYesButton->Move(rowLeft, bottomRowY - rowHeight - RowGap);
+            mLawnNoButton->Move(mLawnNoButton->mX + LaterButtonShift, bottomRowY - rowHeight - RowGap);
+            mNeverButton->Resize(rowLeft, bottomRowY, rowRight - rowLeft, rowHeight);
+        }
+
+        void ButtonDepress(int theId) override
+        {
+            if (theId == NeverButtonId)
+            {
+                if (mDialogListener) mDialogListener->DialogButtonDepress(mId, theId);
+                return;
+            }
+            LawnDialog::ButtonDepress(theId);
+        }
+
+        void AddedToManager(WidgetManager* theWidgetManager) override
+        {
+            LawnDialog::AddedToManager(theWidgetManager);
+            if (mNeverButton) AddWidget(mNeverButton);
+        }
+
+        void RemovedFromManager(WidgetManager* theWidgetManager) override
+        {
+            LawnDialog::RemovedFromManager(theWidgetManager);
+            if (mNeverButton) RemoveWidget(mNeverButton);
+        }
+
+        ~UpdatePromptDialog()
+        {
+            delete mNeverButton;
+        }
+    };
     std::vector<unsigned char> argb(Width * Height * 4);
     SDL_Texture* target = nullptr;
     SDL_Texture* dialogCanvas = nullptr;
@@ -84,6 +184,7 @@ namespace OpenPVZ
         frameHeight = height;
     }
 
+    bool HandleControllerCustomMouse(LawnApp* app, int kind, int x, int y, int button);
     #include "../../Lawn/VersusMode.hpp"
 
     class HostedLawnApp final : public LawnApp
@@ -260,7 +361,7 @@ namespace OpenPVZ
         }
         void RefreshHostedMouse()
         {
-            if (!mouseKnown) return;
+            if (!mouseKnown || versus.PrimaryCursorActive()) return;
             int x = mouseX, y = mouseY;
             MapHostedMouse(x, y);
             if (x != mWidgetManager->mLastMouseX || y != mWidgetManager->mLastMouseY)
@@ -402,6 +503,13 @@ namespace OpenPVZ
                 return;
             }
             if (!GetDialog(UpdateDialogId)) return;
+            if (buttonId == 1002)
+            {
+                KillDialog(UpdateDialogId);
+                if (!updatePromptVersion.empty())
+                    RegistryWriteBoolean("UpdatePromptHidden_" + updatePromptVersion, true);
+                return;
+            }
             KillDialog(UpdateDialogId);
             if (buttonId != Dialog::ID_YES) return;
             auto openUrl = reinterpret_cast<bool (SDLCALL*)(const char*)>(
@@ -611,6 +719,8 @@ namespace OpenPVZ
                 versus.DrawDropIn(overlay);
                 DrawVersusEntranceIris(overlay);
             }
+            versus.DrawSeedChooserHelp(overlay);
+            versus.DrawPrimaryCursor(overlay);
             Graphics notification(mWidgetManager->mImage);
             notification.ClearClipRect();
             notification.mTransX = OffsetX;
@@ -664,6 +774,27 @@ namespace OpenPVZ
         }
     };
     HostedLawnApp* app = nullptr;
+
+    bool HandleControllerCustomMouse(LawnApp* theApp, int kind, int x, int y, int button)
+    {
+        auto* host = static_cast<HostedLawnApp*>(theApp);
+        host->UpdateSelectorPanels();
+        if (host->HandleVersusButton(kind, x, y, button)) return true;
+        if (host->mHostedSelectorPanel && host->GetDialogCount() == 0 &&
+            !Rect(OffsetX, OffsetY, GameWidth, GameHeight).Contains(x, y))
+        {
+            const Rect closeButton(OffsetX + GameWidth - 24, OffsetY - 34, 24, 20);
+            if (kind == 2 && closeButton.Contains(x, y))
+            {
+                host->mGameSelector->ShowGameSelectorScreen();
+                host->UpdateSelectorPanels();
+            }
+            host->mWidgetManager->MouseMove(-10000, -10000);
+            if (kind == 2) host->mWidgetManager->MouseUp(-10000, -10000, button);
+            return true;
+        }
+        return false;
+    }
 }
 
                                                                            
@@ -730,8 +861,13 @@ int pvz_init(const char* dataDirectory)
         if (!Sexier::FileExists("properties/resources.xml"))
             throw std::runtime_error("Imported assets are missing properties/resources.xml");
                                                                                     
-        if (!gPakInterface->AddPakFile("../dependency.pak"))
-            throw std::runtime_error("Missing or invalid bundled game-data/dependency.pak");
+        if (std::filesystem::exists("../dependency.pak"))
+        {
+            if (!gPakInterface->AddPakFile("../dependency.pak"))
+                throw std::runtime_error("Invalid bundled game-data/dependency.pak");
+        }
+        else if (!Sexier::FileExists("dependency/properties/resources.xml"))
+            throw std::runtime_error("Missing dependency files (game-data/dependency-files or game-data/dependency.pak)");
         if (!OpenPVZImports::resolve("bass.dll", "BASS_GetVersion"))
             throw std::runtime_error(OpenPVZImports::errors());
         SDL_SetMainReady();
@@ -1160,7 +1296,7 @@ int pvz_menu_ready()
         app->mGameSelector->mSlideCounter == 0 && app->mGameSelector->mDestX == 0 &&
         app->mGameSelector->mDestY == 0 && app->GetDialogCount() == 0;
 }
-int pvz_update_warning()
+int pvz_update_warning(const char* version, const char* notes)
 {
 #ifndef _WIN32
     OpenPVZGL::Scope graphicsScope;
@@ -1170,11 +1306,15 @@ int pvz_update_warning()
     auto* hosted = dynamic_cast<OpenPVZ::HostedLawnApp*>(app);
     if (!app->mHasFocus || app->mGameSelector->mSelectorState != SELECTOR_IDLE ||
         (hosted && (hosted->mHostedSelectorPanel || hosted->versus.Active() || hosted->versusEntranceTime >= 0))) return 0;
-    auto* dialog = static_cast<LawnDialog*>(app->DoDialog(OpenPVZ::UpdateDialogId, true, "Update available",
-        "PvZ Plus Plus is outdated. Please update if you didn't mod the game",
-        "", Dialog::BUTTONS_YES_NO));
-    dialog->mLawnYesButton->SetLabel("Update");
-    dialog->mLawnNoButton->SetLabel("Later");
+    OpenPVZ::updatePromptVersion = version ? version : "";
+    bool hiddenForVersion = false;
+    if (!OpenPVZ::updatePromptVersion.empty())
+        app->RegistryReadBoolean("UpdatePromptHidden_" + OpenPVZ::updatePromptVersion, &hiddenForVersion);
+    if (hiddenForVersion) return 0;
+    const std::string message = std::string("Version ") + (version ? version : "") + " is available.\n\nWhat's new:\n" +
+        (notes && *notes ? notes : "Release notes are unavailable.") +
+        "\n\nUpdate now if you didn't mod the game.";
+    app->AddDialog(OpenPVZ::UpdateDialogId, new OpenPVZ::UpdatePromptDialog(app, StringToSexierString(message)));
     return 1;
 }
 
@@ -1215,6 +1355,7 @@ int pvz_menu_action(int action)
         app->mPlayerInfo = profile;
         app->mAdventureReplay = false;
         app->mPendingAdventureLevel = 0;
+        app->mRIPMode = false;
         app->PreloadForUser();
         app->ShowGameSelector();
         app->WriteCurrentUserConfig();
@@ -1258,6 +1399,28 @@ void pvz_set_display_flags(int flags) { gHostedDisplayFlags = flags & (3 | PVZ_C
 void pvz_host_set_fullscreen(bool enabled) { gHostedDisplayFlags = (gHostedDisplayFlags & ~1) | (enabled ? 1 : 0); }
 void pvz_host_set_vsync(bool enabled) { gHostedDisplayFlags = (gHostedDisplayFlags & ~2) | (enabled ? 2 : 0); }
 
+int pvz_cloudy_weather()
+{
+    auto* app = OpenPVZ::app;
+    if (!app || !CloudyDay::Active(app) || !app->mBoard || app->mBoard->mBoardFadeOutCounter >= 0 ||
+        app->mBoard->mLevelComplete || app->mGameScene != SCENE_PLAYING) return 0;
+    const int phase = CloudyDay::WeatherPhase(app->mBoard);
+    if (app->mBoard->HasLevelAwardDropped() && (phase != 5 || CloudyDay::PhaseSeconds(app->mBoard) >= 1.0)) return 0;
+    return ((app->mBoard->mMainCounter & 0x0fffffff) << 3) | phase;
+}
 
+int pvz_cloudy_modal()
+{
+    auto* app = OpenPVZ::app;
+    if (!app || !CloudyDay::Active(app) || !app->mBoard || app->mGameScene != SCENE_PLAYING) return 0;
+    if (app->GetDialog(Dialogs::DIALOG_ALMANAC)) return 2;
+    if (app->mBoard->mPaused || app->GetDialogCount() > 0 ||
+        (app->mWidgetManager && app->mWidgetManager->mBaseModalWidget)) return 1;
+    return 0;
+}
 
-
+double pvz_cloudy_transition()
+{
+    auto* app = OpenPVZ::app;
+    return app && app->mBoard ? CloudyDay::PhaseSeconds(app->mBoard) : 0.0;
+}

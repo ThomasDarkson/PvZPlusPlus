@@ -1,3 +1,4 @@
+#include "Lawn/CloudyDay.h"
 #include <time.h>
 #include "LawnApp.h"
 #include "Lawn/Board.h"
@@ -252,6 +253,7 @@ LawnApp::LawnApp()
 	mShowHealthBar = false;
 	mVoiceVolume = 0.0f;
 	memset(&mFlowersPlucked, false, sizeof(mFlowersPlucked));
+	mRIPMode = false;
 	mPlayerLevelRef = -1;
 }
 
@@ -540,6 +542,86 @@ void LawnApp::WriteToRegistry()
 	SexierAppBase::WriteToRegistry();
 }
 
+static const char* GameplayModifierRegistryKey(GameplayModifier modifier)
+{
+	switch (modifier)
+	{
+	case GameplayModifier::GARDENING_GLOVES: return "GameplayModifier.GardeningGloves";
+	case GameplayModifier::SUN_MAGNET: return "GameplayModifier.SunMagnet";
+	case GameplayModifier::FOG_EVERYWHERE: return "GameplayModifier.FogEverywhere";
+	case GameplayModifier::NO_LAWNMOWERS: return "GameplayModifier.NoLawnmowers";
+	case GameplayModifier::NO_UTILITIES: return "GameplayModifier.NoUtilities";
+	case GameplayModifier::SEED_SLOT_COUNT: return "GameplayModifier.SeedSlotCount";
+	case GameplayModifier::CHOCOLATE: return "GameplayModifier.Chocolate";
+	case GameplayModifier::BUTTER: return "GameplayModifier.Butter";
+	case GameplayModifier::NO_SUN_DROPS: return "GameplayModifier.NoSunDrops";
+	case GameplayModifier::ZOMBIE_HP_MULTIPLIER: return "GameplayModifier.ZombieHPMultiplier";
+	case GameplayModifier::ZOMBIE_SPEED_MULTIPLIER: return "GameplayModifier.ZombieSpeedMultiplier";
+	}
+	return "GameplayModifier.Unknown";
+}
+
+bool LawnApp::IsGameplayModifierEnabled(GameplayModifier modifier) const
+{
+	if (mGameMode == GameMode::GAMEMODE_VERSUS || mLocalCoop)
+		return false;
+	bool enabled = false;
+	const_cast<LawnApp*>(this)->RegistryReadBoolean(GameplayModifierRegistryKey(modifier), &enabled);
+	return enabled;
+}
+
+bool LawnApp::IsGardeningGlovesActive() const
+{
+	return !IsSquirrelLevel() && IsGameplayModifierEnabled(GameplayModifier::GARDENING_GLOVES) &&
+		!IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) &&
+		!IsGameplayModifierEnabled(GameplayModifier::CHOCOLATE) &&
+		!IsGameplayModifierEnabled(GameplayModifier::BUTTER);
+}
+
+bool LawnApp::IsChocolateModifierActive() const
+{
+	return !IsSquirrelLevel() && IsGameplayModifierEnabled(GameplayModifier::CHOCOLATE) &&
+		!IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) &&
+		!IsGameplayModifierEnabled(GameplayModifier::GARDENING_GLOVES) &&
+		!IsGameplayModifierEnabled(GameplayModifier::BUTTER);
+}
+
+bool LawnApp::IsButterModifierActive() const
+{
+	return !IsSquirrelLevel() && mGameMode != GameMode::GAMEMODE_VERSUS &&
+		IsGameplayModifierEnabled(GameplayModifier::BUTTER) &&
+		!IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) &&
+		!IsGameplayModifierEnabled(GameplayModifier::CHOCOLATE) &&
+		!IsGameplayModifierEnabled(GameplayModifier::GARDENING_GLOVES);
+}
+
+void LawnApp::SetGameplayModifierEnabled(GameplayModifier modifier, bool enabled)
+{
+	RegistryWriteBoolean(GameplayModifierRegistryKey(modifier), enabled);
+}
+
+int LawnApp::GetGameplayModifierValue(GameplayModifier modifier) const
+{
+	if (mGameMode == GameMode::GAMEMODE_VERSUS || mLocalCoop)
+		return modifier == GameplayModifier::SEED_SLOT_COUNT ? 6 : 1;
+	int value = modifier == GameplayModifier::SEED_SLOT_COUNT ? GetNormalSeedSlotCount() : 1;
+	const_cast<LawnApp*>(this)->RegistryReadInteger(GameplayModifierRegistryKey(modifier), &value);
+	if (modifier == GameplayModifier::SEED_SLOT_COUNT)
+		return ClampInt(value, 6, GetNormalSeedSlotCount());
+	return ClampInt(value, 1, 10);
+}
+
+void LawnApp::SetGameplayModifierValue(GameplayModifier modifier, int value)
+{
+	RegistryWriteInteger(GameplayModifierRegistryKey(modifier), ClampInt(value, 1, 10));
+}
+
+int LawnApp::GetNormalSeedSlotCount() const
+{
+	if (!mPlayerInfo) return 6;
+	return ClampInt(mPlayerInfo->mPurchases[StoreItem::STORE_ITEM_PACKET_UPGRADE] + 6, 6, 10);
+}
+
           
 void LawnApp::ReadFromRegistry()
 {
@@ -584,6 +666,7 @@ int LawnApp::GetAdventureLevel() const
 {
     if (mPendingAdventureLevel > 0) return mPendingAdventureLevel;
     if (mBoard && mBoard->mLevel > 0) return mBoard->mLevel;
+    if (mRIPMode && mPlayerInfo) return ClampInt(mPlayerInfo->mRIPLevel, 1, FINAL_LEVEL);
     return mPlayerInfo ? mPlayerInfo->mLevel : 1;
 }
 
@@ -1837,10 +1920,26 @@ void LawnApp::HandleCmdLineParam(const std::string& theParamName, const std::str
           
 bool LawnApp::UpdatePlayerProfileForFinishingLevel()
 {
+    if (CloudyDay::Active(this)) return false;
     if (mLocalCoop) return false;
 #ifdef OPENFL_HOST
-    if (mBoard) pvz_host_achievement_win(mBoard);
+	if (mBoard)
+	{
+		pvz_host_achievement_win(mBoard);
+		extern void pvz_host_earn(LawnApp*, const char*);
+		extern bool pvz_host_achievement_wall_not_attack_eligible(Board*);
+		if (mGameMode == GameMode::GAMEMODE_ADVENTURE && HasFinishedAdventure() && abs(mBoard->mLevel) == 49 &&
+			IsGameplayModifierEnabled(GameplayModifier::FOG_EVERYWHERE) &&
+			IsGameplayModifierEnabled(GameplayModifier::NO_LAWNMOWERS) &&
+			IsGameplayModifierEnabled(GameplayModifier::NO_UTILITIES) &&
+			GetGameplayModifierValue(GameplayModifier::SEED_SLOT_COUNT) == 8)
+			pvz_host_earn(this, "sunless_5_9");
+		if ((mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS || mGameMode == GameMode::GAMEMODE_CHALLENGE_WAR_AND_PEAS_2) &&
+			pvz_host_achievement_wall_not_attack_eligible(mBoard))
+			pvz_host_earn(this, "wall_not_attack");
+	}
 #endif
+    if (mRIPMode && mGameMode == GameMode::GAMEMODE_ADVENTURE) return false;
     if (IsAdventureMode() && mBoard && mBoard->mIsReplay) return false;
 	bool aUnlockedNewChallenge = false;
 
@@ -1981,7 +2080,14 @@ void LawnApp::CheckForGameEnd()
 	if (mBoard == nullptr || !mBoard->mLevelComplete)
 		return;
 
-    
+    if (mGameMode == GAMEMODE_CLOUDY_DAY)
+    {
+        CloudyDay::MarkCompleted(this, CloudyDay::LevelIndex(mBoard));
+        CloudyDay::WakeSunflowers(mBoard);
+        DoBackToMain();
+        CloudyDay::ShowMenu(this);
+        return;
+    }
 
     if (mLocalCoop && (!IsSurvivalMode() || mBoard->IsFinalSurvivalStage()))
     {
@@ -2094,8 +2200,13 @@ void LawnApp::CheckForGameEnd()
         else if (mGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON)
             ShowChallengeScreen(CHALLENGE_PAGE_CONSOLE_MINIGAMES);
         else
-            ShowChallengeScreen(mGameMode == GAMEMODE_CHALLENGE_SPAM_SKILL
-                ? CHALLENGE_PAGE_CUSTOM_MINIGAMES : CHALLENGE_PAGE_CHALLENGE);
+        {
+            ChallengePage aReturnPage = GetCurrentChallengeDef().mPage;
+            if (aReturnPage == MAX_CHALLANGE_PAGES)
+                aReturnPage = mGameMode == GAMEMODE_CHALLENGE_SPAM_SKILL
+                    ? CHALLENGE_PAGE_CUSTOM_MINIGAMES : CHALLENGE_PAGE_CHALLENGE;
+            ShowChallengeScreen(aReturnPage);
+        }
 	}
 }
 
@@ -2624,6 +2735,22 @@ void LawnApp::ButtonDepress(int theId)
 			KillDialog(Dialogs::DIALOG_CHECKING_UPDATES);
 			return;
 
+		case Dialogs::DIALOG_CONFIRM_RIP_MODE:
+			KillDialog(Dialogs::DIALOG_CONFIRM_RIP_MODE);
+			mRIPMode = true;
+			mPlayerInfo->mDidRIPMode = true;
+			mPlayerInfo->mRIPMode = true;
+			mPlayerInfo->SaveDetails();
+			if (mGameSelector)
+			{
+				mGameSelector->mLevel = mPlayerInfo->mRIPLevel;
+				mGameSelector->MarkDirty();
+			}
+#if defined(OPENFL_HOST) && defined(_HAS_LEVELSELECTOR)
+            if (mGameSelector) mGameSelector->mLevelSelectorWidget->RefreshModeSelection();
+#endif
+			return;
+		
 		case Dialogs::DIALOG_UNLOCK:
 		{
 			KillDialog(Dialogs::DIALOG_UNLOCK);
@@ -2813,13 +2940,13 @@ SexierString LawnApp::GetStageString(int theLevel)
 
 bool LawnApp::IsAdventureMode()
 {
-	return mGameMode == GameMode::GAMEMODE_ADVENTURE;
+	return mGameMode == GameMode::GAMEMODE_ADVENTURE || mGameMode == GAMEMODE_CLOUDY_DAY;
 }
 
           
 bool LawnApp::IsSurvivalMode()
 {
-	if (mGameMode == GAMEMODE_SURVIVAL_SPAM_SKILL_ENDLESS) return true;
+	if (mGameMode == GAMEMODE_SURVIVAL_SPAM_SKILL_ENDLESS || mGameMode == GAMEMODE_CLOUDY_DAY_ENDLESS) return true;
 	return mGameMode >= GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_1 && mGameMode <= GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_5 || mGameMode >= GameMode::GAMEMODE_SURVIVAL_NORMAL_STAGE_6 && mGameMode <= GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_HIGHGROUND;
 }
 
@@ -2853,7 +2980,7 @@ bool LawnApp::IsSurvivalHard(GameMode theGameMode)
 
 bool LawnApp::IsSurvivalEndless(GameMode theGameMode)
 {
-	if (theGameMode == GAMEMODE_SURVIVAL_SPAM_SKILL_ENDLESS) return true;
+	if (theGameMode == GAMEMODE_SURVIVAL_SPAM_SKILL_ENDLESS || theGameMode == GAMEMODE_CLOUDY_DAY_ENDLESS) return true;
 	int aLevel = theGameMode - GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_1;
 	int aLimboLevel = theGameMode - GameMode::GAMEMODE_SURVIVAL_ENDLESS_STAGE_6;
 	return aLevel >= 0 && aLevel <= 4 || aLimboLevel >= 0 && aLimboLevel <= 1;
@@ -2895,7 +3022,7 @@ bool LawnApp::IsArtChallenge()
 }
 
           
-bool LawnApp::IsSquirrelLevel()
+bool LawnApp::IsSquirrelLevel() const
 {
 	return mBoard && mGameMode == GameMode::GAMEMODE_CHALLENGE_SQUIRREL;
 }
@@ -3138,6 +3265,7 @@ SeedType LawnApp::GetAwardSeedForLevel(int theLevel)
           
 int LawnApp::GetSeedsAvailable()
 {
+    if (CloudyDay::Active(this)) return 49;
     if (mLocalCoop) return mPlayerInfo->mFinishedAdventure ? 49 : 40;
 	int aLevel = mBoard && mBoard->mIsReplay && mPlayerLevelRef > 4 ? mPlayerLevelRef : mPlayerInfo->GetLevel();
 	int maxPlants = 49;
@@ -3155,6 +3283,7 @@ int LawnApp::GetSeedsAvailable()
           
 bool LawnApp::HasSeedType(SeedType theSeedType)
 {
+    if (CloudyDay::Active(this) && (theSeedType == SEED_SUNSHROOM || theSeedType == SEED_TWINSUNFLOWER)) return false;
 	if (IsTrialStageLocked() && theSeedType >= SeedType::SEED_JALAPENO)
 		return false;
                                            
@@ -3269,6 +3398,11 @@ void LawnApp::RemoveParticle(ParticleSystemID theParticleID)
           
 bool LawnApp::AdvanceCrazyDaveText()
 {
+	if (mRIPMode && mGameMode == GameMode::GAMEMODE_ADVENTURE && GetAdventureLevel() == 1 && mCrazyDaveMessageIndex >= 5001 && mCrazyDaveMessageIndex < 5005)
+	{
+		CrazyDaveTalkIndex(mCrazyDaveMessageIndex + 1);
+		return true;
+	}
 	std::string aMessageName = StrFormat("[CRAZY_DAVE_%d]", mCrazyDaveMessageIndex + 1).c_str();
 	if (!TodStringListExists(aMessageName))
 	{
@@ -3283,8 +3417,19 @@ bool LawnApp::AdvanceCrazyDaveText()
 SexierString LawnApp::GetCrazyDaveText(int theMessageIndex)
 {
 	SexierString aMessage = StrFormat(_S("[CRAZY_DAVE_%d]"), theMessageIndex);
+    if (theMessageIndex == 2033 && TodStringListExists("[CRAZY_DAVE_2033_ALTERNATIVE]"))
+        aMessage = _S("[CRAZY_DAVE_2033_ALTERNATIVE]");
     switch (theMessageIndex)
     {
+    case 5001: aMessage = _S("More zombies are comin'."); break;
+    case 5002:
+		aMessage = mRIPMode && IsGameplayModifierEnabled(GameplayModifier::NO_LAWNMOWERS)
+			? _S("And right when I lost my lawnmower... again...")
+			: _S("And right when I misplaced my lawnmower... again...");
+		break;
+    case 5003: aMessage = _S("But you got this. No messin' around."); break;
+    case 5004: aMessage = _S("If even one zombie gets past, it's \"Bye-bye brain!\""); break;
+    case 5005: aMessage = _S("And 4 out of 5 doctors say that's \"bad\""); break;
     case 2035:
         aMessage = _S("This Mystery Sprout goes in your Zen Garden! Grow it to full size and it will reward you nicely!{NO_CLICK}");
         break;
@@ -3350,6 +3495,8 @@ bool LawnApp::CanSpawnYetis()
           
 bool LawnApp::HasBeatenChallenge(GameMode theGameMode)
 {
+    if (theGameMode == GAMEMODE_CLOUDY_DAY && mBoard)
+        return CloudyDay::Completed(this, CloudyDay::LevelIndex(mBoard));
 	if (mPlayerInfo == nullptr)
 		return false;
 
@@ -3383,7 +3530,7 @@ bool LawnApp::HasFinishedAdventure()
           
 bool LawnApp::IsFirstTimeAdventureMode()
 {
-	return mGameMode == GAMEMODE_ADVENTURE && !HasFinishedAdventure();
+	return mGameMode == GAMEMODE_ADVENTURE && !mRIPMode && !HasFinishedAdventure();
 }
 
           
@@ -4452,7 +4599,17 @@ bool LawnApp::TryToInitializePA()
 }
 
 
-
+void LawnApp::DoConfirmRIPMode()
+{
+	LawnDialog* aDialog = (LawnDialog*)DoDialog(
+		Dialogs::DIALOG_CONFIRM_RIP_MODE,
+		true,
+		_S("Turn On R.I.P. Mode?"),
+		_S("In Rest in Peace mode, you only get one chance to try and complete Adventure Mode. You also get one random lawnmower. Lose any level and you go back to the very beginning."),
+		_S(""),
+		Dialog::BUTTONS_YES_NO
+	);
+}
 
 void LawnApp::DoMoreSettingsDialog()
 {

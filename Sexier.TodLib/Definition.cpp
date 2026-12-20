@@ -917,13 +917,38 @@ bool DefSymbolValueFromString(DefSymbol* theSymbolMap, const char* theName, int*
     return false;
 }
 
+static int DefinitionScanFloat(const char* theText, float* theValue, int* theLen)
+{
+    const char* aStart = theText;
+    while (*aStart == ' ' || *aStart == '\t' || *aStart == '\r' || *aStart == '\n') aStart++;
+    if (*aStart == '\0') return -1;
+    char* anEnd = nullptr;
+    float aResult = strtof(aStart, &anEnd);
+    if (anEnd == aStart) return 0;
+    *theValue = aResult;
+    *theLen = (int)(anEnd - theText);
+    return 1;
+}
+
+static int DefinitionScanInt(const char* theText, int* theValue)
+{
+    const char* aStart = theText;
+    while (*aStart == ' ' || *aStart == '\t' || *aStart == '\r' || *aStart == '\n') aStart++;
+    if (*aStart == '\0') return -1;
+    char* anEnd = nullptr;
+    long aResult = strtol(aStart, &anEnd, 10);
+    if (anEnd == aStart) return 0;
+    *theValue = (int)aResult;
+    return 1;
+}
+
 bool DefinitionReadIntField(XMLParser* theXmlParser, int* theValue)
 {
     SexierString aStringValue;
     if (!DefinitionReadXMLString(theXmlParser, aStringValue))
         return false;
 
-    if (sexiersscanf(aStringValue.c_str(), _S("%d"), theValue) == 1)
+    if (DefinitionScanInt(aStringValue.c_str(), theValue) == 1)
         return true;
 
     DefinitionXmlError(theXmlParser, "Can't parse int value '%s'", aStringValue.c_str());
@@ -936,7 +961,8 @@ bool DefinitionReadFloatField(XMLParser* theXmlParser, float* theValue)
     if (!DefinitionReadXMLString(theXmlParser, aStringValue))
         return false;
 
-    if (sexiersscanf(aStringValue.c_str(), _S("%f"), theValue) == 1)
+    int aLen = 0;
+    if (DefinitionScanFloat(aStringValue.c_str(), theValue, &aLen) == 1)
         return true;
 
     DefinitionXmlError(theXmlParser, "Can't parse float value '%s'", aStringValue.c_str());
@@ -981,8 +1007,17 @@ bool DefinitionReadVector2Field(XMLParser* theXmlParser, SexierVector2* theValue
     if (!DefinitionReadXMLString(theXmlParser, aStringValue))
         return false;
 
-    if (sexiersscanf(aStringValue.c_str(), _S("%f %f"), theValue) == 1)
+    int aLen = 0;
+    float aX = 0, aY = 0;
+    const char* aText = aStringValue.c_str();
+    if (DefinitionScanFloat(aText, &aX, &aLen) == 1)
+    {
+        int aLen2 = 0;
+        if (DefinitionScanFloat(aText + aLen, &aY, &aLen2) != 1) aY = 0;
+        theValue->x = aX;
+        theValue->y = aY;
         return true;
+    }
 
     DefinitionXmlError(theXmlParser, "Can't parse vector2 value '%s'", aStringValue.c_str());
     return false;
@@ -1066,6 +1101,9 @@ bool DefinitionReadFloatTrackField(XMLParser* theXmlParser, FloatParameterTrack*
     SexierString aStringValue;
 
     if (!DefinitionReadXMLString(theXmlParser, aStringValue)) return false;
+#ifdef OPENFL_HOST
+    pvz_host_trace(("track value: [" + aStringValue + "]").c_str());
+#endif
 
     float aValue = 0;
     int aLen = 0;
@@ -1090,7 +1128,7 @@ bool DefinitionReadFloatTrackField(XMLParser* theXmlParser, FloatParameterTrack*
         if (aStringChars[anIdx] == '[') {
                       
             anIdx++;
-            if (sexiersscanf(aStringChars + anIdx, "%f%n", &aValue, &aLen) != 1) return false;             
+            if (DefinitionScanFloat(aStringChars + anIdx, &aValue, &aLen) != 1) return false;             
             anIdx += aLen;
             aTrackNode.mLowValue = aValue;
             aTrackNode.mHighValue = aValue;
@@ -1106,7 +1144,7 @@ bool DefinitionReadFloatTrackField(XMLParser* theXmlParser, FloatParameterTrack*
                         break;
                     }
                 }
-                switch (sexiersscanf(aStringChars + anIdx, "%f%n", &aValue, &aLen))              
+                switch (DefinitionScanFloat(aStringChars + anIdx, &aValue, &aLen))              
                 {
                 case 1:                           
                     anIdx += aLen;
@@ -1124,7 +1162,7 @@ bool DefinitionReadFloatTrackField(XMLParser* theXmlParser, FloatParameterTrack*
 
             if (aStringChars[anIdx] == ',') {
                 anIdx++;
-                if (sexiersscanf(aStringChars + anIdx, "%f%n", &aValue, &aLen) != 1) return false;         
+                if (DefinitionScanFloat(aStringChars + anIdx, &aValue, &aLen) != 1) return false;         
                 anIdx += aLen;
                 aTrackNode.mTime = aValue * 0.01;
             }
@@ -1133,7 +1171,7 @@ bool DefinitionReadFloatTrackField(XMLParser* theXmlParser, FloatParameterTrack*
         }
         else {
                         
-            if (sexiersscanf(aStringChars + anIdx, "%f%n", &aValue, &aLen) != 1) return false;                  
+            if (DefinitionScanFloat(aStringChars + anIdx, &aValue, &aLen) != 1) return false;                  
             anIdx += aLen;
             aTrackNode.mLowValue = aValue;
             aTrackNode.mHighValue = aValue;
@@ -1142,7 +1180,7 @@ bool DefinitionReadFloatTrackField(XMLParser* theXmlParser, FloatParameterTrack*
 
             if (aStringChars[anIdx] == ',') {
                 anIdx++;
-                if (sexiersscanf(aStringChars + anIdx, "%f%n", &aValue, &aLen) != 1) return false;         
+                if (DefinitionScanFloat(aStringChars + anIdx, &aValue, &aLen) != 1) return false;         
                 anIdx += aLen;
                 aTrackNode.mTime = aValue * 0.01;
             }
@@ -1226,7 +1264,8 @@ bool DefinitionReadFlagField(XMLParser* theXmlParser, const SexierString& theEle
         return false;
 
     float aFlag;                                                                                                         
-    if (sexiersscanf(aStringValue.c_str(), _S("%f %f"), &aFlag) != 1)
+    int aFlagLen = 0;
+    if (DefinitionScanFloat(aStringValue.c_str(), &aFlag, &aFlagLen) != 1)
     {
         DefinitionXmlError(theXmlParser, "Can't parse int value '%s'", aStringValue.c_str());
         return false;

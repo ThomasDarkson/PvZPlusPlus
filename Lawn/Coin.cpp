@@ -491,27 +491,13 @@ void Coin::ScoreCoin()
         if (mBoard)
         {
             mBoard->mCoinsCollected += aCoinValue;
-#ifdef _HAS_UNUSED_ACHIEVEMENTS
-                                   
-            if ((mType == CoinType::COIN_SILVER || mType == CoinType::COIN_GOLD) 
-                && mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameScene == SCENE_PLAYING) 
+            if ((mType == CoinType::COIN_SILVER || mType == CoinType::COIN_GOLD) &&
+                mApp->mGameMode != GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN && mApp->mGameScene == SCENE_PLAYING)
             {
                 mBoard->mLevelCoinsCollected++;
-                if (mBoard->mLevelCoinsCollected == 30 && mApp->mPlayerInfo->mCoins != 0)
+                if (mBoard->mLevelCoinsCollected >= 30)
                     ReportAchievement::GiveAchievement(mApp, AchievementId::PennyPincher, true);
-
-                if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_ZEN_GARDEN)
-                {
-                    mApp->mPlayerInfo->mEarnedFromZenGarden += aCoinValue;
-
-                    if (mApp->mPlayerInfo->mEarnedFromZenGarden == 100000) {
-                        ReportAchievement::GiveAchievement(mApp, AchievementId::ZenProfit, true);
-                    }
-
-                }
-
             }
-#endif
         }
     }
 
@@ -523,6 +509,9 @@ void Coin::ScoreCoin()
 
 void Coin::StartFade()
 {
+    if (mBoard && (mType == CoinType::COIN_SILVER || mType == CoinType::COIN_GOLD) &&
+        mApp->mGameScene == GameScenes::SCENE_PLAYING)
+        mBoard->mLevelCoinsCollected = 0;
     mFadeCount = 15;
 }
 
@@ -801,6 +790,11 @@ void Coin::Update()
     {
         return;
     }
+
+    if (IsSun() && mBoard && !mBoard->mPaused &&
+        mApp->IsGameplayModifierEnabled(GameplayModifier::SUN_MAGNET) &&
+        mApp->mGameScene == GameScenes::SCENE_PLAYING && !mIsBeingCollected && !mDead)
+        Collect();
 
     if (mBoard && mApp->mGameMode == GAMEMODE_CHALLENGE_HEAVY_WEAPON &&
         !mIsBeingCollected && !IsLevelAward())
