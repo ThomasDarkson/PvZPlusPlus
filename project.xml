@@ -1,5 +1,5 @@
 <project>
-    <meta title="Plants vs Zombies Plus Plus 3.0.0" package="com.thomasdarkson.pvzscriptable" version="3.0.0" company="ThomasDarkson" />
+    <meta title="Plants vs Zombies Plus Plus 3.0.1" package="com.thomasdarkson.pvzscriptable" version="3.1.0" company="ThomasDarkson" />
     <app main="Main" path="export" file="PvZ++" />
     <source path="openfl/source" />
     <haxelib name="hxcpp" version="4.3.2" />
@@ -7,7 +7,7 @@
     <haxelib name="openfl" version="9.5.2" />
     <haxelib name="hxcpp_JIT" version="0.1.6" />
     <haxelib name="HxSysInfo" version="1.2.1" />
-    <haxedef name="PVZ_GOTY_SHA256" value="5878326408285CB01F83B4FA4EDCC66D65E727F6D6EE88563B5B3B287DD259FC" />
+    <haxedef name="PVZ_GOTY_SHA256" value="5878326408285CB01F83B4FA4EDCC66D65E727F6D6EE88563B5B3B287DD259FC,0cbdba7ecd6106cca3190976061922ef61011c1896205b10cbc204aaa9d88cba" />
     <haxedef name="HXCPP_M64" />
     <haxedef name="NAPE_RELEASE_BUILD" unless="debug" />
     <window width="1280" height="720" fps="60" background="#000000" resizable="true" vsync="true" unless="pvz_software_host" />
@@ -28,6 +28,7 @@
     <assets path="ConstEnums.h" rename="pvz-src/ConstEnums.h" embed="false" />
     <assets path="GameConstants.h" rename="pvz-src/GameConstants.h" embed="false" />
     <assets path="openfl/achievement-icons" rename="game-data/achievement-icons" embed="false" />
+    <assets path="openfl/imported-assets" rename="game-data/ea-import-overrides" embed="false" />
     <assets path="openfl/widescreen-assets/menu" rename="game-data/widescreen-assets/menu" embed="false" />
     <assets path="openfl/widescreen-assets/dialogs" rename="game-data/widescreen-assets/dialogs" embed="false" />
     <assets path="openfl/widescreen-assets/zombie-trap" rename="game-data/widescreen-assets/zombie-trap" embed="false" />

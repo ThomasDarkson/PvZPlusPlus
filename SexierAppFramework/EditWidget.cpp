@@ -282,7 +282,7 @@ bool EditWidget::IsPartOfWord(SexierChar theChar)
 	return (((theChar >= _S('A')) && (theChar <= _S('Z'))) ||
 			((theChar >= _S('a')) && (theChar <= _S('z'))) ||
 			((theChar >= _S('0')) && (theChar <= _S('9'))) ||
-			(((unsigned int)theChar >= (unsigned int)(L'�')) && ((unsigned int)theChar <= (unsigned int)(L'�'))) ||
+			(((unsigned int)theChar >= 0x00C0u) && ((unsigned int)theChar <= 0x00FFu)) ||
 			(theChar == _S('_')));
 }
 

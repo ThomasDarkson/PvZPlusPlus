@@ -685,6 +685,9 @@ void ZenGarden::PlantFulfillNeed(Plant* thePlant)
           
 bool ZenGarden::PlantsNeedAttention()
 {
+    if (mApp->mPlayerInfo == nullptr)
+        return false;
+
     for (int i = 0; i < mApp->mPlayerInfo->mNumPottedPlants; i++)
     {
         PottedPlant* aPottedPlant = PottedPlantFromIndex(i);

@@ -162,8 +162,6 @@ namespace OpenPVZAchievements
         const int height = pvz_min(tile.mHeight, source->GetHeight() - crop.mY);
         for (int row = 0; row < height; ++row)
             std::copy_n(pixels + (crop.mY + row) * source->GetWidth() + crop.mX, width, tile.mBits + row * tile.mWidth);
-        if (!ImageLib::WritePNGImage(base + ".png", &tile))
-            pvz_host_trace("Could not write a separate achievement icon");
         auto* generated = new DDImage(app->mDDInterface);
         generated->SetBits(tile.mBits, tile.mWidth, tile.mHeight, true);
         return generated;

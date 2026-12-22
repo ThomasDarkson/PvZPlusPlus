@@ -6,6 +6,7 @@
 #include "crt-compat.hpp"
 #include "../../Lawn/Board.cpp"
 #include "../../Lawn/Challenge.cpp"
+#include "../../Lawn/ZombieTrap.cpp"
 #include "../../Lawn/HeavyWeapon.cpp"
 #include "../../Lawn/CloudyDay.cpp"
 #include "../../Lawn/Coin.cpp"

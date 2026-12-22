@@ -43,7 +43,7 @@ static void DisplayError(HRESULT theError, const char *theMsg)
 			exit(0);
 		else if (aResult==IDRETRY)
 		{
-#if defined(WIN64)
+#if defined(_WIN64) || defined(WIN64)
 			__debugbreak();
 #elif defined(WIN32)
 			_asm int 3;

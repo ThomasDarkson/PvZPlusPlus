@@ -135,7 +135,9 @@ QuickplayWidget::QuickplayWidget(LawnApp* theApp) {
 	thePreviousId = -1;
 	theCurrentId = 1;
 
-	const int aPlayerLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel;
+	const int aPlayerLevel = mApp->mPlayerInfo
+		? (mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel)
+		: 1;
 
 	for (int i = 0; i < FINAL_LEVEL; i++) {
 		int aLevel = i + 1;
@@ -350,7 +352,9 @@ void QuickplayWidget::Update() {
 			mSwitchStagesCounter = 50;
 			mHasFinishedSliding = true;
 
-			const int aPlayerLevel = mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel;
+			const int aPlayerLevel = mApp->mPlayerInfo
+				? (mApp->mRIPMode ? mApp->mPlayerInfo->mRIPLevel : mApp->mPlayerInfo->mLevel)
+				: 1;
 
 			if (mApp->HasFinishedAdventure() && !mApp->mRIPMode)
 			{

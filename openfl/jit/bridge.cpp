@@ -851,7 +851,7 @@ int pvz_init(const char* dataDirectory)
             std::ofstream stream(std::filesystem::path(previousDirectory) / "pvz-native.log", std::ios::trunc);
             stream << "Plants vs Zombies++ initialization diagnostics r39 - restart dialog and achievement display fixes\n";
         }
-        trace("Initializing PVZ engine via hxcpp_JIT (GOTY, 1280x720)");
+        trace("Initializing PVZ engine (GOTY, 1280x720)");
         std::filesystem::current_path(dataDirectory);
 #ifndef _WIN32
         const auto saveRoot = Sexier::LinuxSaveDirectory::DefaultRoot();

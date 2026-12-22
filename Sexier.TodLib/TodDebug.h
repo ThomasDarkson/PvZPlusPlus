@@ -51,7 +51,7 @@ if (IsDebuggerPresent()) { __debugbreak(); }\
 TodTraceMemory(); }\
 }
 #else
-#define TOD_ASSERT(condition, ...)
+#define TOD_ASSERT(...)
 #endif
 
 #endif

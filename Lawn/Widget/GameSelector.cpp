@@ -2006,6 +2006,12 @@ void GameSelector::ButtonPress(int theId, int theClickCount)
           
 void GameSelector::ClickedAdventure()
 {
+	if (mApp->mPlayerInfo == nullptr)
+	{
+		mApp->DoCreateUserDialog();
+		return;
+	}
+
 	if (mApp->IsTrialStageLocked() && (mLevel >= 25 || mApp->HasFinishedAdventure()))
 	{
 		if (mApp->LawnMessageBox(
@@ -2052,7 +2058,7 @@ void GameSelector::ClickedAdventure()
           
 bool GameSelector::ShouldDoZenTuturialBeforeAdventure()
 {
-	return !mApp->HasFinishedAdventure() && mApp->mPlayerInfo->GetLevel() == 45 && mApp->mPlayerInfo->mNumPottedPlants == 0;
+	return mApp->mPlayerInfo && !mApp->HasFinishedAdventure() && mApp->mPlayerInfo->GetLevel() == 45 && mApp->mPlayerInfo->mNumPottedPlants == 0;
 }
 
           

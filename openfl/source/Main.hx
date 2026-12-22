@@ -257,8 +257,8 @@ class Main extends Sprite
             if (!assetsReady || !GotyActivation.isActive())
             {
                 show(assetsReady
-                    ? "Choose GOTY main.pak from your legal copy (Steam). Your imported assets will be kept."
-                    : "Choose GOTY main.pak from your legal copy (Steam) to activate this PC and import the game assets.");
+                    ? "Choose GOTY main.pak from your legal Steam or EA App copy. Your imported assets will be kept."
+                    : "Choose GOTY main.pak from your legal Steam or EA App copy to activate this PC and import the game assets.");
                 importButton.visible = true;
                 promptForAssets();
                 return;
@@ -344,11 +344,9 @@ class Main extends Sprite
             if (imports != null && imports.length > 0) throw imports;
                                                                                  
             frameFn = jit.bind("pvz_frame");
-            #if linux
             sceneFn = jit.bind("pvz_scene");
             shutdownFn = jit.bind("pvz_shutdown");
             updateWarningFn = jit.bind("pvz_update_warning");
-            #end
             pixelsFn = jit.bind("pvz_pixels");
             gpuOutputFrameFn = jit.bind("pvz_gpu_output_frame");
             gpuOutputEndFn = jit.bind("pvz_gpu_output_end");
@@ -461,7 +459,7 @@ class Main extends Sprite
                         queue.add({kind: 3, message: ""});
                         return;
                     }
-                    var count = PakImporter.extract(verified.archive, Path.join([baseDir, "game-data"]),
+                    var count = PakImporter.extract(verified.archive, Path.join([baseDir, "game-data"]), verified.hash,
                         message -> queue.add({kind: 0, message: message}));
                     GotyActivation.activate(verified.hash);
                     queue.add({kind: 1, message: count == 0 ? "Activated existing GOTY assets" : "Imported " + count + " loose asset files"});
@@ -475,6 +473,7 @@ class Main extends Sprite
         var paths = [Path.join([baseDir, "game-data/main.pak"])];
         #if windows
         paths.push("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Plants Vs Zombies\\main.pak");
+        paths.push("C:\\Program Files\\EA Games\\Plants vs. Zombies\\Plants vs. Zombies EN\\main.pak");
         #elseif linux
         var home = Sys.getEnv("HOME");
         if (home != null && home != "")
@@ -495,7 +494,7 @@ class Main extends Sprite
         {
             importing = false;
             if (closed) return;
-            show("Setup canceled. Choose GOTY main.pak from your legal copy (Steam) to import your GOTY assets and start the game.");
+            show("Setup canceled. Choose GOTY main.pak from your legal Steam or EA App copy to import your GOTY assets and start the game.");
             importButton.visible = true;
         });
         importDialog.onSelect.add(function(path:String)

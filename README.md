@@ -16,19 +16,23 @@ PvZ Plus Plus doesn't redistribute assets from the GOTY Edition. However, it **d
 Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/InLiothixi/stabledecompile), aimed to make modding Plants vs. Zombies easier with Just-in-Time compilation. Basically, you can edit the source code of the game without having to install any C++ building tools, the code is compiled when you start the game. The game is also not dependent on `.pak` files, so you can edit the assets without extracting and repacking .pak files.  
 
 > [!NOTE]
-> For both using and developing mods with this project, **you must own GOTY Edition from Steam**. Any other edition will not work, and the copy must be genuine.
-> The game automatically checks the usual Steam install locations for a genuine GOTY `main.pak` and copies the GOTY assets from it. It will ask you to select the file yourself only if it cannot find and verify one.
+> For both using and developing mods with this project, **you must own GOTY Edition from Steam or the EA App**. Any other edition will not work, and the copy must be genuine.
+> The game automatically checks the usual Steam and EA App install locations for a genuine GOTY `main.pak` and copies the GOTY assets from it. It will ask you to select the file yourself only if it cannot find and verify one.
+
+> [!WARNING]
+> Some antiviruses may flag PvZ Plus Plus as a threat (for example, `Trojan:Script/Wacatac.C!ml`). This is a **100% false-positive**: PvZ Plus Plus is **100% safe** and it doesn't run any malicious code. Only download it from [the official website](https://pvzplusplus.thomasdarkson.com) or the [official GitHub releases](https://github.com/ThomasDarkson/PvZPlusPlus/releases). The source code is public in this repository if you want to check it.
 
 ## Requirements
 - Windows 10 x64 or Windows 11 or Linux x64 **with glibc 2.27 or higher**
 - Any GPU that supports DirectX 11 (or OpenGL on Linux)
-- **Legal copy of [Plants vs. Zombies GOTY Edition](https://store.steampowered.com/app/3590/Plants_vs_Zombies_GOTY_Edition/) on Steam**
+- **Legal copy of [Plants vs. Zombies GOTY Edition](https://store.steampowered.com/app/3590/Plants_vs_Zombies_GOTY_Edition/) on Steam or the [EA App](https://www.ea.com/games/plants-vs-zombies/plants-vs-zombies)**
 
 ## Installation
-1. [Download](https://github.com/ThomasDarkson/PvZPlusPlus/releases/latest) the latest zip from Releases and unpack it anywhere.
+1. [Download](https://github.com/ThomasDarkson/PvZPlusPlus/releases/latest) the latest zip from Releases for your platform, and unpack it anywhere.
 2. Run `PvZ++.exe` (`PvZ++` on Linux).
-3. The game checks the usual Steam install locations and automatically uses `main.pak` if it finds and verifies a genuine GOTY copy. If it cannot, select `main.pak` from your Steam GOTY installation when prompted.
-  - The `main.pak` is usually located at `C:\Program Files (x86)\Steam\steamapps\common\Plants Vs Zombies\main.pak` on Windows.
+3. The game checks the usual Steam and EA App install locations and automatically uses `main.pak` if it finds and verifies a genuine GOTY copy. If it cannot, select `main.pak` from your GOTY installation when prompted.
+  - For the Steam version, `main.pak` is usually located at `C:\Program Files (x86)\Steam\steamapps\common\Plants Vs Zombies\main.pak` on Windows.
+  - For the EA App version, it is usually located at `C:\Program Files\EA Games\Plants vs. Zombies\Plants vs. Zombies EN\main.pak`.
   - The Linux directory can be one of these:
     - `~/.steam/steam/steamapps/common/Plants Vs Zombies/main.pak`
     - `~/.local/share/Steam/steamapps/common/Plants Vs Zombies/main.pak`
@@ -37,6 +41,7 @@ Plants vs. Zombies Plus Plus is a fork of [stabledecompile](https://github.com/I
 
 ## New Features
 ### Easier Modding
+> [!NOTE]
 PvZ Plus Plus compiles the game's code when you run the executable, with what we call a JIT (Just-in-Time) compiler. If you are not a modder, this doesn't concern you at all and you can skip reading this part.
 
 Since the code is compiled when the game boots, this means you can edit the source code to your heart's content and the game will run without recompiling the executable. It only rebuilds code. You don't even need to have any C++ compiling tools installed on your PC because the compiling tools are shipped with PvZ Plus Plus. The game is written in C++ and PvZ Plus Plus compiles the C++ code in **C++23**, meaning you can use C++23's features if you are editing the source code.
@@ -213,7 +218,7 @@ You can't buy any Mystery Sprout if you don't have any space in your garden. You
 ![](https://thomasdarkson.com/pvzplusplus/zen_garden.png)
 
 ### Extended Almanac
-The Suburban Almanac now shows plants' and zombies' health, their special ability and their range.
+The Suburban Almanac now shows plants' and zombies' health, their special ability and their range, as well as zombies' Garlic Bite Damage.
 
 ![](https://thomasdarkson.com/pvzplusplus/almanac/1.png)
 ![](https://thomasdarkson.com/pvzplusplus/almanac/2.png)

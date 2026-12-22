@@ -36,7 +36,7 @@ static SexierString AlmanacZombieAttack(ZombieType type, int tickMs)
     switch (type)
     {
     case ZOMBIE_CATAPULT:
-        return StrFormat(_S("{KEYWORD}Attack:{STAT} %d damage per basketball; crushes plants when driving.\n{KEYWORD}Counter:{STAT} Umbrella Leaf blocks basketballs. Spikeweed or Spikerock can pop its tires.\n"),
+        return StrFormat(_S("{KEYWORD}Attack:{STAT} %d damage per basketball; crushes plants when driving.\n{KEYWORD}Garlic Bite Damage:{STAT} 75 HP (basketballs)\n{KEYWORD}Counter:{STAT} Umbrella Leaf blocks basketballs. Spikeweed or Spikerock can pop its tires.\n"),
             gProjectileDefinition[PROJECTILE_BASKETBALL].mDamage);
     case ZOMBIE_BUNGEE:
         return _S("{KEYWORD}Attack:{STAT} Steals plants\n");
@@ -49,7 +49,25 @@ static SexierString AlmanacZombieAttack(ZombieType type, int tickMs)
     const int intervalMs = TICKS_BETWEEN_EATS * pvz_max(tickMs, 1);
     const int normalDps = (1000 * DAMAGE_PER_EAT + intervalMs / 2) / intervalMs;
     const int chilledDps = (1000 * DAMAGE_PER_EAT + intervalMs) / (2 * intervalMs);
-    return StrFormat(_S("{KEYWORD}Bite DPS:{STAT} %d HP/s (%d when chilled)\n"), normalDps, chilledDps);
+    int garlicDamage = 20;
+    switch (type)
+    {
+    case ZOMBIE_FOOTBALL:
+    case ZOMBIE_DANCER:
+    case ZOMBIE_BACKUP_DANCER: garlicDamage = 18; break;
+    case ZOMBIE_YETI: garlicDamage = 24; break;
+    case ZOMBIE_DIGGER: garlicDamage = 28; break;
+    case ZOMBIE_LADDER:
+    case ZOMBIE_NEWSPAPER: garlicDamage = 32; break;
+    case ZOMBIE_BOBSLED: garlicDamage = 40; break;
+    case ZOMBIE_JACK_IN_THE_BOX: garlicDamage = 44; break;
+    case ZOMBIE_IMP: garlicDamage = 48; break;
+    case ZOMBIE_POLEVAULTER: garlicDamage = 56; break;
+    case ZOMBIE_SNORKEL: garlicDamage = 72; break;
+    default: break;
+    }
+    return StrFormat(_S("{KEYWORD}Bite DPS:{STAT} %d HP/s (%d when chilled)\n{KEYWORD}Garlic Bite Damage:{STAT} %d HP\n"),
+        normalDps, chilledDps, garlicDamage);
 }
 
 static SexierString AlmanacDamage(SeedType seed)

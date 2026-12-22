@@ -14,6 +14,13 @@ class PakImporter
 {
     public static inline var DIRECTORY = "imported-assets";
     static inline var RECEIPT = ".import-complete.json";
+    static inline var EA_PAK_SHA256 = "0cbdba7ecd6106cca3190976061922ef61011c1896205b10cbc204aaa9d88cba";
+    static var EA_OVERRIDES = [
+        "properties/default.xml",
+        "properties/layout.xml",
+        "images/reloaded/main_menu_mockup_v2.jpg",
+        "images/acheesements_icons.png"
+    ];
     public static function assetDirectory(root:String):String return Path.join([root, DIRECTORY]);
 
     public static function isReady(root:String):Bool
@@ -22,7 +29,7 @@ class PakImporter
         try
         {
             var receipt:Dynamic = Json.parse(File.getContent(Path.join([folder, RECEIPT])));
-            return receipt.format == 1 && receipt.files > 0
+            return receipt.format == 2 && receipt.files > 0
                 && FileSystem.exists(Path.join([folder, "properties/resources.xml"]))
                 && FileSystem.isDirectory(Path.join([folder, "images"]));
         }
@@ -66,7 +73,7 @@ class PakImporter
         else FileSystem.deleteFile(path);
     }
 
-    public static function extract(pak:Bytes, root:String, progress:String->Void):Int
+    public static function extract(pak:Bytes, root:String, pakHash:String, progress:String->Void):Int
     {
         if (isReady(root)) return 0;
         FileSystem.createDirectory(root);
@@ -141,8 +148,27 @@ class PakImporter
                     progress("Extracting assets: " + completed + " / " + entries.length);
             }
             input.close();
+
+            if (pakHash.toLowerCase() == EA_PAK_SHA256)
+            {
+                var overrides = Path.join([root, "ea-import-overrides"]);
+                for (relativePath in EA_OVERRIDES)
+                {
+                    var source = Path.join([overrides, relativePath]);
+                    if (!FileSystem.exists(source) || FileSystem.isDirectory(source))
+                        throw "A packaged EA main.pak override is missing: " + relativePath;
+                    var target = Path.join([stage, relativePath]);
+                    FileSystem.createDirectory(Path.directory(target));
+                    File.copy(source, target);
+                }
+            }
                                                                                    
-            File.saveContent(Path.join([stage, RECEIPT]), Json.stringify({format: 1, files: completed}, null, "  "));
+            var extractedFiles = [for (entry in entries) entry.path];
+            File.saveContent(Path.join([stage, RECEIPT]), Json.stringify({
+                format: 2,
+                files: completed,
+                extractedFiles: extractedFiles
+            }, null, "  "));
             if (FileSystem.exists(destination))
                 FileSystem.rename(destination, destination + ".incomplete-" + Std.string(Date.now().getTime()));
             FileSystem.rename(stage, destination);

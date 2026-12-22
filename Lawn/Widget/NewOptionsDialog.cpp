@@ -127,6 +127,14 @@ namespace
         const bool mReportBug;
         const CreditsEntry* Entries() const { return mReportBug ? bugEntries : creditsEntries; }
         int EntryCount() const { return mReportBug ? LENGTH(bugEntries) : LENGTH(creditsEntries); }
+        SexierString HeaderText() const
+        {
+            if (mReportBug)
+                return _S("Report a bug");
+
+            SexierString title = _S("Plants vs. Zombies Plus Plus ") + CreditsVersion(mApp->mProductVersion);
+            return title;
+        }
 
         Rect LinkBounds(const CreditsEntry& entry, int baseline) const
         {
@@ -161,7 +169,7 @@ namespace
 
         int PreferredWidth(int minWidth) const
         {
-            int textWidth = 0;
+            int textWidth = mHeaderFont->StringWidth(HeaderText());
             for (int i = 0; i < EntryCount(); ++i)
                 textWidth = pvz_max(textWidth, mLinesFont->StringWidth(Entries()[i].prefix) + mLinesFont->StringWidth(Entries()[i].name));
             if (mReportBug)
@@ -191,7 +199,8 @@ namespace
         void Draw(Graphics* g) override
         {
             LawnDialog::Draw(g);
-            TodDrawString(g, mReportBug ? _S("Report a bug") : _S("Plants vs. Zombies Plus Plus ") + CreditsVersion(mApp->mProductVersion), mWidth / 2 - ContentShiftLeft - 6, 112,
+            int titleX = mWidth / 2 - ContentShiftLeft - 6;
+            TodDrawString(g, HeaderText(), titleX, 112,
                 mHeaderFont, mColors[Dialog::COLOR_HEADER], DS_ALIGN_CENTER);
             g->SetFont(mLinesFont);
             for (int i = 0; i < EntryCount(); ++i)
@@ -1111,7 +1120,7 @@ void NewOptionsDialog::ButtonDepress(int theId)
     if (theId == NewOptionsDialog_ScriptableCredits && mFromGameSelector)
     {
         auto* credits = new ScriptableCreditsDialog(mApp);
-        mApp->CenterDialog(credits, 630, 310);
+        mApp->CenterDialog(credits, credits->PreferredWidth(630), 310);
         mApp->AddDialog(credits);
         mWidgetManager->SetFocus(credits);
         return;

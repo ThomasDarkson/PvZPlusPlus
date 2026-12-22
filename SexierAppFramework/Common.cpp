@@ -250,6 +250,23 @@ std::string Sexier::WStringToString(const std::wstring& theString)
 	std::wstring_convert<std::codecvt_utf8_utf16<wchar_t>> converter;
 	return converter.to_bytes(theString);
 #else
+	bool isByteString = true;
+	for (wchar_t character : theString)
+	{
+		if (static_cast<unsigned int>(character) > 0xFF)
+		{
+			isByteString = false;
+			break;
+		}
+	}
+	if (isByteString)
+	{
+		std::string result;
+		result.reserve(theString.size());
+		for (wchar_t character : theString)
+			result.push_back(static_cast<char>(character));
+		return result;
+	}
 	size_t aRequiredLength = wcstombs(NULL, theString.c_str(), 0);
 	if (aRequiredLength < 16384)
 	{

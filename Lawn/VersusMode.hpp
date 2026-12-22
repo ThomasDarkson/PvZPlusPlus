@@ -2047,12 +2047,12 @@ class VersusMode
         ConsoleButton(g, ResultRect(1), "Main", "Menu", resultOption == 1);
     }
 
-    bool DrawPadButton(Graphics& g, int index, int x, int y, bool small, bool playStation, int drawSize = 0)
+    bool DrawPadButton(Graphics& g, int index, int x, int y, bool isSmall, bool playStation, int drawSize = 0)
     {
-        const int size = small ? 21 : 42;
-        Image* image = playStation ? (small ? (Image*)helpButtonsSmall : (Image*)helpButtons)
-            : (small ? (Image*)xboxButtonsSmall : (Image*)xboxButtons);
-        const int stride = playStation ? size : size + (small ? 1 : 2);
+        const int size = isSmall ? 21 : 42;
+        Image* image = playStation ? (isSmall ? (Image*)helpButtonsSmall : (Image*)helpButtons)
+            : (isSmall ? (Image*)xboxButtonsSmall : (Image*)xboxButtons);
+        const int stride = playStation ? size : size + (isSmall ? 1 : 2);
         const int extent = drawSize > 0 ? drawSize : size;
         if (!image) return false;
         g.DrawImage(image, Rect(x, y, extent, extent), Rect(index * stride, 0, size, size));

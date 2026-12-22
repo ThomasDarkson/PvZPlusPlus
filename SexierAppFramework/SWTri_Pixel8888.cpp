@@ -83,11 +83,7 @@
 		}
 		else
 		{
-#ifdef _WIN64
-			__asm__ __volatile__("nop");
-#else
-			_asm nop;
-#endif
+			// do fuck all the third
 		}
 	}
 	#endif

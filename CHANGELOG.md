@@ -1,3 +1,13 @@
+# 3.0.1
+## Additions
+- Added EA App GOTY support, the game now can see the EA App version of GOTY edition
+
+## Changes
+- Zombies now have a **Garlic Bite Damage** entry in the Almanac
+
+## Fixes
+- Fixed a crash at the title screen when the user has no save files
+
 # 3.0.0
 ## Additions
 - Added 12 Cloudy Day levels and an endless Cloudy Day level

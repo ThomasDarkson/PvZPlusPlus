@@ -728,6 +728,8 @@ void LawnApp::StartPlaying()
           
 bool LawnApp::SaveFileExists()
 {
+	if (mPlayerInfo == nullptr)
+		return false;
 	SexierString aFileName = GetSavedGameName(GameMode::GAMEMODE_ADVENTURE, mPlayerInfo->mId);
 	return this->FileExists(aFileName);
 }
